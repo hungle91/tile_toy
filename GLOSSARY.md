@@ -1,0 +1,62 @@
+# Tile Toy
+
+A sliding tile puzzle app styled as the plastic 15-puzzle toy. This glossary fixes the words used for the board, for what the player does on it, and for the units the app counts.
+
+## Language
+
+### Play
+
+**Slide**:
+One player action that shifts a line of one or more tiles one cell toward the empty space.
+_Avoid_: Move (as an action), swipe, step
+
+**Move**:
+One tile shifting one cell. It is the only unit for the move counter, for Par and for Shuffle length, so a Slide of three tiles is three Moves.
+_Avoid_: Step, turn
+
+**Shuffle**:
+The seeded random walk of Moves that turns the solved board into the starting board of a Puzzle.
+_Avoid_: Scramble, mix
+
+### What is played
+
+**Puzzle**:
+An image, a board size, a seed and a Shuffle length, which together fully determine the starting board.
+_Avoid_: Game, board, level
+
+**Level**:
+A Puzzle with an id and a Par, listed in a Mode's level list.
+_Avoid_: Stage, puzzle
+
+**Par**:
+The reference number of Moves for a Level, against which stars are awarded.
+_Avoid_: Target, optimal
+
+**Game**:
+One play-through of one Puzzle, carrying its Moves, its time and its Slide history.
+_Avoid_: Session, run, attempt; also "the game" for the product, which is "the app"
+
+**Mode**:
+One of the ways to reach a Puzzle from Home: Journey, Daily Puzzle or My Photos. Each Mode keeps at most one unfinished Game.
+_Avoid_: Style, variant
+
+### Progress and help
+
+**Stage**:
+A group of Journey Levels that share one board size. It is finished when every Level in it has at least one star.
+_Avoid_: Album, world, chapter
+
+**Streak**:
+The number of consecutive calendar days on which the Daily Puzzle was solved or covered by a Streak freeze.
+
+**Streak freeze**:
+A token that covers one missed day so the Streak does not reset.
+_Avoid_: Shield, pass
+
+**Hint**:
+A guided run of consecutive Slides suggested by the solver, spent from the player's daily allowance.
+_Avoid_: Tip, help
+
+**Session**:
+A stretch of app use that ends once the app has stayed in the background for more than 30 minutes.
+_Avoid_: Game, visit
