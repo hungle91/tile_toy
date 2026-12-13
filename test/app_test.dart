@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
@@ -18,19 +19,26 @@ void main() {
   Future<void> pumpApp(
     WidgetTester tester, {
     FakeFileStore? files,
+    DateTime Function() now = DateTime.now,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final save = await FileSaveService.load(files ?? FakeFileStore());
+    final save = await FileSaveService.load(files ?? FakeFileStore(), now: now);
     await tester.pumpWidget(
       TileToyApp(
         // A new key each time: a new launch of the app.
         key: UniqueKey(),
         save: save,
-        router: buildRouter(picture: Completer<ui.Image>().future, save: save),
+        router: buildRouter(
+          picture: Completer<ui.Image>().future,
+          save: save,
+          // In the app the solver runs in an isolate, which a widget test
+          // cannot wait for.
+          solveHint: (board) async => solveOptimal(board),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -87,7 +95,9 @@ void main() {
     await tester.pump();
     expect(find.text('4'), findsWidgets);
     expect(
-      tester.widget<RaisedButton>(find.byType(RaisedButton)).onPressed,
+      tester
+          .widget<RaisedButton>(find.widgetWithText(RaisedButton, 'Undo'))
+          .onPressed,
       isNull,
     );
     await leaveThroughPauseMenu(tester);
@@ -266,6 +276,63 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Quick play'), findsOneWidget);
+  });
+
+  RaisedButton hintButton(WidgetTester tester, int left) => tester
+      .widget<RaisedButton>(find.widgetWithText(RaisedButton, 'Hint · $left'));
+
+  testWidgets('the Hint button marks the next tile, counts down the 3 Hints '
+      'of the day and comes back the next day', (tester) async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 9);
+    await pumpApp(tester, files: files, now: () => now);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).hintCell, isNull);
+
+    for (var left = 3; left > 0; left--) {
+      await tester.tap(find.text('Hint · $left'));
+      await tester.pump();
+      await tester.pump();
+      final view = boardView(tester);
+      expect(view.board.slideLength(view.hintCell!), 1);
+      // No second Hint while one is running.
+      expect(hintButton(tester, left - 1).onPressed, isNull);
+
+      // Any other Slide ends the Hint.
+      final other = List.generate(
+        9,
+        (i) => i,
+      ).firstWhere((i) => i != view.hintCell && view.board.slideLength(i) > 0);
+      view.onSlide(other);
+      await tester.pump();
+      expect(boardView(tester).hintCell, isNull);
+    }
+    expect(hintButton(tester, 0).onPressed, isNull);
+    await leaveThroughPauseMenu(tester);
+
+    // The allowance is saved, and resets on the next calendar date.
+    await pumpApp(tester, files: files, now: () => now);
+    await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(hintButton(tester, 0).onPressed, isNull);
+    await leaveThroughPauseMenu(tester);
+
+    now = DateTime(2026, 12, 14, 9);
+    await pumpApp(tester, files: files, now: () => now);
+    await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(hintButton(tester, 3).onPressed, isNotNull);
+    await leaveThroughPauseMenu(tester);
+  });
+
+  testWidgets('a 4x4 Game has no Hint button yet', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('4x4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.textContaining('Hint'), findsNothing);
+    await leaveThroughPauseMenu(tester);
   });
 
   test('formatElapsed shows minutes and two-digit seconds', () {

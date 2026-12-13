@@ -24,6 +24,7 @@ class BoardView extends StatefulWidget {
     this.solved = false,
     this.jitterSeed = 0,
     this.tileNumbers = false,
+    this.hintCell,
   });
 
   final BoardState board;
@@ -46,6 +47,10 @@ class BoardView extends StatefulWidget {
 
   /// Shows each tile's number in its top-left corner over the picture.
   final bool tileNumbers;
+
+  /// The cell of the tile a Hint asks the player to Slide. Its outline
+  /// blinks, or stays lit when the device asks for reduced motion.
+  final int? hintCell;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -100,7 +105,27 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     value: widget.solved ? 1 : 0,
   );
 
+  /// One run is half a blink: the outline fades in, then back out.
+  late final AnimationController _blink = AnimationController(
+    vsync: this,
+    duration: AppMotion.hintBlink ~/ 2,
+  );
+
   int get _size => widget.board.size;
+
+  void _syncBlink() {
+    final blink =
+        widget.hintCell != null &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (blink == _blink.isAnimating) return;
+    blink ? _blink.repeat(reverse: true) : _blink.stop();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBlink();
+  }
 
   List<Offset> _makeJitter() {
     final random = Mulberry32(widget.jitterSeed);
@@ -112,6 +137,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(BoardView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncBlink();
     if (oldWidget.jitterSeed != widget.jitterSeed ||
         oldWidget.board.size != _size) {
       _jitter = _makeJitter();
@@ -143,6 +169,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   void dispose() {
     _ticker.dispose();
     _win.dispose();
+    _blink.dispose();
     super.dispose();
   }
 
@@ -267,7 +294,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
           onPanEnd: _onPanEnd,
           onPanCancel: _springBack,
           child: AnimatedBuilder(
-            animation: _win,
+            animation: Listenable.merge([_win, _blink]),
             builder: (context, _) => CustomPaint(
               size: Size.square(_cell * _size),
               painter: _BoardPainter(
@@ -277,6 +304,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                 offsets: [for (final tile in _shown) _offsetOf(tile)],
                 jitter: _jitter,
                 tileNumbers: widget.tileNumbers,
+                hintCell: widget.solved ? null : widget.hintCell,
+                hintOpacity: _blink.isAnimating ? _blink.value : 1,
                 // 1 while playing, 0 once the gaps have closed.
                 open: 1 - AppMotion.slideCurve.transform(_win.value),
               ),
@@ -296,6 +325,8 @@ class _BoardPainter extends CustomPainter {
     required this.offsets,
     required this.jitter,
     required this.tileNumbers,
+    required this.hintCell,
+    required this.hintOpacity,
     required this.open,
   });
 
@@ -305,6 +336,8 @@ class _BoardPainter extends CustomPainter {
   final List<Offset> offsets;
   final List<Offset> jitter;
   final bool tileNumbers;
+  final int? hintCell;
+  final double hintOpacity;
   final double open;
 
   @override
@@ -385,6 +418,17 @@ class _BoardPainter extends CustomPainter {
         );
       }
       canvas.restore();
+
+      if (index == hintCell) {
+        const width = ToyTokens.hintOutlineWidth;
+        canvas.drawRRect(
+          shape.deflate(width / 2),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = width
+            ..color = ToyTokens.hintBlink.withValues(alpha: hintOpacity),
+        );
+      }
     }
   }
 

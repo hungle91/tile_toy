@@ -4,6 +4,8 @@ import 'dart:math' show Random;
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import '../../core/config.dart';
+
 /// Shuffle length per board size for Puzzles outside Journey.
 /// First values, to be tuned by playtesting.
 const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
@@ -15,15 +17,26 @@ Game startGame(int size, {int? seed}) => Game.start(
   shuffleMoves: shuffleMovesBySize[size]!,
 );
 
+/// Finds a solution of a board for a Hint: the cell to Slide at each Move.
+typedef HintSolver = Future<List<int>?> Function(BoardState board);
+
+/// The shortest solution, found in an isolate so the interface never waits.
+Future<List<int>?> solveHintInIsolate(BoardState board) =>
+    compute(solveOptimal, board);
+
 /// Runs one Game and its clock, and tells listeners when either changes.
 class GameController extends ChangeNotifier {
   /// Runs [game], new or restored. [onChanged] hears every change worth
   /// saving: each Slide, Undo and restart, and the clock stopping.
-  GameController(Game game, {this.onChanged})
-    : _game = game,
-      _elapsedBefore = game.elapsed;
+  GameController(
+    Game game, {
+    this.onChanged,
+    this.solveHint = solveHintInIsolate,
+  }) : _game = game,
+       _elapsedBefore = game.elapsed;
 
   final void Function(Game game)? onChanged;
+  final HintSolver solveHint;
 
   Game _game;
 
@@ -33,6 +46,11 @@ class GameController extends ChangeNotifier {
   Timer? _tick;
   bool _started = false;
 
+  /// The cells still to Slide in the running Hint, next first.
+  List<int> _hint = const [];
+  bool _solving = false;
+  bool _disposed = false;
+
   Game get game => _game;
   BoardState get board => _game.board;
   int get moves => _game.moves;
@@ -40,20 +58,57 @@ class GameController extends ChangeNotifier {
   bool get canUndo => _game.canUndo && !isSolved;
   Duration get elapsed => _elapsedBefore + _clock.elapsed;
 
+  /// The cell of the tile the running Hint asks the player to Slide.
+  int? get hintCell => _hint.firstOrNull;
+
+  /// Whether this Game has Hints at all. Only 3x3 has them so far.
+  bool get hasHints => _game.size == 3;
+
+  /// Whether a Hint can start now.
+  bool get canHint => hasHints && !isSolved && _hint.isEmpty && !_solving;
+
+  /// Starts a Hint: a guided run of up to [AppConfig.hintSlides] Slides.
+  /// It ends early when the player makes any other Slide. Returns whether
+  /// it started.
+  Future<bool> hint() async {
+    if (!canHint) return false;
+    _solving = true;
+    notifyListeners();
+    final tiles = board.tiles;
+    List<int>? solution;
+    try {
+      solution = await solveHint(board.copy());
+    } finally {
+      _solving = false;
+    }
+    if (_disposed) return false;
+    // The player may have slid a tile while the solver ran.
+    if (solution != null && listEquals(tiles, board.tiles)) {
+      _hint = solution.take(AppConfig.hintSlides).toList();
+    }
+    notifyListeners();
+    return _hint.isNotEmpty;
+  }
+
   /// Slides the line at [index]. Returns the number of Moves made.
   /// The clock starts on the first touch, legal or not.
   int slide(int index) {
     if (isSolved) return 0;
     _started = true;
     resume();
+    final hinted = index == hintCell;
     final made = _game.slide(index);
-    if (made > 0) _changed();
+    if (made > 0) {
+      _hint = hinted ? _hint.sublist(1) : const [];
+      _changed();
+    }
     return made;
   }
 
   void undo() {
     if (!canUndo) return;
     _game.undo();
+    _hint = const [];
     _changed();
   }
 
@@ -65,6 +120,7 @@ class GameController extends ChangeNotifier {
       shuffleMoves: _game.shuffleMoves,
     );
     _started = false;
+    _hint = const [];
     _elapsedBefore = Duration.zero;
     _stopClock();
     _clock.reset();
@@ -106,6 +162,7 @@ class GameController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _stopClock();
     super.dispose();
   }

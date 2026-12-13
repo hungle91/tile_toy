@@ -46,6 +46,7 @@ abstract final class ToyTokens {
   static const tileJitter = 1.0;
   static const tileBump = 4.0;
   static const hintBlink = Color(0xFFF6C445);
+  static const hintOutlineWidth = 3.0;
   static const previewFrame = Color(0xFFE5533D);
   static const previewFrameWidth = 3.0;
   static const previewCornerRadius = 6.0;

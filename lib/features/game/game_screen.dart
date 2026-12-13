@@ -19,7 +19,8 @@ import 'results_screen.dart';
 
 enum _PauseChoice { resume, restart, home }
 
-/// The Game screen: counters on top, the toy in the middle, Undo below.
+/// The Game screen: counters on top, the toy in the middle, Undo and Hint
+/// below.
 /// On a wide landscape screen the controls form a column on the right.
 class GameScreen extends StatefulWidget {
   const GameScreen({
@@ -28,6 +29,7 @@ class GameScreen extends StatefulWidget {
     required this.game,
     required this.save,
     required this.picture,
+    this.solveHint = solveHintInIsolate,
   });
 
   final Mode mode;
@@ -36,6 +38,7 @@ class GameScreen extends StatefulWidget {
   final Game game;
   final SaveService save;
   final Future<ui.Image> picture;
+  final HintSolver solveHint;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -44,6 +47,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(
     widget.game,
+    solveHint: widget.solveHint,
     onChanged: (game) => game.isSolved
         ? widget.save.clearGame(widget.mode)
         : widget.save.saveGame(widget.mode, game),
@@ -103,6 +107,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final made = _controller.slide(index);
     if (made > 0) _haptic(HapticFeedback.selectionClick);
     return made;
+  }
+
+  Future<void> _startHint() async {
+    if (await _controller.hint()) await widget.save.useHint();
   }
 
   void _haptic(Future<void> Function() feedback) {
@@ -168,7 +176,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: _controller,
+          listenable: Listenable.merge([_controller, widget.save]),
           builder: (context, _) {
             final settings = widget.save.settings;
             final toy = Center(
@@ -201,6 +209,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       jitterSeed: _controller.game.seed,
                       onSlide: _slide,
                       tileNumbers: settings.tileNumbers,
+                      hintCell: _controller.hintCell,
                       onStuck: () => _haptic(HapticFeedback.mediumImpact),
                     ),
                   ),
@@ -227,6 +236,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               icon: Icons.undo_rounded,
               onPressed: _controller.canUndo ? _controller.undo : null,
             );
+            final hintsLeft = widget.save.hintsLeft;
+            final hint = !_controller.hasHints
+                ? null
+                : RaisedButton(
+                    label: l10n.hint(hintsLeft),
+                    icon: Icons.lightbulb_rounded,
+                    onPressed: hintsLeft > 0 && _controller.canHint
+                        ? _startHint
+                        : null,
+                  );
 
             return Stack(
               children: [
@@ -251,6 +270,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                   moves,
                                   time,
                                   undo,
+                                  ?hint,
                                 ],
                               ),
                             ),
@@ -264,7 +284,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               children: [moves, time, const Spacer(), pause],
                             ),
                             Expanded(child: toy),
-                            undo,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: AppSpace.s3,
+                              children: [
+                                Flexible(child: undo),
+                                if (hint != null) Flexible(child: hint),
+                              ],
+                            ),
                           ],
                         ),
                 ),

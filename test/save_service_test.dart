@@ -175,4 +175,31 @@ void main() {
     expect(restored.unfinished(Mode.quickPlay), isNotNull);
     expect(restored.settings, const Settings());
   });
+
+  test('the allowance is 3 Hints a day, is saved, and resets on the next '
+      'calendar date', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 23, 50);
+    final save = await FileSaveService.load(files, now: () => now);
+    expect(save.hintsLeft, 3);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.useHint();
+    await save.useHint();
+    expect(notified, 2);
+    expect(save.hintsLeft, 1);
+    expect((await FileSaveService.load(files, now: () => now)).hintsLeft, 1);
+
+    await save.useHint();
+    await save.useHint();
+    expect(save.hintsLeft, 0);
+    expect(notified, 3);
+
+    now = DateTime(2026, 12, 14, 0, 5);
+    expect(save.hintsLeft, 3);
+    expect((await FileSaveService.load(files, now: () => now)).hintsLeft, 3);
+    await save.useHint();
+    expect(save.hintsLeft, 2);
+  });
 }

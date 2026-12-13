@@ -12,6 +12,7 @@
   "moves": "Số bước",
   "time": "Thời gian",
   "undo": "Hoàn tác",
+  "hint": "Gợi ý · {left}",
   "pause": "Tạm dừng",
   "paused": "Đang tạm dừng",
   "resume": "Tiếp tục",

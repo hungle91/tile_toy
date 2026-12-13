@@ -16,6 +16,7 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
+  HintSolver solveHint = solveHintInIsolate,
 }) {
   StatefulShellBranch comingSoon(
     String path,
@@ -80,6 +81,7 @@ GoRouter buildRouter({
             game: game,
             save: save,
             picture: picture,
+            solveHint: solveHint,
           );
         },
       ),

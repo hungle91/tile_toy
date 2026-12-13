@@ -105,4 +105,50 @@ void main() {
     await tester.tapAt(const Offset(50, 250));
     await tester.pumpAndSettle();
   });
+
+  Future<void> pumpHinted(
+    WidgetTester tester, {
+    int? hintCell,
+    bool reducedMotion = false,
+  }) => tester.pumpWidget(
+    MediaQuery(
+      data: MediaQueryData(disableAnimations: reducedMotion),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: BoardView(
+          board: BoardState.solved(3),
+          onSlide: (_) => 0,
+          hintCell: hintCell,
+        ),
+      ),
+    ),
+  );
+
+  PaintPattern hintOutline() => paints
+    ..something(
+      (method, arguments) =>
+          method == #drawRRect &&
+          (arguments[1] as Paint).style == PaintingStyle.stroke,
+    );
+
+  testWidgets('the hinted tile blinks', (tester) async {
+    await pumpHinted(tester);
+    expect(find.byType(CustomPaint), isNot(hintOutline()));
+    expect(tester.hasRunningAnimations, isFalse);
+
+    await pumpHinted(tester, hintCell: 5);
+    expect(find.byType(CustomPaint), hintOutline());
+    expect(tester.hasRunningAnimations, isTrue);
+
+    await pumpHinted(tester);
+    expect(find.byType(CustomPaint), isNot(hintOutline()));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('with reduced motion the hinted tile is marked without '
+      'blinking', (tester) async {
+    await pumpHinted(tester, hintCell: 5, reducedMotion: true);
+    expect(find.byType(CustomPaint), hintOutline());
+    expect(tester.hasRunningAnimations, isFalse);
+  });
 }

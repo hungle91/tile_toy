@@ -12,6 +12,13 @@
   "moves": "Moves",
   "time": "Time",
   "undo": "Undo",
+  "hint": "Hint · {left}",
+  "@hint": {
+    "description": "The Hint button with the Hints left today.",
+    "placeholders": {
+      "left": {"type": "int"}
+    }
+  },
   "pause": "Pause",
   "paused": "Paused",
   "resume": "Resume",

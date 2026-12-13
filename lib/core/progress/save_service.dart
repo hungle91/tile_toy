@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import '../config.dart';
 import 'file_store.dart';
 import 'settings.dart';
 
@@ -27,19 +28,30 @@ abstract interface class SaveService implements Listenable {
   Settings get settings;
 
   Future<void> saveSettings(Settings settings);
+
+  /// Hints left in today's allowance.
+  int get hintsLeft;
+
+  /// Spends one Hint of today's allowance.
+  Future<void> useHint();
 }
+
+/// The Hints used on one calendar day, written as yyyy-mm-dd.
+typedef _HintsUsed = ({String day, int used});
 
 typedef _SaveData = ({
   Map<String, Map<String, dynamic>> inProgress,
   Settings settings,
+  _HintsUsed? hints,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
 /// `.bak` copy of the last good save.
 class FileSaveService extends ChangeNotifier implements SaveService {
-  FileSaveService._(this._files, _SaveData data, this._lastGood)
+  FileSaveService._(this._files, _SaveData data, this._lastGood, this._now)
     : _inProgress = data.inProgress,
-      _settings = data.settings;
+      _settings = data.settings,
+      _hints = data.hints;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -47,23 +59,30 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   static const _backup = '$_main.bak';
 
   /// Reads the save, falling back to the `.bak` copy, then to a fresh start.
-  static Future<FileSaveService> load(FileStore files) async {
+  /// [now] is the device's clock; the Hint allowance resets on its date.
+  static Future<FileSaveService> load(
+    FileStore files, {
+    DateTime Function() now = DateTime.now,
+  }) async {
     final text = await files.read(_main);
     final main = _decode(text);
     final data = main ?? _decode(await files.read(_backup));
     return FileSaveService._(
       files,
-      data ?? (inProgress: {}, settings: const Settings()),
+      data ?? (inProgress: {}, settings: const Settings(), hints: null),
       main == null ? null : text,
+      now,
     );
   }
 
   final FileStore _files;
+  final DateTime Function() _now;
 
   /// Game JSON by Mode name, least recently saved first.
   final Map<String, Map<String, dynamic>> _inProgress;
 
   Settings _settings;
+  _HintsUsed? _hints;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -108,11 +127,33 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  String get _today => _now().toIso8601String().substring(0, 10);
+
+  int get _hintsUsedToday => switch (_hints) {
+    (:final day, :final used) when day == _today => used,
+    _ => 0,
+  };
+
+  @override
+  int get hintsLeft => (AppConfig.freeHintsPerDay - _hintsUsedToday).clamp(
+    0,
+    AppConfig.freeHintsPerDay,
+  );
+
+  @override
+  Future<void> useHint() {
+    if (hintsLeft == 0) return _lastWrite;
+    _hints = (day: _today, used: _hintsUsedToday + 1);
+    return _changed();
+  }
+
   Future<void> _changed() {
     notifyListeners();
     final data = jsonEncode({
       'inProgress': _inProgress,
       'settings': _settings.toJson(),
+      if (_hints case (:final day, :final used))
+        'hints': {'day': day, 'used': used},
     });
     final text = jsonEncode({
       'version': version,
@@ -161,6 +202,13 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         settings: Settings.fromJson(
           decoded['settings'] as Map<String, dynamic>? ?? const {},
         ),
+        hints: switch (decoded['hints']) {
+          {'day': final String day, 'used': final int used} => (
+            day: day,
+            used: used,
+          ),
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
