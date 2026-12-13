@@ -20,5 +20,11 @@
   "solved": "Hoàn thành!",
   "playAgain": "Chơi ván mới",
   "boardLabel": "Bàn xếp hình",
-  "previewLabel": "Ảnh mẫu. Nhấn giữ để phóng to."
+  "previewLabel": "Ảnh mẫu. Nhấn giữ để phóng to.",
+  "continueGame": "Chơi tiếp",
+  "continueHint": "{size}x{size} · {moves, plural, other{{moves} bước}} · {time}",
+  "newGameTitle": "Bắt đầu ván mới?",
+  "newGameBody": "Ván đang chơi dở sẽ bị mất.",
+  "newGame": "Ván mới",
+  "cancel": "Hủy"
 }

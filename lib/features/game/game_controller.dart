@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
@@ -7,16 +8,27 @@ import 'package:puzzle_core/puzzle_core.dart';
 /// First values, to be tuned by playtesting.
 const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
 
+/// A new Game on a Puzzle of [size], with a random seed when none is given.
+Game startGame(int size, {int? seed}) => Game.start(
+  size: size,
+  seed: seed ?? Random().nextInt(1 << 32),
+  shuffleMoves: shuffleMovesBySize[size]!,
+);
+
 /// Runs one Game and its clock, and tells listeners when either changes.
 class GameController extends ChangeNotifier {
-  GameController({required int size, required int seed})
-    : _game = Game.start(
-        size: size,
-        seed: seed,
-        shuffleMoves: shuffleMovesBySize[size]!,
-      );
+  /// Runs [game], new or restored. [onChanged] hears every change worth
+  /// saving: each Slide, Undo and restart, and the clock stopping.
+  GameController(Game game, {this.onChanged})
+    : _game = game,
+      _elapsedBefore = game.elapsed;
+
+  final void Function(Game game)? onChanged;
 
   Game _game;
+
+  /// Play time from before this controller ran the Game.
+  Duration _elapsedBefore;
   final Stopwatch _clock = Stopwatch();
   Timer? _tick;
   bool _started = false;
@@ -26,7 +38,7 @@ class GameController extends ChangeNotifier {
   int get moves => _game.moves;
   bool get isSolved => _game.isSolved;
   bool get canUndo => _game.canUndo && !isSolved;
-  Duration get elapsed => _clock.elapsed;
+  Duration get elapsed => _elapsedBefore + _clock.elapsed;
 
   /// Slides the line at [index]. Returns the number of Moves made.
   /// The clock starts on the first touch, legal or not.
@@ -53,15 +65,20 @@ class GameController extends ChangeNotifier {
       shuffleMoves: _game.shuffleMoves,
     );
     _started = false;
+    _elapsedBefore = Duration.zero;
     _stopClock();
     _clock.reset();
-    notifyListeners();
+    _changed();
   }
 
   /// Stops the clock: the pause menu is open or the app left the foreground.
   void pause() {
-    _stopClock();
-    notifyListeners();
+    if (_clock.isRunning) {
+      _stopClock();
+      _changed();
+    } else {
+      notifyListeners();
+    }
   }
 
   /// Runs the clock again, if the Game has been touched and is not solved.
@@ -76,7 +93,8 @@ class GameController extends ChangeNotifier {
 
   void _changed() {
     if (isSolved) _stopClock();
-    _game.elapsed = _clock.elapsed;
+    _game.elapsed = elapsed;
+    onChanged?.call(_game);
     notifyListeners();
   }
 

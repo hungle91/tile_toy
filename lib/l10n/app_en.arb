@@ -20,5 +20,18 @@
   "solved": "Solved!",
   "playAgain": "Play again",
   "boardLabel": "Puzzle board",
-  "previewLabel": "Preview picture. Press and hold to enlarge."
+  "previewLabel": "Preview picture. Press and hold to enlarge.",
+  "continueGame": "Continue",
+  "continueHint": "{size}x{size} · {moves, plural, =1{1 Move} other{{moves} Moves}} · {time}",
+  "@continueHint": {
+    "placeholders": {
+      "size": {"type": "int"},
+      "moves": {"type": "int"},
+      "time": {"type": "String"}
+    }
+  },
+  "newGameTitle": "Start a new Game?",
+  "newGameBody": "Your unfinished Game will be lost.",
+  "newGame": "New Game",
+  "cancel": "Cancel"
 }

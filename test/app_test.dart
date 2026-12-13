@@ -5,21 +5,113 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
+import 'package:tile_toy/core/widgets/raised_button.dart';
+import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/board/board_view.dart';
 import 'package:tile_toy/features/game/game_controller.dart';
 
+import 'fake_file_store.dart';
+
 void main() {
   // The picture never arrives in these tests; tiles then show numbers.
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {FakeFileStore? files}) async {
     // A phone in portrait.
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final save = await FileSaveService.load(files ?? FakeFileStore());
     await tester.pumpWidget(
-      TileToyApp(router: buildRouter(picture: Completer<ui.Image>().future)),
+      TileToyApp(
+        // A new key each time: a new launch of the app.
+        key: UniqueKey(),
+        router: buildRouter(picture: Completer<ui.Image>().future, save: save),
+      ),
     );
     await tester.pumpAndSettle();
   }
+
+  BoardView boardView(WidgetTester tester) =>
+      tester.widget<BoardView>(find.byType(BoardView));
+
+  /// Makes one Slide of one Move on the Game screen.
+  Future<void> slideOnce(WidgetTester tester) async {
+    final view = boardView(tester);
+    final cells = view.board.tiles.length;
+    final cell = List.generate(
+      cells,
+      (i) => i,
+    ).firstWhere((i) => view.board.slideLength(i) == 1);
+    expect(view.onSlide(cell), 1);
+    await tester.pump();
+  }
+
+  Future<void> leaveThroughPauseMenu(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an unfinished Game survives an app kill and continues from '
+      'Home', (tester) async {
+    final files = FakeFileStore();
+    await pumpApp(tester, files: files);
+    expect(find.text('Continue'), findsNothing);
+
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await slideOnce(tester);
+    await slideOnce(tester);
+    final tiles = List.of(boardView(tester).board.tiles);
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+
+    // Killed mid-Game: the next launch starts from the file alone.
+    await pumpApp(tester, files: files);
+    expect(find.text('3x3 · 2 Moves · 0:00'), findsOneWidget);
+    await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, tiles);
+    expect(find.text('2'), findsWidgets);
+
+    // Undo history came back too: two Slides to step back, then none.
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(find.text('4'), findsWidgets);
+    expect(
+      tester.widget<RaisedButton>(find.byType(RaisedButton)).onPressed,
+      isNull,
+    );
+    await leaveThroughPauseMenu(tester);
+  });
+
+  testWidgets('starting a new Game over an unfinished one asks first', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await slideOnce(tester);
+    await leaveThroughPauseMenu(tester);
+    expect(find.text('3x3 · 1 Move · 0:00'), findsOneWidget);
+
+    await tester.tap(find.text('4x4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start a new Game?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('3x3 · 1 Move · 0:00'), findsOneWidget);
+
+    await tester.tap(find.text('4x4'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New Game'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, hasLength(16));
+    await leaveThroughPauseMenu(tester);
+    expect(find.text('Continue'), findsNothing);
+  });
 
   testWidgets('Home opens a Game; a Slide counts Moves; Undo counts again', (
     tester,

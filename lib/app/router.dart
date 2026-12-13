@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:go_router/go_router.dart';
 
+import '../core/progress/save_service.dart';
 import '../features/game/game_controller.dart';
 import '../features/game/game_screen.dart';
 import '../features/game/results_screen.dart';
@@ -11,7 +12,10 @@ import 'tab_scaffold.dart';
 
 /// Five tabs inside the tab bar; the Game and Results screens outside it,
 /// so the bar is hidden while playing.
-GoRouter buildRouter({required Future<ui.Image> picture}) {
+GoRouter buildRouter({
+  required Future<ui.Image> picture,
+  required SaveService save,
+}) {
   StatefulShellBranch comingSoon(
     String path,
     String Function(AppLocalizations) title,
@@ -34,7 +38,8 @@ GoRouter buildRouter({required Future<ui.Image> picture}) {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (context, state) => HomeScreen(picture: picture),
+                builder: (context, state) =>
+                    HomeScreen(picture: picture, save: save),
               ),
             ],
           ),
@@ -52,10 +57,23 @@ GoRouter buildRouter({required Future<ui.Image> picture}) {
             )
             ? null
             : '/',
-        builder: (context, state) => GameScreen(
-          size: int.parse(state.pathParameters['size']!),
-          picture: picture,
-        ),
+        // Home passes the unfinished Game to continue; without one, a new
+        // Quick play Game starts.
+        builder: (context, state) {
+          final (:mode, :game) = switch (state.extra) {
+            final UnfinishedGame unfinished => unfinished,
+            _ => (
+              mode: Mode.quickPlay,
+              game: startGame(int.parse(state.pathParameters['size']!)),
+            ),
+          };
+          return GameScreen(
+            mode: mode,
+            game: game,
+            save: save,
+            picture: picture,
+          );
+        },
       ),
       GoRoute(
         path: '/results',

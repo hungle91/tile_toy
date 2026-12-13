@@ -1,12 +1,13 @@
 import 'dart:async';
-import 'dart:math' show Random;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
@@ -23,16 +24,18 @@ enum _PauseChoice { resume, restart, home }
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
-    required this.size,
+    required this.mode,
+    required this.game,
+    required this.save,
     required this.picture,
-    this.seed,
   });
 
-  final int size;
-  final Future<ui.Image> picture;
+  final Mode mode;
 
-  /// The Puzzle's seed. A random one when null.
-  final int? seed;
+  /// The Game to play, new or restored.
+  final Game game;
+  final SaveService save;
+  final Future<ui.Image> picture;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -40,8 +43,10 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(
-    size: widget.size,
-    seed: widget.seed ?? Random().nextInt(1 << 32),
+    widget.game,
+    onChanged: (game) => game.isSolved
+        ? widget.save.clearGame(widget.mode)
+        : widget.save.saveGame(widget.mode, game),
   );
   ui.Image? _image;
   bool _previewHeld = false;
@@ -85,7 +90,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       context.pushReplacement(
         '/results',
         extra: GameResult(
-          size: widget.size,
+          size: _controller.game.size,
           moves: _controller.moves,
           elapsed: _controller.elapsed,
           image: image,

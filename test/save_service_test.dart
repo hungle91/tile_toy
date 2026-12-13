@@ -1,0 +1,119 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:puzzle_core/puzzle_core.dart';
+import 'package:tile_toy/core/progress/save_service.dart';
+
+import 'fake_file_store.dart';
+
+Game playedGame({int seed = 7}) {
+  final game = Game.start(size: 3, seed: seed, shuffleMoves: 40);
+  for (var n = 0; n < 3; n++) {
+    game.slide(
+      List.generate(
+        9,
+        (i) => i,
+      ).firstWhere((i) => game.board.slideLength(i) > 0),
+    );
+  }
+  game.undo();
+  game.elapsed = const Duration(seconds: 75, milliseconds: 250);
+  return game;
+}
+
+void main() {
+  test('a Game saved mid-play restores its board, Moves, elapsed time and '
+      'Undo history exactly', () async {
+    final files = FakeFileStore();
+    final game = playedGame();
+    final before = game.toJson();
+    await (await FileSaveService.load(files)).saveGame(Mode.quickPlay, game);
+
+    // The app is killed; a new process reads the file.
+    final restored = (await FileSaveService.load(files))
+        .unfinished(Mode.quickPlay)!;
+    expect(restored.board.tiles, game.board.tiles);
+    expect(restored.moves, game.moves);
+    expect(restored.elapsed, const Duration(seconds: 75, milliseconds: 250));
+    expect(restored.toJson(), before);
+    while (game.canUndo) {
+      expect(restored.undo(), game.undo());
+      expect(restored.board.tiles, game.board.tiles);
+    }
+    expect(restored.canUndo, isFalse);
+  });
+
+  test('the save is written to a temp file, then renamed into place', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 2));
+    expect(files.log, [
+      'write save.json.tmp',
+      'rename save.json.tmp save.json',
+      'write save.json.bak',
+      'write save.json.tmp',
+      'rename save.json.tmp save.json',
+    ]);
+    expect(files.files['save.json.bak'], isNot(files.files['save.json']));
+    expect(files.files['save.json'], contains('"version":1'));
+    expect(files.files['save.json'], contains('"checksum":'));
+  });
+
+  test('a corrupt save falls back to the .bak copy', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 2));
+
+    // One changed character: still JSON, but the checksum no longer fits.
+    files.files['save.json'] = files.files['save.json']!.replaceFirst(
+      'moves',
+      'mOves',
+    );
+    final restored = await FileSaveService.load(files);
+    expect(restored.unfinished(Mode.quickPlay)!.seed, 1);
+
+    // The good .bak is not replaced by the corrupt file on the next save.
+    await restored.saveGame(Mode.quickPlay, playedGame(seed: 3));
+    files.files['save.json'] = 'not json';
+    expect(
+      (await FileSaveService.load(files)).unfinished(Mode.quickPlay)!.seed,
+      1,
+    );
+  });
+
+  test('with no readable save or .bak the app starts fresh', () async {
+    final files = FakeFileStore()
+      ..files['save.json'] = '{"version":1'
+      ..files['save.json.bak'] = '[]';
+    final save = await FileSaveService.load(files);
+    expect(save.unfinished(Mode.quickPlay), isNull);
+    expect(save.latestUnfinished, isNull);
+  });
+
+  test('each Mode keeps one unfinished Game; clearing it removes it', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 2));
+    expect(save.unfinished(Mode.quickPlay)!.seed, 2);
+    expect(save.latestUnfinished!.mode, Mode.quickPlay);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.clearGame(Mode.quickPlay);
+    expect(notified, 1);
+    expect((await FileSaveService.load(files)).latestUnfinished, isNull);
+  });
+
+  test('a write that fails does not break the Game or later saves', () async {
+    final files = FakeFileStore()..failWrites = true;
+    final save = await FileSaveService.load(files);
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+    files.failWrites = false;
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 2));
+    expect(
+      (await FileSaveService.load(files)).unfinished(Mode.quickPlay)!.seed,
+      2,
+    );
+  });
+}

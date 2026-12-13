@@ -7,7 +7,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
+import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/widgets/app_tab_bar.dart';
+
+import 'fake_file_store.dart';
 
 void main() {
   setUpAll(() async {
@@ -29,7 +32,12 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        TileToyApp(router: buildRouter(picture: Completer<ui.Image>().future)),
+        TileToyApp(
+          router: buildRouter(
+            picture: Completer<ui.Image>().future,
+            save: await FileSaveService.load(FakeFileStore()),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -45,10 +53,7 @@ void main() {
         await tester.pumpAndSettle();
         for (var i = 0; i < 5; i++) {
           final paragraph = tester.renderObject<RenderParagraph>(
-            find.descendant(
-              of: labels.at(i),
-              matching: find.byType(RichText),
-            ),
+            find.descendant(of: labels.at(i), matching: find.byType(RichText)),
           );
           expect(
             paragraph.didExceedMaxLines,

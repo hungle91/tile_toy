@@ -40,6 +40,7 @@ dependencies:
     sdk: flutter
   puzzle_core:
     path: packages/puzzle_core
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
