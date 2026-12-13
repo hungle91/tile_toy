@@ -611,7 +611,12 @@ void main() {
     await playDaily(tester, 'Play');
     await slideOnce(tester);
     final tiles = List.of(boardView(tester).board.tiles);
-    await leaveThroughPauseMenu(tester);
+    // No Restart here: it would reset the Moves and time of the first solve.
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restart'), findsNothing);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
 
     await pumpApp(tester, files: files, now: () => now);
     await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));

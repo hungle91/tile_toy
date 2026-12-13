@@ -184,10 +184,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 variant: RaisedButtonVariant.primary,
                 onPressed: () => Navigator.pop(context, _PauseChoice.resume),
               ),
-              RaisedButton(
-                label: l10n.restart,
-                onPressed: () => Navigator.pop(context, _PauseChoice.restart),
-              ),
+              // Only the first solve of a Daily Puzzle counts, so its Moves
+              // and time cannot start over.
+              if (widget.dailyDate == null)
+                RaisedButton(
+                  label: l10n.restart,
+                  onPressed: () => Navigator.pop(context, _PauseChoice.restart),
+                ),
               RaisedButton(
                 label: l10n.home,
                 onPressed: () => Navigator.pop(context, _PauseChoice.home),
