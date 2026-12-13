@@ -47,6 +47,7 @@ abstract final class ToyTokens {
   static const tileBump = 4.0;
   static const hintBlink = Color(0xFFF6C445);
   static const hintOutlineWidth = 3.0;
+  static const levelLockedOpacity = 0.4;
   static const previewFrame = Color(0xFFE5533D);
   static const previewFrameWidth = 3.0;
   static const previewCornerRadius = 6.0;
@@ -135,6 +136,8 @@ abstract final class AppSize {
   static const icon = 24.0;
   static const iconArt = 40.0;
   static const iconArtSmall = 28.0;
+  static const star = 32.0;
+  static const starSmall = 20.0;
   static const tabBar = 72.0;
   static const progress = 12.0;
   static const chip = 24.0;

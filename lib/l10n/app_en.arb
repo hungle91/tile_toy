@@ -26,6 +26,33 @@
   "home": "Home",
   "solved": "Solved!",
   "playAgain": "Play again",
+  "next": "Next",
+  "retry": "Retry",
+  "stageTitle": "Stage {stage} · {size}x{size}",
+  "@stageTitle": {
+    "placeholders": {
+      "stage": {"type": "int"},
+      "size": {"type": "int"}
+    }
+  },
+  "levelLabel": "Level {number}",
+  "@levelLabel": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "levelLocked": "Level {number}, locked",
+  "@levelLocked": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "starsLabel": "{count} of 3 stars",
+  "@starsLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "boardLabel": "Puzzle board",
   "previewLabel": "Preview picture. Press and hold to enlarge.",
   "continueGame": "Continue",

@@ -1,12 +1,16 @@
 import 'dart:ui' as ui;
 
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:puzzle_core/puzzle_core.dart';
 
 import '../core/progress/save_service.dart';
 import '../features/game/game_controller.dart';
 import '../features/game/game_screen.dart';
 import '../features/game/results_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/journey/journey_screen.dart';
+import '../features/journey/level.dart';
 import '../features/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'tab_scaffold.dart';
@@ -16,8 +20,16 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
+  List<Level> levels = const [],
   HintSolver solveHint = solveHintInIsolate,
 }) {
+  Level? openLevel(String id) {
+    final index = levels.indexWhere((level) => level.id == id);
+    return index >= 0 && isLevelOpen(levels, index, save)
+        ? levels[index]
+        : null;
+  }
+
   StatefulShellBranch comingSoon(
     String path,
     String Function(AppLocalizations) title,
@@ -52,7 +64,15 @@ GoRouter buildRouter({
               ),
             ],
           ),
-          comingSoon('/journey', (l10n) => l10n.tabJourney),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/journey',
+                builder: (context, state) =>
+                    JourneyScreen(levels: levels, save: save, picture: picture),
+              ),
+            ],
+          ),
           comingSoon('/daily', (l10n) => l10n.tabDaily),
           comingSoon('/photos', (l10n) => l10n.tabPhotos),
           comingSoon('/toy-box', (l10n) => l10n.tabToyBox),
@@ -68,17 +88,33 @@ GoRouter buildRouter({
             : '/',
         // Home passes the unfinished Game to continue; without one, a new
         // Quick play Game starts.
+        builder: (context, state) => GameScreen(
+          mode: Mode.quickPlay,
+          game: switch (state.extra) {
+            final Game unfinished => unfinished,
+            _ => startGame(int.parse(state.pathParameters['size']!)),
+          },
+          save: save,
+          picture: picture,
+          solveHint: solveHint,
+        ),
+      ),
+      GoRoute(
+        path: '/level/:id',
+        // Only a Level that exists and is open can be played.
+        redirect: (context, state) =>
+            openLevel(state.pathParameters['id']!) == null ? '/journey' : null,
+        // The unfinished Journey Game continues when it is on this Level.
         builder: (context, state) {
-          final (:mode, :game) = switch (state.extra) {
-            final UnfinishedGame unfinished => unfinished,
-            _ => (
-              mode: Mode.quickPlay,
-              game: startGame(int.parse(state.pathParameters['size']!)),
-            ),
-          };
+          final level = openLevel(state.pathParameters['id']!)!;
           return GameScreen(
-            mode: mode,
-            game: game,
+            // A new Level is a new screen, even when it replaces another.
+            key: ValueKey(level.id),
+            mode: Mode.journey,
+            level: level,
+            game: save.journeyLevelId == level.id
+                ? save.unfinished(Mode.journey)!
+                : level.start(),
             save: save,
             picture: picture,
             solveHint: solveHint,
@@ -92,6 +128,7 @@ GoRouter buildRouter({
         builder: (context, state) => ResultsScreen(
           result: state.extra! as GameResult,
           scratches: save.settings.scratches,
+          levels: levels,
         ),
       ),
     ],

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
@@ -8,9 +9,13 @@ import 'file_store.dart';
 import 'settings.dart';
 
 /// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game.
-enum Mode { quickPlay }
+enum Mode { quickPlay, journey }
 
-typedef UnfinishedGame = ({Mode mode, Game game});
+/// [levelId] is the Level a Journey Game plays.
+typedef UnfinishedGame = ({Mode mode, Game game, String? levelId});
+
+/// The best results on a solved Level, each kept on its own.
+typedef LevelRecord = ({int stars, int moves, Duration time});
 
 /// What the app remembers between launches. Listeners hear every change.
 abstract interface class SaveService implements Listenable {
@@ -20,14 +25,29 @@ abstract interface class SaveService implements Listenable {
   /// The unfinished Game saved last, across all Modes.
   UnfinishedGame? get latestUnfinished;
 
+  /// The Level of the unfinished Journey Game, or null.
+  String? get journeyLevelId;
+
   /// Keeps [game] as the unfinished Game of [mode], replacing any other.
-  Future<void> saveGame(Mode mode, Game game);
+  /// A Journey Game comes with the id of its Level.
+  Future<void> saveGame(Mode mode, Game game, {String? levelId});
 
   Future<void> clearGame(Mode mode);
 
   Settings get settings;
 
   Future<void> saveSettings(Settings settings);
+
+  /// The best results on a Level, or null while it has no star.
+  LevelRecord? levelRecord(String levelId);
+
+  /// Counts a solved Game on a Level. Bests only ever get better.
+  Future<void> recordLevel(
+    String levelId, {
+    required int stars,
+    required int moves,
+    required Duration time,
+  });
 
   /// Hints left in today's allowance.
   int get hintsLeft;
@@ -43,6 +63,7 @@ typedef _SaveData = ({
   Map<String, Map<String, dynamic>> inProgress,
   Settings settings,
   _HintsUsed? hints,
+  Map<String, LevelRecord> levels,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -51,7 +72,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   FileSaveService._(this._files, _SaveData data, this._lastGood, this._now)
     : _inProgress = data.inProgress,
       _settings = data.settings,
-      _hints = data.hints;
+      _hints = data.hints,
+      _levels = data.levels;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -69,7 +91,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     final data = main ?? _decode(await files.read(_backup));
     return FileSaveService._(
       files,
-      data ?? (inProgress: {}, settings: const Settings(), hints: null),
+      data ??
+          (inProgress: {}, settings: const Settings(), hints: null, levels: {}),
       main == null ? null : text,
       now,
     );
@@ -83,6 +106,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   Settings _settings;
   _HintsUsed? _hints;
+  final Map<String, LevelRecord> _levels;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -98,16 +122,25 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   UnfinishedGame? get latestUnfinished {
     if (_inProgress.isEmpty) return null;
     final mode = Mode.values.byName(_inProgress.keys.last);
-    return (mode: mode, game: unfinished(mode)!);
+    return (
+      mode: mode,
+      game: unfinished(mode)!,
+      levelId: _inProgress[mode.name]!['levelId'] as String?,
+    );
   }
 
   @override
-  Future<void> saveGame(Mode mode, Game game) {
+  String? get journeyLevelId =>
+      _inProgress[Mode.journey.name]?['levelId'] as String?;
+
+  @override
+  Future<void> saveGame(Mode mode, Game game, {String? levelId}) {
     // Removed first, so the Mode moves to the end: the most recent.
     _inProgress.remove(mode.name);
     // Through JSON text, so later Slides cannot reach the saved copy.
-    _inProgress[mode.name] =
-        jsonDecode(jsonEncode(game.toJson())) as Map<String, dynamic>;
+    _inProgress[mode.name] = jsonDecode(
+      jsonEncode({...game.toJson(), 'levelId': ?levelId}),
+    ) as Map<String, dynamic>;
     return _changed();
   }
 
@@ -124,6 +157,29 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   Future<void> saveSettings(Settings settings) {
     if (settings == _settings) return _lastWrite;
     _settings = settings;
+    return _changed();
+  }
+
+  @override
+  LevelRecord? levelRecord(String levelId) => _levels[levelId];
+
+  @override
+  Future<void> recordLevel(
+    String levelId, {
+    required int stars,
+    required int moves,
+    required Duration time,
+  }) {
+    final old = _levels[levelId];
+    final best = old == null
+        ? (stars: stars, moves: moves, time: time)
+        : (
+            stars: max(stars, old.stars),
+            moves: min(moves, old.moves),
+            time: time < old.time ? time : old.time,
+          );
+    if (best == old) return _lastWrite;
+    _levels[levelId] = best;
     return _changed();
   }
 
@@ -154,6 +210,14 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       'settings': _settings.toJson(),
       if (_hints case (:final day, :final used))
         'hints': {'day': day, 'used': used},
+      'journey': {
+        for (final MapEntry(:key, :value) in _levels.entries)
+          key: {
+            'stars': value.stars,
+            'moves': value.moves,
+            'timeMs': value.time.inMilliseconds,
+          },
+      },
     });
     final text = jsonEncode({
       'version': version,
@@ -209,6 +273,20 @@ class FileSaveService extends ChangeNotifier implements SaveService {
           ),
           _ => null,
         },
+        levels: {
+          if (decoded['journey'] case final Map<String, dynamic> journey)
+            for (final MapEntry(:key, :value) in journey.entries)
+              if (value case {
+                'stars': final int stars,
+                'moves': final int moves,
+                'timeMs': final int timeMs,
+              })
+                key: (
+                  stars: stars,
+                  moves: moves,
+                  time: Duration(milliseconds: timeMs),
+                ),
+        },
       );
     } on FormatException {
       return null;
@@ -219,6 +297,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   static Map<String, dynamic> _checked(Map<String, dynamic> game) {
     Game.fromJson(game);
+    game['levelId'] as String?;
     return game;
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,15 +11,24 @@ import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/board/board_view.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/features/game/game_controller.dart';
+import 'package:tile_toy/features/journey/journey_screen.dart';
+import 'package:tile_toy/features/journey/level.dart';
+import 'package:tile_toy/core/widgets/star_row.dart';
+import 'package:puzzle_core/puzzle_core.dart';
 
 import 'fake_file_store.dart';
 
 void main() {
-  // The picture never arrives in these tests; tiles then show numbers.
+  final stage1 = parseLevels(File(stage1Asset).readAsStringSync());
+
+  // Unless a test gives one, the picture never arrives; tiles then show
+  // numbers and a solved Game stays on the Game screen.
   Future<void> pumpApp(
     WidgetTester tester, {
     FakeFileStore? files,
     DateTime Function() now = DateTime.now,
+    ui.Image? picture,
+    int levelCount = 20,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
@@ -32,8 +42,11 @@ void main() {
         key: UniqueKey(),
         save: save,
         router: buildRouter(
-          picture: Completer<ui.Image>().future,
+          picture: picture == null
+              ? Completer<ui.Image>().future
+              : Future.value(picture),
           save: save,
+          levels: stage1.take(levelCount).toList(),
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
           solveHint: (board) async => solveForHint(board),
@@ -175,7 +188,7 @@ void main() {
 
   testWidgets('tabs that are not built yet say so', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Journey'));
+    await tester.tap(find.text('Daily'));
     await tester.pumpAndSettle();
     expect(find.text('Coming soon'), findsOneWidget);
   });
@@ -347,6 +360,169 @@ void main() {
       await leaveThroughPauseMenu(tester);
     });
   }
+
+  LevelTile levelTile(WidgetTester tester, int number) =>
+      tester.widget<LevelTile>(find.byKey(ValueKey(stage1[number - 1].id)));
+
+  Future<void> openJourney(WidgetTester tester) async {
+    await tester.tap(find.text('Journey'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openLevel(WidgetTester tester, int number) async {
+    await tester.tap(find.byKey(ValueKey(stage1[number - 1].id)));
+    await tester.pumpAndSettle();
+  }
+
+  /// Solves the Game on screen in the fewest Moves, after [extra] wasted
+  /// ones, and waits for the Results screen.
+  Future<void> solve(WidgetTester tester, {int extra = 0}) async {
+    final view = boardView(tester);
+    for (var n = 0; n < extra; n++) {
+      view.onSlide(
+        List.generate(
+          9,
+          (i) => i,
+        ).firstWhere((i) => view.board.slideLength(i) == 1),
+      );
+    }
+    for (final cell in solveOptimal(view.board)!) {
+      view.onSlide(cell);
+      await tester.pump();
+    }
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  }
+
+  Future<ui.Image> testPicture(WidgetTester tester) async =>
+      (await tester.runAsync(() => createTestImage(width: 9, height: 9)))!;
+
+  testWidgets('Journey lists the 20 Levels of Stage 1; only the first is '
+      'open', (tester) async {
+    await pumpApp(tester);
+    await openJourney(tester);
+    expect(find.text('Stage 1 · 3x3'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.byKey(ValueKey(stage1.last.id)), 200);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(levelTile(tester, 1).locked, isFalse);
+    expect(levelTile(tester, 1).stars, 0);
+    // Three columns on a phone: each thumbnail is still square.
+    final thumbnail = tester.getSize(
+      find.descendant(
+        of: find.byKey(ValueKey(stage1.first.id)),
+        matching: find.byType(ClipRRect),
+      ),
+    );
+    expect(thumbnail.width, thumbnail.height);
+    expect(thumbnail.width, lessThan(120));
+    expect(levelTile(tester, 2).locked, isTrue);
+
+    // A locked Level does not open.
+    await openLevel(tester, 2);
+    expect(find.byType(BoardView), findsNothing);
+    await openLevel(tester, 1);
+    expect(boardView(tester).board.tiles, stage1.first.start().board.tiles);
+    await leaveThroughPauseMenu(tester);
+  });
+
+  testWidgets('solving a Level shows its stars, opens the next Level, and '
+      'Next plays it', (tester) async {
+    final files = FakeFileStore();
+    await pumpApp(tester, files: files, picture: await testPicture(tester));
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    await solve(tester);
+
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(tester.widget<StarRow>(find.byType(StarRow)).stars, 3);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Play again'), findsNothing);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, stage1[1].start().board.tiles);
+    await leaveThroughPauseMenu(tester);
+
+    // The stars are saved, and Level 2 is open after a relaunch.
+    await pumpApp(tester, files: files);
+    await openJourney(tester);
+    expect(levelTile(tester, 1).stars, 3);
+    expect(levelTile(tester, 2).locked, isFalse);
+    expect(levelTile(tester, 3).locked, isTrue);
+  });
+
+  testWidgets('replaying a Level with more Moves keeps its best stars; '
+      'Retry plays it again', (tester) async {
+    await pumpApp(tester, picture: await testPicture(tester));
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    await solve(tester);
+    expect(tester.widget<StarRow>(find.byType(StarRow)).stars, 3);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, stage1.first.start().board.tiles);
+    // Par is 15: 40 wasted Moves leave at most 2 stars.
+    await solve(tester, extra: 40);
+    expect(tester.widget<StarRow>(find.byType(StarRow)).stars, lessThan(3));
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await openJourney(tester);
+    expect(levelTile(tester, 1).stars, 3);
+  });
+
+  testWidgets('Next after the last Level of the Stage opens the map', (
+    tester,
+  ) async {
+    await pumpApp(tester, picture: await testPicture(tester), levelCount: 1);
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    await solve(tester);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stage 1 · 3x3'), findsOneWidget);
+    expect(levelTile(tester, 1).stars, 3);
+  });
+
+  testWidgets('an unfinished Journey Game resumes through the Continue '
+      'card', (tester) async {
+    final files = FakeFileStore();
+    await pumpApp(tester, files: files);
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    await slideOnce(tester);
+    final tiles = List.of(boardView(tester).board.tiles);
+    await leaveThroughPauseMenu(tester);
+
+    await pumpApp(tester, files: files);
+    expect(find.text('3x3 · 1 Move · 0:00'), findsOneWidget);
+    await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, tiles);
+    await leaveThroughPauseMenu(tester);
+
+    // The map opens the same unfinished Game too.
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    expect(boardView(tester).board.tiles, tiles);
+    await leaveThroughPauseMenu(tester);
+  });
+
+  testWidgets('the Journey map works on a tablet in landscape', (tester) async {
+    await pumpApp(tester, size: const Size(1280, 800));
+    await openJourney(tester);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Toy Box'), findsOneWidget);
+    expect(find.byType(LevelTile), findsNWidgets(20));
+    await openLevel(tester, 1);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BoardView), findsOneWidget);
+    await leaveThroughPauseMenu(tester);
+  });
 
   test('formatElapsed shows minutes and two-digit seconds', () {
     expect(formatElapsed(Duration.zero), '0:00');

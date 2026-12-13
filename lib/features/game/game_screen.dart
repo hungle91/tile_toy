@@ -12,6 +12,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
+import '../journey/level.dart';
 import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
@@ -29,6 +30,7 @@ class GameScreen extends StatefulWidget {
     required this.game,
     required this.save,
     required this.picture,
+    this.level,
     this.solveHint = solveHintInIsolate,
   });
 
@@ -38,6 +40,9 @@ class GameScreen extends StatefulWidget {
   final Game game;
   final SaveService save;
   final Future<ui.Image> picture;
+
+  /// The Level this Game plays, in Journey.
+  final Level? level;
   final HintSolver solveHint;
 
   @override
@@ -50,11 +55,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     solveHint: widget.solveHint,
     onChanged: (game) => game.isSolved
         ? widget.save.clearGame(widget.mode)
-        : widget.save.saveGame(widget.mode, game),
+        : widget.save.saveGame(widget.mode, game, levelId: widget.level?.id),
   );
   ui.Image? _image;
   bool _previewHeld = false;
   bool _menuOpen = false;
+  bool _recorded = false;
   bool _leaving = false;
 
   @override
@@ -63,7 +69,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _controller.addListener(_onGameChanged);
     widget.picture.then((image) {
-      if (mounted) setState(() => _image = image);
+      if (!mounted) return;
+      setState(() => _image = image);
+      _onGameChanged();
     });
   }
 
@@ -84,10 +92,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _onGameChanged() {
+    if (!_controller.isSolved || _leaving) return;
+    final level = widget.level;
+    final stars = level?.starsFor(_controller.moves);
+    if (!_recorded) {
+      _recorded = true;
+      _haptic(HapticFeedback.heavyImpact);
+      if (level != null) {
+        widget.save.recordLevel(
+          level.id,
+          stars: stars!,
+          moves: _controller.moves,
+          time: _controller.elapsed,
+        );
+      }
+    }
+    // Results shows the picture, so it waits for it.
     final image = _image;
-    if (!_controller.isSolved || _leaving || image == null) return;
+    if (image == null) return;
     _leaving = true;
-    _haptic(HapticFeedback.heavyImpact);
     // Let the gaps close and the whole picture show before leaving.
     Timer(AppMotion.winClose * 3, () {
       if (!mounted) return;
@@ -98,6 +121,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           moves: _controller.moves,
           elapsed: _controller.elapsed,
           image: image,
+          level: level,
+          stars: stars,
         ),
       );
     });

@@ -11,6 +11,7 @@ import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
 import '../game/game_controller.dart';
+import '../game/new_game_dialog.dart';
 import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'desk_scene.dart';
@@ -28,51 +29,7 @@ class HomeScreen extends StatelessWidget {
   /// Starts a new Quick play Game, asking first when one is unfinished.
   Future<void> _startQuickPlay(BuildContext context, int size) async {
     if (save.unfinished(Mode.quickPlay) != null) {
-      final l10n = AppLocalizations.of(context)!;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => Dialog(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpace.s6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpace.s3,
-              children: [
-                Text(
-                  l10n.newGameTitle,
-                  style: AppText.heading,
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  l10n.newGameBody,
-                  style: AppText.caption,
-                  textAlign: TextAlign.center,
-                ),
-                Row(
-                  spacing: AppSpace.s3,
-                  children: [
-                    Expanded(
-                      child: RaisedButton(
-                        label: l10n.cancel,
-                        onPressed: () => Navigator.pop(context, false),
-                      ),
-                    ),
-                    Expanded(
-                      child: RaisedButton(
-                        label: l10n.newGame,
-                        variant: RaisedButtonVariant.primary,
-                        onPressed: () => Navigator.pop(context, true),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
+      if (!await confirmNewGame(context) || !context.mounted) return;
       save.clearGame(Mode.quickPlay);
     }
     context.push('/game/$size');
@@ -181,10 +138,13 @@ class HomeScreen extends StatelessWidget {
                               RaisedButton(
                                 label: l10n.continueGame,
                                 variant: RaisedButtonVariant.primary,
-                                onPressed: () => context.push(
-                                  '/game/${game.size}',
-                                  extra: unfinished,
-                                ),
+                                onPressed: () => switch (unfinished.levelId) {
+                                  final id? => context.push('/level/$id'),
+                                  null => context.push(
+                                    '/game/${game.size}',
+                                    extra: game,
+                                  ),
+                                },
                               ),
                             ],
                           ),

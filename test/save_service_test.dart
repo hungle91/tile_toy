@@ -202,4 +202,64 @@ void main() {
     await save.useHint();
     expect(save.hintsLeft, 2);
   });
+
+  test('a Level keeps its best stars, Moves and time, each on its own, '
+      'across relaunches', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    expect(save.levelRecord('journey_1_01'), isNull);
+
+    await save.recordLevel(
+      'journey_1_01',
+      stars: 2,
+      moves: 40,
+      time: const Duration(seconds: 30),
+    );
+    // Fewer stars and more Moves, but faster.
+    await save.recordLevel(
+      'journey_1_01',
+      stars: 1,
+      moves: 70,
+      time: const Duration(seconds: 20),
+    );
+    await save.recordLevel(
+      'journey_1_01',
+      stars: 3,
+      moves: 55,
+      time: const Duration(seconds: 90),
+    );
+
+    final restored = await FileSaveService.load(files);
+    expect(restored.levelRecord('journey_1_01'), (
+      stars: 3,
+      moves: 40,
+      time: const Duration(seconds: 20),
+    ));
+    expect(restored.levelRecord('journey_1_02'), isNull);
+  });
+
+  test('an unfinished Journey Game remembers its Level, beside the Quick '
+      'play one', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    expect(save.journeyLevelId, isNull);
+    await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+    await save.saveGame(
+      Mode.journey,
+      playedGame(seed: 2),
+      levelId: 'journey_1_03',
+    );
+
+    final restored = await FileSaveService.load(files);
+    expect(restored.journeyLevelId, 'journey_1_03');
+    expect(restored.unfinished(Mode.quickPlay)!.seed, 1);
+    final latest = restored.latestUnfinished!;
+    expect(latest.mode, Mode.journey);
+    expect(latest.levelId, 'journey_1_03');
+    expect(latest.game.seed, 2);
+
+    await restored.clearGame(Mode.journey);
+    expect(restored.journeyLevelId, isNull);
+    expect(restored.latestUnfinished!.levelId, isNull);
+  });
 }

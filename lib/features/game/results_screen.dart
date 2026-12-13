@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
+import '../../core/widgets/star_row.dart';
 import '../../l10n/app_localizations.dart';
+import '../journey/level.dart';
 import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
@@ -18,24 +20,43 @@ class GameResult {
     required this.moves,
     required this.elapsed,
     required this.image,
+    this.level,
+    this.stars,
   });
 
   final int size;
   final int moves;
   final Duration elapsed;
   final ui.Image image;
+
+  /// The Level solved and the stars this Game earned on it, in Journey.
+  final Level? level;
+  final int? stars;
 }
 
 class ResultsScreen extends StatelessWidget {
-  const ResultsScreen({super.key, required this.result, this.scratches = true});
+  const ResultsScreen({
+    super.key,
+    required this.result,
+    this.scratches = true,
+    this.levels = const [],
+  });
 
   final GameResult result;
   final bool scratches;
+
+  /// The Levels of the Stage, to find the one after [GameResult.level].
+  final List<Level> levels;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final picture = RawImage(image: result.image, fit: BoxFit.cover);
+    final level = result.level;
+    final index = level == null ? -1 : levels.indexOf(level);
+    final next = index >= 0 && index + 1 < levels.length
+        ? levels[index + 1]
+        : null;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -63,6 +84,14 @@ class ResultsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (result.stars case final stars?)
+                    Center(
+                      child: StarRow(
+                        stars: stars,
+                        label: l10n.starsLabel(stars),
+                        animate: true,
+                      ),
+                    ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: AppSpace.s2,
@@ -79,12 +108,28 @@ class ResultsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  RaisedButton(
-                    label: l10n.playAgain,
-                    variant: RaisedButtonVariant.primary,
-                    onPressed: () =>
-                        context.pushReplacement('/game/${result.size}'),
-                  ),
+                  if (level == null)
+                    RaisedButton(
+                      label: l10n.playAgain,
+                      variant: RaisedButtonVariant.primary,
+                      onPressed: () =>
+                          context.pushReplacement('/game/${result.size}'),
+                    )
+                  else ...[
+                    RaisedButton(
+                      label: l10n.next,
+                      variant: RaisedButtonVariant.primary,
+                      // The next Level, or the map at the end of the Stage.
+                      onPressed: () => next != null
+                          ? context.pushReplacement('/level/${next.id}')
+                          : context.go('/journey'),
+                    ),
+                    RaisedButton(
+                      label: l10n.retry,
+                      onPressed: () =>
+                          context.pushReplacement('/level/${level.id}'),
+                    ),
+                  ],
                   RaisedButton(
                     label: l10n.home,
                     onPressed: () => context.go('/'),
