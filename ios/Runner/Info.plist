@@ -64,5 +64,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to turn it into a puzzle. The photo stays on this device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick a photo to turn it into a puzzle. The photo stays on this device.</string>
 </dict>
 </plist>

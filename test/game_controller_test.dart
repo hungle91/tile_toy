@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
+import 'package:tile_toy/core/config.dart';
 import 'package:tile_toy/features/game/game_controller.dart';
 
 Future<List<int>?> solveNow(BoardState board) async => solveOptimal(board);
@@ -192,7 +193,7 @@ void main() {
           Game.start(
             size: size,
             seed: 7,
-            shuffleMoves: shuffleMovesBySize[size]!,
+            shuffleMoves: AppConfig.shuffleMovesBySize[size]!,
           ),
           solveHint: (board) async {
             solved++;

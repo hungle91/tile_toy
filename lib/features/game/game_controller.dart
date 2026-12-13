@@ -6,15 +6,11 @@ import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../core/config.dart';
 
-/// Shuffle length per board size for Puzzles outside Journey.
-/// First values, to be tuned by playtesting.
-const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
-
 /// A new Game on a Puzzle of [size], with a random seed when none is given.
 Game startGame(int size, {int? seed}) => Game.start(
   size: size,
   seed: seed ?? Random().nextInt(1 << 32),
-  shuffleMoves: shuffleMovesBySize[size]!,
+  shuffleMoves: AppConfig.shuffleMovesBySize[size]!,
 );
 
 /// Finds a solution of a board for a Hint: the cell to Slide at each Move.

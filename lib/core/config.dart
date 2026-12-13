@@ -17,6 +17,20 @@ abstract final class AppConfig {
     5: (three: 1.5, two: 2.5),
   };
 
+  /// Shuffle length per board size for Puzzles outside Journey.
+  /// First values, to be tuned by playtesting.
+  static const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
+
+  /// The longest side, in pixels, a picked photo is decoded at.
+  static const photoDecodeMaxSide = 4096;
+
+  /// The side, in pixels, of the square a Photo is scaled down to.
+  static const photoSide = 1024;
+
+  /// How far the crop screen zooms in, as a multiple of the zoom at which
+  /// the photo just covers the frame.
+  static const photoMaxZoom = 4.0;
+
   /// The free allowance of Hints per calendar day.
   static const freeHintsPerDay = 3;
 }

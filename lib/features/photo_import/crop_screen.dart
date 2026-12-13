@@ -1,0 +1,190 @@
+import 'dart:ui' as ui;
+
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/tokens.dart';
+import '../../core/config.dart';
+import '../../core/widgets/raised_button.dart';
+import '../../l10n/app_localizations.dart';
+import 'crop.dart';
+
+/// The crop screen: a square frame over the photo, which the player drags
+/// and pinches into place, then the board sizes to play it at.
+/// On a wide landscape screen the buttons form a column on the right.
+class CropScreen extends StatefulWidget {
+  const CropScreen({super.key, required this.photo});
+
+  /// The photo as picked, before cropping. This screen disposes it.
+  final ui.Image photo;
+
+  @override
+  State<CropScreen> createState() => _CropScreenState();
+}
+
+class _CropScreenState extends State<CropScreen> {
+  late final ui.Size _photoSize = ui.Size(
+    widget.photo.width.toDouble(),
+    widget.photo.height.toDouble(),
+  );
+  late ui.Rect _crop = initialCrop(_photoSize);
+  double _lastScale = 1;
+  bool _leaving = false;
+
+  void _play(int size) {
+    if (_leaving) return;
+    _leaving = true;
+    context.pushReplacement(
+      '/photos/game/$size',
+      extra: cropPhoto(widget.photo, _crop),
+    );
+  }
+
+  @override
+  void dispose() {
+    widget.photo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final screen = MediaQuery.sizeOf(context);
+    final wide =
+        screen.width >= AppLayout.railMinWidth && screen.width > screen.height;
+
+    final photo = LayoutBuilder(
+      builder: (context, constraints) {
+        final area = constraints.biggest;
+        final frame = ui.Rect.fromCenter(
+          center: area.center(ui.Offset.zero),
+          width: area.shortestSide - AppSpace.s8,
+          height: area.shortestSide - AppSpace.s8,
+        );
+        return Semantics(
+          image: true,
+          label: l10n.cropHint,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onScaleStart: (_) => _lastScale = 1,
+            onScaleUpdate: (details) => setState(() {
+              _crop = moveCrop(
+                _crop,
+                _photoSize,
+                frame: frame.width,
+                pan: details.focalPointDelta,
+                scale: details.scale / _lastScale,
+                focal: details.localFocalPoint - frame.topLeft,
+              );
+              _lastScale = details.scale;
+            }),
+            child: ClipRect(
+              child: CustomPaint(
+                size: area,
+                painter: _CropPainter(widget.photo, _crop, frame),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    final cancel = RaisedButton(label: l10n.cancel, onPressed: context.pop);
+    final sizes = [
+      for (final size in AppConfig.shuffleMovesBySize.keys)
+        RaisedButton(
+          label: '${size}x$size',
+          variant: RaisedButtonVariant.primary,
+          onPressed: () => _play(size),
+        ),
+    ];
+    final hint = Text(
+      l10n.cropHint,
+      style: AppText.caption,
+      textAlign: TextAlign.center,
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          child: wide
+              ? Row(
+                  spacing: AppSpace.s6,
+                  children: [
+                    Expanded(child: photo),
+                    SizedBox(
+                      width: 220,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpace.s4,
+                        children: [hint, ...sizes, cancel],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpace.s4,
+                  children: [
+                    hint,
+                    Expanded(child: photo),
+                    Row(
+                      spacing: AppSpace.s3,
+                      children: [
+                        for (final size in sizes) Expanded(child: size),
+                      ],
+                    ),
+                    cancel,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Paints the photo so that its [crop] square fills [frame], and dims what
+/// falls outside the frame.
+class _CropPainter extends CustomPainter {
+  _CropPainter(this.photo, this.crop, this.frame);
+
+  final ui.Image photo;
+  final ui.Rect crop;
+  final ui.Rect frame;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = frame.width / crop.width;
+    canvas.drawImageRect(
+      photo,
+      ui.Rect.fromLTWH(0, 0, photo.width.toDouble(), photo.height.toDouble()),
+      ui.Rect.fromLTWH(
+        frame.left - crop.left * scale,
+        frame.top - crop.top * scale,
+        photo.width * scale,
+        photo.height * scale,
+      ),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    canvas.drawPath(
+      Path.combine(
+        PathOperation.difference,
+        Path()..addRect(Offset.zero & size),
+        Path()..addRect(frame),
+      ),
+      Paint()..color = AppColors.scrim,
+    );
+    canvas.drawRect(
+      frame,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = AppBorder.selected
+        ..color = AppColors.card,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CropPainter old) =>
+      old.photo != photo || old.crop != crop || old.frame != frame;
+}

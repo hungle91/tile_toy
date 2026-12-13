@@ -57,14 +57,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(
     widget.game,
     solveHint: widget.solveHint,
-    onChanged: (game) => game.isSolved
-        ? widget.save.clearGame(widget.mode)
-        : widget.save.saveGame(
-            widget.mode,
-            game,
-            levelId: widget.level?.id,
-            date: widget.dailyDate,
-          ),
+    // A Game on a Photo is not saved: its Photo only lives in memory.
+    onChanged: widget.mode == Mode.myPhotos
+        ? null
+        : (game) => game.isSolved
+              ? widget.save.clearGame(widget.mode)
+              : widget.save.saveGame(
+                  widget.mode,
+                  game,
+                  levelId: widget.level?.id,
+                  date: widget.dailyDate,
+                ),
   );
   ui.Image? _image;
   bool _previewHeld = false;
@@ -141,6 +144,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           level: level,
           stars: stars,
           daily: widget.dailyDate != null,
+          photo: widget.mode == Mode.myPhotos,
         ),
       );
     });

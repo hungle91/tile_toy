@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/config.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
@@ -168,7 +169,8 @@ class HomeScreen extends StatelessWidget {
                           Row(
                             spacing: AppSpace.s3,
                             children: [
-                              for (final size in shuffleMovesBySize.keys)
+                              for (final size
+                                  in AppConfig.shuffleMovesBySize.keys)
                                 Expanded(
                                   child: RaisedButton(
                                     label: '${size}x$size',
