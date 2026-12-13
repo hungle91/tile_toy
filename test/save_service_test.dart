@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/progress/settings.dart';
+import 'package:tile_toy/features/shell/shell_color.dart';
 
 import 'fake_file_store.dart';
 
@@ -525,5 +526,121 @@ void main() {
     await save.saveGame(Mode.myPhotos, playedGame(), photoId: 'b');
     await save.removePhoto('a');
     expect(save.photoGameId, 'b');
+  });
+
+  group('shell colors', () {
+    test('Yellow is always unlocked and never announced', () async {
+      final save = await FileSaveService.load(FakeFileStore());
+      expect(save.unlockedShells, {ShellColor.yellow});
+      expect(save.unannouncedShells, isEmpty);
+      expect(save.settings.shellColor, ShellColor.yellow);
+    });
+
+    test('an unlock is saved, announced once and never taken back', () async {
+      final files = FakeFileStore();
+      var save = await FileSaveService.load(files);
+      await save.unlockShell(ShellColor.pink);
+      expect(save.unlockedShells, {ShellColor.yellow, ShellColor.pink});
+      expect(save.unannouncedShells, {ShellColor.pink});
+
+      save = await FileSaveService.load(files);
+      expect(save.unlockedShells, contains(ShellColor.pink));
+      expect(save.unannouncedShells, {ShellColor.pink});
+
+      await save.markShellAnnounced(ShellColor.pink);
+      await save.unlockShell(ShellColor.pink);
+      expect(save.unannouncedShells, isEmpty);
+      save = await FileSaveService.load(files);
+      expect(save.unannouncedShells, isEmpty);
+      expect(save.unlockedShells, contains(ShellColor.pink));
+    });
+
+    test('a locked color cannot be chosen; an unlocked one can', () async {
+      final files = FakeFileStore();
+      final save = await FileSaveService.load(files);
+      await save.saveSettings(
+        const Settings(shellColor: ShellColor.blue, sound: false),
+      );
+      expect(save.settings.shellColor, ShellColor.yellow);
+      expect(save.settings.sound, isFalse);
+
+      await save.unlockShell(ShellColor.blue);
+      await save.saveSettings(
+        save.settings.copyWith(shellColor: ShellColor.blue),
+      );
+      expect(save.settings.shellColor, ShellColor.blue);
+      final again = await FileSaveService.load(files);
+      expect(again.settings.shellColor, ShellColor.blue);
+    });
+
+    test('a saved color that is not unlocked falls back to Yellow', () async {
+      final files = FakeFileStore();
+      final save = await FileSaveService.load(files);
+      await save.unlockShell(ShellColor.green);
+      await save.saveSettings(
+        save.settings.copyWith(shellColor: ShellColor.green),
+      );
+      final data = jsonDecode(
+        jsonDecode(files.files['save.json']!)['data'] as String,
+      ) as Map<String, dynamic>;
+      data['shells'] = {'unlocked': <String>[], 'unannounced': <String>[]};
+      final text = jsonEncode(data);
+      files.files['save.json'] = jsonEncode({
+        'version': FileSaveService.version,
+        'checksum': fnv1a32(text),
+        'data': text,
+      });
+      expect(
+        (await FileSaveService.load(files)).settings.shellColor,
+        ShellColor.yellow,
+      );
+    });
+
+    test('a damaged shell list keeps the rest of the save', () async {
+      final files = FakeFileStore();
+      final save = await FileSaveService.load(files);
+      await save.unlockShell(ShellColor.pink);
+      final data = jsonDecode(
+        jsonDecode(files.files['save.json']!)['data'] as String,
+      ) as Map<String, dynamic>;
+      data['shells'] = {
+        'unlocked': ['pink', 7, 'nope'],
+        'unannounced': 'oops',
+      };
+      final text = jsonEncode(data);
+      files.files['save.json'] = jsonEncode({
+        'version': FileSaveService.version,
+        'checksum': fnv1a32(text),
+        'data': text,
+      });
+      final loaded = await FileSaveService.load(files);
+      expect(loaded.unlockedShells, {ShellColor.yellow, ShellColor.pink});
+      expect(loaded.unannouncedShells, isEmpty);
+    });
+
+    test('a solved Photo counts for good, even after it is removed', () async {
+      final files = FakeFileStore();
+      var save = await FileSaveService.load(files);
+      await save.addPhoto('a');
+      await save.recordPhoto(
+        'a',
+        3,
+        moves: 40,
+        time: const Duration(seconds: 50),
+      );
+      await save.recordPhoto(
+        'a',
+        4,
+        moves: 90,
+        time: const Duration(seconds: 80),
+      );
+      expect(save.solvedPhotoIds, {'a'});
+
+      await save.removePhoto('a');
+      expect(save.photoRecord('a', 3), isNull);
+      expect(save.solvedPhotoIds, {'a'});
+      save = await FileSaveService.load(files);
+      expect(save.solvedPhotoIds, {'a'});
+    });
   });
 }

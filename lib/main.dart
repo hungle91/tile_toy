@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/router.dart';
+import 'app/shell_toast.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
 import 'features/board/placeholder_image.dart';
@@ -11,6 +12,7 @@ import 'features/journey/level.dart';
 import 'features/photo_import/collection.dart';
 import 'features/photo_import/photo_source.dart';
 import 'features/photo_import/photo_store.dart';
+import 'features/shell/shell_unlock_watcher.dart';
 
 /// The composition root: everything shared is created here and passed down
 /// through constructors.
@@ -22,9 +24,17 @@ Future<void> main() async {
   final photoStore = await FilePhotoStore.open(support);
   await syncCollection(save, photoStore);
   final stages = await loadStages(rootBundle.loadString);
+  final messengerKey = GlobalKey<ScaffoldMessengerState>();
+  // Lives as long as the app.
+  final watcher = ShellUnlockWatcher(
+    save: save,
+    stages: stages,
+    announce: (color) => showShellToast(messengerKey, color),
+  );
   runApp(
     TileToyApp(
       save: save,
+      messengerKey: messengerKey,
       router: buildRouter(
         picture: paintPlaceholderImage(),
         save: save,
@@ -34,4 +44,6 @@ Future<void> main() async {
       ),
     ),
   );
+  // The toast host exists from the first frame on.
+  WidgetsBinding.instance.addPostFrameCallback((_) => watcher.check());
 }

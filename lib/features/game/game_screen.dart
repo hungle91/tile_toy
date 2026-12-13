@@ -13,7 +13,6 @@ import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
 import '../journey/level.dart';
-import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
 import 'results_screen.dart';
@@ -247,7 +246,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   maxWidth: AppLayout.contentMaxWidth,
                 ),
                 child: ToyShell(
-                  color: ShellColor.yellow,
+                  color: settings.shellColor,
                   scratches: settings.scratches,
                   preview: Semantics(
                     image: true,

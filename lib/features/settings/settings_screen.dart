@@ -6,6 +6,7 @@ import '../../core/progress/save_service.dart';
 import '../../core/progress/settings.dart';
 import '../../core/widgets/app_card.dart';
 import '../../l10n/app_localizations.dart';
+import '../shell/shell_picker.dart';
 
 /// Sound, haptics, tile numbers, shell scratches and language. Every change
 /// is saved at once.
@@ -80,6 +81,19 @@ class SettingsScreen extends StatelessWidget {
                                 update((s) => s.copyWith(scratches: on)),
                           ),
                         ],
+                      ),
+                    ),
+                    AppCard(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpace.s4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpace.s3,
+                          children: [
+                            Text(l10n.shellColorTitle, style: AppText.heading),
+                            ShellPicker(save: save),
+                          ],
+                        ),
                       ),
                     ),
                     AppCard(

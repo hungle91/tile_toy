@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tile_toy/app/theme/theme.dart';
+import 'package:tile_toy/core/progress/save_service.dart';
+import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_picker.dart';
+import 'package:tile_toy/l10n/app_localizations.dart';
+
+import 'fake_file_store.dart';
+
+void main() {
+  Future<SaveService> pumpPicker(
+    WidgetTester tester, {
+    String locale = 'en',
+    Future<void> Function(SaveService save)? before,
+  }) async {
+    final save = await FileSaveService.load(FakeFileStore());
+    await before?.call(save);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: Locale(locale),
+        theme: buildAppTheme(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ShellPicker(save: save)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return save;
+  }
+
+  testWidgets('shows all six colors with their names', (tester) async {
+    await pumpPicker(tester);
+
+    for (final name in [
+      'Yellow',
+      'Pink',
+      'Blue',
+      'Green',
+      'Orange',
+      'Transparent',
+    ]) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+  });
+
+  testWidgets('a locked color shows its unlock condition', (tester) async {
+    await pumpPicker(tester);
+
+    for (final condition in [
+      'Earn 30 stars in Journey',
+      'Keep a 7-day Streak',
+      'Finish Stage 1',
+      'Solve 5 different photos of your own',
+      'Finish Stage 2',
+    ]) {
+      expect(find.text(condition), findsOneWidget, reason: condition);
+    }
+    expect(
+      find.byIcon(Icons.lock_rounded),
+      findsNWidgets(5),
+    );
+  });
+
+  testWidgets('an unlocked color loses its lock and condition', (tester) async {
+    await pumpPicker(
+      tester,
+      before: (save) => save.unlockShell(ShellColor.pink),
+    );
+
+    expect(find.text('Earn 30 stars in Journey'), findsNothing);
+    expect(
+      find.byIcon(Icons.lock_rounded),
+      findsNWidgets(4),
+    );
+  });
+
+  testWidgets('choosing an unlocked color selects it; a locked one does not', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final save = await pumpPicker(
+      tester,
+      before: (save) => save.unlockShell(ShellColor.pink),
+    );
+    expect(find.bySemanticsLabel('Yellow, selected'), findsOneWidget);
+
+    await tester.tap(find.text('Blue'));
+    await tester.pumpAndSettle();
+    expect(save.settings.shellColor, ShellColor.yellow);
+
+    await tester.tap(find.text('Pink'));
+    await tester.pumpAndSettle();
+    expect(save.settings.shellColor, ShellColor.pink);
+    expect(find.bySemanticsLabel('Pink, selected'), findsOneWidget);
+    expect(find.bySemanticsLabel('Yellow, selected'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a locked color is announced with its condition', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPicker(tester);
+
+    expect(
+      find.bySemanticsLabel('Blue, locked: Keep a 7-day Streak'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the names and conditions follow the language', (tester) async {
+    await pumpPicker(tester, locale: 'vi');
+
+    expect(find.text('Xanh dương'), findsOneWidget);
+    expect(find.text('Giữ chuỗi 7 ngày'), findsOneWidget);
+  });
+}

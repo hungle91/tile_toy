@@ -10,6 +10,8 @@ import 'package:tile_toy/core/widgets/app_card.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/board/board_view.dart';
+import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_picker.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/features/game/game_controller.dart';
 import 'package:tile_toy/features/journey/journey_screen.dart';
@@ -275,6 +277,7 @@ void main() {
     final files = FakeFileStore();
     await pumpApp(tester, files: files);
     await openSettings(tester);
+    await tester.ensureVisible(find.text('Tiếng Việt'));
     await tester.tap(find.text('Tiếng Việt'));
     await tester.pumpAndSettle();
     expect(find.text('Cài đặt'), findsOneWidget);
@@ -283,6 +286,7 @@ void main() {
     expect(find.text('Chơi nhanh'), findsOneWidget);
     await tester.tap(find.byTooltip('Cài đặt'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Theo thiết bị'));
     await tester.tap(find.text('Theo thiết bị'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
@@ -432,6 +436,46 @@ void main() {
 
   Future<ui.Image> testPicture(WidgetTester tester) async =>
       (await tester.runAsync(() => createTestImage(width: 9, height: 9)))!;
+
+  testWidgets('the chosen shell color is used on Home, Game and Results', (
+    tester,
+  ) async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.unlockShell(ShellColor.pink);
+    await save.saveSettings(
+      save.settings.copyWith(shellColor: ShellColor.pink),
+    );
+    await pumpApp(tester, files: files, picture: await testPicture(tester));
+    ShellColor shown() => tester.widget<ToyShell>(find.byType(ToyShell)).color;
+    expect(shown(), ShellColor.pink);
+
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    expect(shown(), ShellColor.pink);
+    await solve(tester);
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(shown(), ShellColor.pink);
+  });
+
+  testWidgets('choosing a color in Settings changes the toy on Home', (
+    tester,
+  ) async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.unlockShell(ShellColor.blue);
+    await pumpApp(tester, files: files);
+    await openSettings(tester);
+
+    await tester.tap(find.text('Blue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ToyShell>(find.byType(ToyShell)).color,
+      ShellColor.blue,
+    );
+  });
 
   testWidgets('Journey lists the 20 Levels of Stage 1; only the first is '
       'open', (tester) async {
@@ -941,15 +985,18 @@ void main() {
     await tester.pumpAndSettle();
     // The tab bar stays on the Photo screen.
     expect(find.text('Toy Box'), findsOneWidget);
+    expect(find.byType(ShellPicker), findsOneWidget);
     expect(find.textContaining('Best: $moves Moves'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(2));
 
+    await tester.ensureVisible(find.text('Remove photo'));
     await tester.tap(find.text('Remove photo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(store.photos, hasLength(1));
 
+    await tester.ensureVisible(find.text('Remove photo'));
     await tester.tap(find.text('Remove photo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));
@@ -975,6 +1022,7 @@ void main() {
     await openPhotos(tester);
     await tester.tap(find.bySemanticsLabel('Photo 1'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Remove photo'));
     await tester.tap(find.text('Remove photo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));

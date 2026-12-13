@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import '../../features/shell/shell_color.dart';
 import '../config.dart';
 import 'file_store.dart';
 import 'settings.dart';
@@ -136,6 +137,21 @@ abstract interface class SaveService implements Listenable {
   /// Takes Photo [id] out of My Collection with its records and its
   /// unfinished Game. Today's allowance stays spent.
   Future<void> removePhoto(String id);
+
+  /// The ids of the Photos solved at least once, kept after a Photo is
+  /// removed.
+  Set<String> get solvedPhotoIds;
+
+  /// The shell colors the player owns. Yellow always, the rest for good.
+  Set<ShellColor> get unlockedShells;
+
+  /// Unlocked colors the player has not been told about yet.
+  Set<ShellColor> get unannouncedShells;
+
+  /// Unlocks [color]. Nothing happens when it is already unlocked.
+  Future<void> unlockShell(ShellColor color);
+
+  Future<void> markShellAnnounced(ShellColor color);
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
@@ -153,6 +169,9 @@ typedef _SaveData = ({
   StreakState streak,
   Map<String, Map<int, PhotoRecord>> photos,
   _PhotosAdded? photosAdded,
+  Set<String> solvedPhotos,
+  Set<ShellColor> unlockedShells,
+  Set<ShellColor> unannouncedShells,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -166,7 +185,10 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _daily = data.daily,
       _streak = data.streak,
       _photos = data.photos,
-      _photosAdded = data.photosAdded;
+      _photosAdded = data.photosAdded,
+      _solvedPhotos = data.solvedPhotos,
+      _unlockedShells = data.unlockedShells,
+      _unannouncedShells = data.unannouncedShells;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -198,6 +220,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             streak: noStreak,
             photos: {},
             photosAdded: null,
+            solvedPhotos: {},
+            unlockedShells: {},
+            unannouncedShells: {},
           ),
       main == null ? null : text,
       now,
@@ -224,6 +249,11 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   /// Records by board size, per Photo id, oldest Photo first.
   final Map<String, Map<int, PhotoRecord>> _photos;
   _PhotosAdded? _photosAdded;
+  final Set<String> _solvedPhotos;
+
+  /// The unlocked colors besides Yellow.
+  final Set<ShellColor> _unlockedShells;
+  final Set<ShellColor> _unannouncedShells;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -292,6 +322,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   @override
   Future<void> saveSettings(Settings settings) {
+    if (!unlockedShells.contains(settings.shellColor)) {
+      settings = settings.copyWith(shellColor: _settings.shellColor);
+    }
     if (settings == _settings) return _lastWrite;
     _settings = settings;
     return _changed();
@@ -422,6 +455,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             time: time < old.time ? time : old.time,
           );
     if (best == old) return _lastWrite;
+    _solvedPhotos.add(id);
     records[size] = best;
     return _changed();
   }
@@ -432,6 +466,29 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     final playing = photoGameId == id;
     if (playing) _inProgress.remove(Mode.myPhotos.name);
     if (!removed && !playing) return _lastWrite;
+    return _changed();
+  }
+
+  @override
+  Set<String> get solvedPhotoIds => Set.unmodifiable(_solvedPhotos);
+
+  @override
+  Set<ShellColor> get unlockedShells => {ShellColor.yellow, ..._unlockedShells};
+
+  @override
+  Set<ShellColor> get unannouncedShells => Set.unmodifiable(_unannouncedShells);
+
+  @override
+  Future<void> unlockShell(ShellColor color) {
+    if (unlockedShells.contains(color)) return _lastWrite;
+    _unlockedShells.add(color);
+    _unannouncedShells.add(color);
+    return _changed();
+  }
+
+  @override
+  Future<void> markShellAnnounced(ShellColor color) {
+    if (!_unannouncedShells.remove(color)) return _lastWrite;
     return _changed();
   }
 
@@ -472,6 +529,11 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       },
       if (_photosAdded case (:final day, :final added))
         'photosAdded': {'day': day, 'added': added},
+      'solvedPhotos': _solvedPhotos.toList(),
+      'shells': {
+        'unlocked': [for (final color in _unlockedShells) color.name],
+        'unannounced': [for (final color in _unannouncedShells) color.name],
+      },
     });
     final text = jsonEncode({
       'version': version,
@@ -510,16 +572,38 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       }
       final decoded = jsonDecode(data) as Map<String, dynamic>;
       final games = decoded['inProgress'] as Map<String, dynamic>;
+      Set<ShellColor> colors(Object? names) => {
+        if (names case final List<dynamic> names)
+          for (final name in names) ?ShellColor.values.asNameMap()[name],
+      };
+      final shells = decoded['shells'];
+      final unlocked = colors(shells is Map ? shells['unlocked'] : null);
+      final settings = Settings.fromJson(
+        // Saves from before Settings existed have none.
+        decoded['settings'] as Map<String, dynamic>? ?? const {},
+      );
+      final photos = <String, Map<int, PhotoRecord>>{
+        if (decoded['photos'] case final Map<String, dynamic> photos)
+          for (final MapEntry(:key, :value) in photos.entries)
+            if (value case final Map<String, dynamic> records)
+              key: {
+                for (final MapEntry(key: size, :value) in records.entries)
+                  if ((int.tryParse(size), value) case (
+                    final int size,
+                    {'moves': final int moves, 'timeMs': final int timeMs},
+                  ))
+                    size: (moves: moves, time: Duration(milliseconds: timeMs)),
+              },
+      };
       return (
         inProgress: {
           for (final MapEntry(:key, :value) in games.entries)
             if (Mode.values.asNameMap().containsKey(key))
               key: _checked(value as Map<String, dynamic>),
         },
-        // Saves from before Settings existed have none.
-        settings: Settings.fromJson(
-          decoded['settings'] as Map<String, dynamic>? ?? const {},
-        ),
+        settings: unlocked.contains(settings.shellColor)
+            ? settings
+            : settings.copyWith(shellColor: ShellColor.yellow),
         hints: switch (decoded['hints']) {
           {'day': final String day, 'used': final int used} => (
             day: day,
@@ -563,22 +647,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             ),
           _ => noStreak,
         },
-        photos: {
-          if (decoded['photos'] case final Map<String, dynamic> photos)
-            for (final MapEntry(:key, :value) in photos.entries)
-              if (value case final Map<String, dynamic> records)
-                key: {
-                  for (final MapEntry(key: size, :value) in records.entries)
-                    if ((int.tryParse(size), value) case (
-                      final int size,
-                      {'moves': final int moves, 'timeMs': final int timeMs},
-                    ))
-                      size: (
-                        moves: moves,
-                        time: Duration(milliseconds: timeMs),
-                      ),
-                },
-        },
+        photos: photos,
         photosAdded: switch (decoded['photosAdded']) {
           {'day': final String day, 'added': final int added} => (
             day: day,
@@ -586,6 +655,16 @@ class FileSaveService extends ChangeNotifier implements SaveService {
           ),
           _ => null,
         },
+        // Saves from before solved Photos were kept count the Photos that
+        // have a record.
+        solvedPhotos: {
+          if (decoded['solvedPhotos'] case final List<dynamic> ids)
+            ...ids.whereType<String>(),
+          for (final MapEntry(:key, :value) in photos.entries)
+            if (value.isNotEmpty) key,
+        },
+        unlockedShells: unlocked,
+        unannouncedShells: colors(shells is Map ? shells['unannounced'] : null),
       );
     } on FormatException {
       return null;

@@ -14,7 +14,6 @@ import '../board/board_view.dart';
 import '../daily/daily_screen.dart';
 import '../game/game_controller.dart';
 import '../game/new_game_dialog.dart';
-import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'desk_scene.dart';
 
@@ -70,7 +69,7 @@ class HomeScreen extends StatelessWidget {
                                 builder: (context, _) => FutureBuilder(
                                   future: picture,
                                   builder: (context, snapshot) => ToyShell(
-                                    color: ShellColor.yellow,
+                                    color: save.settings.shellColor,
                                     scratches: save.settings.scratches,
                                     preview: RawImage(
                                       image: snapshot.data,

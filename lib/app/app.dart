@@ -9,12 +9,19 @@ import 'theme/theme.dart';
 import 'theme/tokens.dart';
 
 class TileToyApp extends StatelessWidget {
-  const TileToyApp({super.key, required this.router, required this.save});
+  const TileToyApp({
+    super.key,
+    required this.router,
+    required this.save,
+    this.messengerKey,
+  });
 
   final GoRouter router;
 
   /// Its language setting picks the app's locale.
   final SaveService save;
+
+  final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +35,7 @@ class TileToyApp extends StatelessWidget {
         final language => Locale(language.name),
       },
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: messengerKey,
       routerConfig: router,
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       theme: buildAppTheme(),

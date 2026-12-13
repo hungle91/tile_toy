@@ -168,5 +168,31 @@
       "date": {"type": "String"},
       "state": {"type": "String"}
     }
+  },
+  "shellColorTitle": "Shell color",
+  "shellYellow": "Yellow",
+  "shellPink": "Pink",
+  "shellBlue": "Blue",
+  "shellGreen": "Green",
+  "shellOrange": "Orange",
+  "shellTransparent": "Transparent",
+  "shellUnlockPink": "Earn {count} stars in Journey",
+  "@shellUnlockPink": {"placeholders": {"count": {"type": "int"}}},
+  "shellUnlockBlue": "Keep a {count}-day Streak",
+  "@shellUnlockBlue": {"placeholders": {"count": {"type": "int"}}},
+  "shellUnlockGreen": "Finish Stage 1",
+  "shellUnlockOrange": "Solve {count} different photos of your own",
+  "@shellUnlockOrange": {"placeholders": {"count": {"type": "int"}}},
+  "shellUnlockTransparent": "Finish Stage 2",
+  "shellSwatchSelected": "{name}, selected",
+  "@shellSwatchSelected": {"placeholders": {"name": {"type": "String"}}},
+  "shellSwatchLocked": "{name}, locked: {condition}",
+  "@shellSwatchLocked": {
+    "placeholders": {"name": {"type": "String"}, "condition": {"type": "String"}}
+  },
+  "shellUnlocked": "New shell color: {name}",
+  "@shellUnlocked": {
+    "description": "The toast shown once when a shell color unlocks.",
+    "placeholders": {"name": {"type": "String"}}
   }
 }

@@ -47,11 +47,13 @@ class ResultsScreen extends StatelessWidget {
     super.key,
     required this.result,
     this.scratches = true,
+    this.shellColor = ShellColor.yellow,
     this.levels = const [],
   });
 
   final GameResult result;
   final bool scratches;
+  final ShellColor shellColor;
 
   /// The Levels of the Stage, to find the one after [GameResult.level].
   final List<Level> levels;
@@ -85,7 +87,7 @@ class ResultsScreen extends StatelessWidget {
                     widthFactor: 0.8,
                     child: ExcludeSemantics(
                       child: ToyShell(
-                        color: ShellColor.yellow,
+                        color: shellColor,
                         scratches: scratches,
                         preview: picture,
                         board: picture,

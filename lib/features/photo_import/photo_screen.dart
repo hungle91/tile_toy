@@ -9,6 +9,7 @@ import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/game_controller.dart';
 import '../game/new_game_dialog.dart';
+import '../shell/shell_picker.dart';
 import 'collection.dart';
 import 'photo_store.dart';
 
@@ -97,6 +98,8 @@ class PhotoScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      Text(l10n.shellColorTitle, style: AppText.heading),
+                      ShellPicker(save: save),
                       ListenableBuilder(
                         listenable: save,
                         builder: (context, _) => Row(

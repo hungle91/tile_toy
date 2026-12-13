@@ -76,5 +76,20 @@
   "languageEn": "English",
   "calendarPreviousMonth": "Tháng trước",
   "calendarNextMonth": "Tháng sau",
-  "calendarDay": "{date}, {state, select, solved{đã giải} solvedToday{hôm nay, đã giải} frozen{được đóng băng bảo vệ} missed{đã bỏ lỡ} today{hôm nay} other{chưa tới}}"
+  "calendarDay": "{date}, {state, select, solved{đã giải} solvedToday{hôm nay, đã giải} frozen{được đóng băng bảo vệ} missed{đã bỏ lỡ} today{hôm nay} other{chưa tới}}",
+  "shellColorTitle": "Màu vỏ",
+  "shellYellow": "Vàng",
+  "shellPink": "Hồng",
+  "shellBlue": "Xanh dương",
+  "shellGreen": "Xanh lá",
+  "shellOrange": "Cam",
+  "shellTransparent": "Trong suốt",
+  "shellUnlockPink": "Kiếm {count} sao ở Chặng",
+  "shellUnlockBlue": "Giữ chuỗi {count} ngày",
+  "shellUnlockGreen": "Hoàn thành Vòng 1",
+  "shellUnlockOrange": "Giải {count} ảnh khác nhau của bạn",
+  "shellUnlockTransparent": "Hoàn thành Vòng 2",
+  "shellSwatchSelected": "{name}, đang chọn",
+  "shellSwatchLocked": "{name}, đang khoá: {condition}",
+  "shellUnlocked": "Màu vỏ mới: {name}"
 }
