@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show min;
 
 import 'package:puzzle_core/puzzle_core.dart';
 
 const stage1Path = 'assets/levels/stage_1.json';
 const stage2Path = 'assets/levels/stage_2.json';
+const stage3Path = 'assets/levels/stage_3.json';
 
 /// Stage 1 of Journey: 20 Levels at 3x3 whose Shuffle length rises from 15 to
 /// 60 Moves in even steps. Each seed is one the Shuffle keeps, and Par is the
@@ -44,6 +46,22 @@ List<Map<String, Object>> stage2Levels({
     ),
 ];
 
+/// Stage 3 of Journey: 30 Levels at 5x5 whose Shuffle length rises from 100
+/// to 400 Moves in even steps. They show the 30 images shown once so far.
+///
+/// Par is the shorter of the row-by-row solution and the Shuffle length,
+/// which undoing the Shuffle always meets.
+List<Map<String, Object>> stage3Levels() => [
+  for (var i = 0; i < 30; i++)
+    _level(
+      stage: 3,
+      size: 5,
+      number: i + 1,
+      image: i + 11,
+      shuffleMoves: _risingMoves(i, count: 30, first: 100, last: 400),
+    ),
+];
+
 /// The Shuffle length of Level [index] of [count], rounded to the nearest
 /// Move on the even climb from [first] to [last].
 int _risingMoves(
@@ -73,11 +91,15 @@ Map<String, Object> _level({
   }
   final board = shuffle(size: size, seed: seed, shuffleMoves: shuffleMoves);
   int par;
-  try {
-    par = solveOptimal(board, timeLimit: timeLimit)!.length;
-  } on TimeoutException {
-    par = shuffleMoves;
-    onGaveUp?.call(id);
+  if (size > 4) {
+    par = min(solveRowByRow(board)!.length, shuffleMoves);
+  } else {
+    try {
+      par = solveOptimal(board, timeLimit: timeLimit)!.length;
+    } on TimeoutException {
+      par = shuffleMoves;
+      onGaveUp?.call(id);
+    }
   }
   return {
     'id': id,
@@ -95,6 +117,8 @@ String _json(List<Map<String, Object>> levels) =>
     '${const JsonEncoder.withIndent('  ').convert(levels)}\n';
 
 String stage1Json() => _json(stage1Levels());
+
+String stage3Json() => _json(stage3Levels());
 
 void _write(String path, List<Map<String, Object>> levels) {
   File(path)
@@ -114,4 +138,5 @@ void main() {
       },
     ),
   );
+  _write(stage3Path, stage3Levels());
 }

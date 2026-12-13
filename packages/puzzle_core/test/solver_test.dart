@@ -56,15 +56,26 @@ void expectSolvedIn(int moves, BoardState board, {Duration? timeLimit}) {
   expect(board.isSolved, isTrue, reason: reason);
 }
 
-/// Swapping two tiles makes a solvable board unsolvable.
-BoardState withFirstTwoSwapped(BoardState board) {
-  final tiles = board.tiles;
-  return BoardState.fromTiles(board.size, [
-    tiles[1],
-    tiles[0],
-    ...tiles.skip(2),
-  ]);
+/// A board with its tiles in a seeded random order. Half of these cannot be
+/// solved.
+BoardState randomBoard(int size, int seed) {
+  final random = Mulberry32(seed);
+  final tiles = List.generate(size * size, (i) => i);
+  for (var i = tiles.length - 1; i > 0; i--) {
+    final j = random.nextInt(i + 1);
+    final tile = tiles[i];
+    tiles[i] = tiles[j];
+    tiles[j] = tile;
+  }
+  return BoardState.fromTiles(size, tiles);
 }
+
+/// Swapping two tiles turns a board that can be solved into one that cannot,
+/// and back.
+BoardState withTwoTilesSwapped(BoardState board) => BoardState.fromTiles(
+  board.size,
+  [for (final tile in board.tiles) tile < 2 ? 1 - tile : tile],
+);
 
 void expectSampleSolvedOptimally(int size, Map<String, int> lengths) {
   final keys = lengths.keys.toList();
@@ -118,7 +129,7 @@ void main() {
       // The empty space is not in the bottom row.
       korfBoard('14 13 15 7 11 12 9 5 6 0 2 1 4 8 10 3'),
     ]) {
-      final board = withFirstTwoSwapped(solvable);
+      final board = withTwoTilesSwapped(solvable);
       expect(solveOptimal(board), isNull, reason: '${board.tiles}');
     }
   });
@@ -153,5 +164,33 @@ void main() {
 
   test('boards larger than 4x4 are rejected', () {
     expect(() => solveOptimal(BoardState.solved(5)), throwsArgumentError);
+  });
+
+  test('the row-by-row solver solves 1,000 seeded boards at 4x4 and at 5x5, '
+      'one Move per Slide', () {
+    for (final size in [4, 5]) {
+      for (var seed = 0; seed < 1000; seed++) {
+        // Exactly one of a board and its twin can be solved.
+        var board = randomBoard(size, seed);
+        var twin = withTwoTilesSwapped(board);
+        if (solveRowByRow(board) == null) (board, twin) = (twin, board);
+        final reason = '${board.tiles}';
+        expect(solveRowByRow(twin), isNull, reason: reason);
+        final solution = solveRowByRow(board);
+        expect(solution, isNotNull, reason: reason);
+        for (final cell in solution!) {
+          expect(board.slide(cell), 1, reason: reason);
+        }
+        expect(board.isSolved, isTrue, reason: reason);
+      }
+    }
+  });
+
+  test('up to 3x3 the row-by-row solver gives a shortest solution', () {
+    expect(solveRowByRow(BoardState.solved(2)..slide(2)), [3]);
+    expect(
+      solveRowByRow(BoardState.fromTiles(3, [7, 5, 6, 1, 4, 3, 2, 8, 0])),
+      hasLength(31),
+    );
   });
 }

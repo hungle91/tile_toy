@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show min;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
@@ -52,6 +53,9 @@ void main() {
       (level as Map).cast<String, Object>(),
   ];
 
+  final stage3 = stage3Levels();
+  final allLevels = [...stage1, ...stage2, ...stage3];
+
   test('Stage 1 has 20 3x3 Levels with shuffleMoves rising from 15 to 60', () {
     expectStage(
       stage1,
@@ -72,8 +76,19 @@ void main() {
     );
   });
 
+  test('Stage 3 has 30 5x5 Levels with shuffleMoves rising from 100 to '
+      '400', () {
+    expectStage(
+      stage3,
+      count: 30,
+      size: 5,
+      firstShuffleMoves: 100,
+      lastShuffleMoves: 400,
+    );
+  });
+
   test('every Level has the six fields', () {
-    for (final level in [...stage1, ...stage2]) {
+    for (final level in allLevels) {
       expect(level.keys, [
         'id',
         'imageId',
@@ -93,8 +108,18 @@ void main() {
     expect(first.union(second), hasLength(40));
   });
 
+  test('Stage 3 shows the 30 images shown once before, so each of the 40 '
+      'is shown twice', () {
+    final shown = <Object?, int>{};
+    for (final level in allLevels) {
+      shown.update(level['imageId'], (times) => times + 1, ifAbsent: () => 1);
+    }
+    expect(shown, hasLength(40));
+    expect(shown.values, everyElement(2));
+  });
+
   test('the Shuffle keeps every seed, so Journey never reseeds', () {
-    for (final level in [...stage1, ...stage2]) {
+    for (final level in allLevels) {
       expect(
         shuffleKeepsSeed(
           size: level['size'] as int,
@@ -110,6 +135,24 @@ void main() {
   test('Par fits between the Manhattan distance and the Shuffle length', () {
     expectParFits(stage1);
     expectParFits(stage2File);
+    expectParFits(stage3);
+  });
+
+  test('Par of a Stage 3 Level is the shorter of the row-by-row solution '
+      'and the Shuffle', () {
+    for (final level in stage3) {
+      expect(
+        level['par'],
+        min(
+          solveRowByRow(boardOf(level))!.length,
+          level['shuffleMoves'] as int,
+        ),
+        reason: '${level['id']}',
+      );
+    }
+    // Both happen: short Shuffles beat the solver, long ones do not.
+    expect(stage3.first['par'], stage3.first['shuffleMoves']);
+    expect(stage3.last['par'], lessThan(stage3.last['shuffleMoves'] as int));
   });
 
   test('a Level the solver gives up on is reported and takes its Shuffle '
@@ -122,12 +165,20 @@ void main() {
 
   test('two runs give identical output', () {
     expect(stage1Json(), stage1Json());
+    expect(stage3Json(), stage3Json());
   });
 
   test('the checked-in Stage 1 file is what the tool writes', () {
     expect(
       jsonDecode(File(stage1Path).readAsStringSync()),
       jsonDecode(stage1Json()),
+    );
+  });
+
+  test('the checked-in Stage 3 file is what the tool writes', () {
+    expect(
+      jsonDecode(File(stage3Path).readAsStringSync()),
+      jsonDecode(stage3Json()),
     );
   });
 
