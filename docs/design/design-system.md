@@ -1,10 +1,10 @@
 # Design system — Tile Toy
 
 Written 2026-12-13. Values live in [tokens.json](tokens.json); this file says how to use them.
-Visual preview: <https://claude.ai/artifact/71g95VXEgwQRfkvnWLi9KG>, built from the tokens and never edited on its own.
+Visual preview: a downloaded copy of the page reviewed on 2026-12-13 is in [Tile Toy design system/](Tile%20Toy%20design%20system/README.md). It was built from the tokens and is not edited on its own. Open any `components/<Name>/preview.html` there in a browser; the fonts come from Google Fonts, so it needs a connection.
 Related: [../tile-toy-spec.md](../tile-toy-spec.md) (product spec), [../../GLOSSARY.md](../../GLOSSARY.md) (domain terms).
 
-Scope: tokens, components and rules for the toy and the interface of version 1.0, plus three sample screens (Home, Game, Results) in the preview. Not included: app icon, store images, sound, haptics.
+Scope: tokens, components and rules for the toy and the interface of version 1.0, plus the layout of three sample screens (Home, Game, Results). Not included: app icon, store images, sound, haptics.
 
 When this file and the spec disagree about how something looks, this file wins and the spec is corrected.
 
@@ -18,7 +18,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D2 | Original art only. No drawing, character, sign or layout is copied from the reference. | The style is a family, not a source. |
 | D3 | The plastic toy is the hero, drawn in the same soft material, sitting on the illustrated scene. No mascot in 1.0. | The toy is the product's differentiator; a mascot adds drawing work. |
 | D4 | One illustrated scene and 12 illustrated icons are generated with the tool used for puzzle images. Small functional icons use Material rounded icons. The shell is still drawn with CustomPainter. | The style needs volume that code cannot draw cheaply; the shell needs six colors at any size. |
-| D5 | Two source files here, plus the artifact preview. | The owner judges style by eye, so there must be something to look at. |
+| D5 | Two source files here, plus a visual preview built from them. The preview's downloaded copy is kept beside this file. | The owner judges style by eye, so there must be something to look at. |
 | D6 | One theme. Tokens are split by role so a second theme needs no widget change. | A cream interface is a light interface; each theme doubles the contrast work. |
 | D7 | Baloo 2, bundled, for all text. | Round and heavy like the reference, and it has Vietnamese glyphs. Fredoka does not. |
 | D8 | Material 3 widgets, themed. Custom widgets only for the raised button, the cream card and the tab bar. No Cupertino variant. | One widget set; custom code only where Material cannot produce the look. |
@@ -188,7 +188,7 @@ Rules:
 | Progress bar | 12 px pill track with a `progress` fill | Always followed by a number. |
 | Star row | Three illustrated stars | Earned stars are `star` with `starEdge`; missing ones are `starEmpty`. The count is also announced as text. |
 | Tab bar | Five tiles, each an illustrated icon over a `label` | See section 8. |
-| Counter | `card` pill with a small icon and a number in `title` | Moves and time on the Game screen. Fixed-width digits. |
+| Counter | `card` pill with a small icon and a number in `title` | Moves and time on the Game screen. Tabular figures. |
 | Level tile | Square thumbnail, radius 16, star row below | Locked: the thumbnail is dimmed to 40% and shows the lock icon. |
 | Calendar day | Round cell with the day number | Solved: that day's thumbnail. Frozen: the freeze icon. Missed: empty `track` circle. Today: `selectedEdge` ring. |
 | Shell swatch | 48 px round swatch in the shell's base color | Selected: `selectedEdge` ring. Locked: lock icon and the unlock condition below. The color name is always shown. |
@@ -234,7 +234,7 @@ Rules: nothing moves unless the player caused it, except the hint blink. There i
 
 ## 13. Sample screens
 
-The preview shows three screens built only from the components above.
+Three screens, built only from the components above. The downloaded preview has a page for each: `ScreenHome`, `ScreenGame`, `ScreenResults`.
 
 - **Home**: the scene with the toy on top, Shop and Settings icon buttons above it; below, a Continue card when a game is unfinished, a Daily card with the streak chip, and a Journey card with a progress bar; the tab bar.
 - **Game**: Moves and Time counters and a pause icon button on top; the toy in the middle on the plain page; Undo and Hint buttons below, the Hint button with its remaining count.
@@ -243,7 +243,7 @@ The preview shows three screens built only from the components above.
 ## 14. Open items
 
 - [x] Home layout: "Desk and cards" (the scene with the toy on top, then a scrolling list of cards), chosen on 2026-12-13 over a single-screen layout and a tile grid. The three-variant prototype is kept on the `prototype/home-layout` branch. Until the Continue, Daily and Journey features exist, the card list holds only Quick play.
-- [ ] Exact layout of the Game and Results screens: reviewed by eye in the preview.
-- [ ] Type and spacing values are a first proposal; adjust after the preview is reviewed.
+- [ ] Exact layout of the Game and Results screens: review by eye in the running app.
+- [ ] Type and spacing values are a first proposal; adjust after seeing them in the running app.
 - [x] Baloo 2 is bundled in `assets/fonts/` in weights 500, 600 and 700. Checked on 2026-12-13: all three files have the `tnum` feature and the Vietnamese glyphs.
 - [ ] The scene and the 12 icons are not made yet. They are content work, not part of this file.

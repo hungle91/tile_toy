@@ -3,7 +3,7 @@
 A sliding tile game styled as the plastic 15-puzzle toy, for Android and iOS.
 
 - Product spec: [docs/tile-toy-spec.md](docs/tile-toy-spec.md)
-- Design system: [docs/design/design-system.md](docs/design/design-system.md), values in [docs/design/tokens.json](docs/design/tokens.json)
+- Design system: [docs/design/design-system.md](docs/design/design-system.md), values in [docs/design/tokens.json](docs/design/tokens.json), and a downloaded visual preview in [docs/design/Tile Toy design system/](docs/design/Tile%20Toy%20design%20system/README.md)
 - Domain terms: [GLOSSARY.md](GLOSSARY.md)
 - Decisions: [docs/adr/](docs/adr/)
 

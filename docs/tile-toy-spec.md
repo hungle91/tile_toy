@@ -454,7 +454,9 @@ Version 1.0 runs fully offline with 3x3 to 5x5; 1.1 adds the offline retention f
 
 ## Suggested epics and issues
 
-Version 1.0 has 12 epics and 40 issues, 1.1 adds 6 and 1.2 adds 7; each issue fits one 2–3 hour session. Claude Code uses this table as the skeleton, writes acceptance criteria for each issue from the matching sections above, and may split or merge issues where that works better.
+The live backlog for 1.0 is on GitHub at <https://github.com/hungle91/tile_toy/issues>: issues 1 to 10 are parent issues and 11 to 48 are their sub-issues, cut as vertical slices with blocked-by edges and a suggested model and effort. This section is the original plan by epic, kept for reference. It is no longer the list of work, and several of its items are already built in whole or in part.
+
+Version 1.0 has 12 epics and 40 issues, 1.1 adds 6 and 1.2 adds 7; each issue fits one 2–3 hour session. The GitHub issues were written from this table and from the sections above, split and merged where a vertical slice worked better.
 
 Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, E5 Plastic shell, E6 Journey, E7 My Photos, E8 Daily Puzzle, E9 Retention, E10 Monetization, E11 Infrastructure, E12 Release, E13 Version 1.2.
 

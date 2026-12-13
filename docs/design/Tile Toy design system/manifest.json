@@ -1,0 +1,121 @@
+{
+  "manifestVersion": 3,
+  "name": "Tile Toy design system",
+  "namespace": "TileToy",
+  "files": [
+    "components/Button/README.md",
+    "components/CalendarDay/README.md",
+    "components/Card/README.md",
+    "components/Chip/README.md",
+    "components/Counter/README.md",
+    "components/Dialog/README.md",
+    "components/IconButton/README.md",
+    "components/LevelTile/README.md",
+    "components/ProgressBar/README.md",
+    "components/ScreenGame/README.md",
+    "components/ScreenHome/README.md",
+    "components/ScreenResults/README.md",
+    "components/ShellSwatch/README.md",
+    "components/StarRow/README.md",
+    "components/TabBar/README.md",
+    "components/TipBubble/README.md",
+    "components/Toast/README.md",
+    "components/ToyShell/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "A raised pill button."
+    },
+    {
+      "name": "CalendarDay",
+      "group": "Collections",
+      "summary": "One day in the Daily Puzzle calendar."
+    },
+    {
+      "name": "Card",
+      "group": "Surfaces",
+      "summary": "The cream surface that groups related content on a screen."
+    },
+    {
+      "name": "Chip",
+      "group": "Status",
+      "summary": "A small pill that states a short status, such as \"3-day streak\"."
+    },
+    {
+      "name": "Counter",
+      "group": "Status",
+      "summary": "A cream pill with a small icon and a number, for moves and time on the Game screen."
+    },
+    {
+      "name": "Dialog",
+      "group": "Surfaces",
+      "summary": "A cream sheet over the scrim, for a decision the player must make."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "A 48px round button holding one Material Symbols Rounded icon."
+    },
+    {
+      "name": "LevelTile",
+      "group": "Collections",
+      "summary": "A square thumbnail of a level with its stars below."
+    },
+    {
+      "name": "ProgressBar",
+      "group": "Status",
+      "summary": "A 12px pill track with a leaf green fill."
+    },
+    {
+      "name": "ScreenGame",
+      "group": "Screens",
+      "summary": "Sample screen: Game."
+    },
+    {
+      "name": "ScreenHome",
+      "group": "Screens",
+      "summary": "Sample screen: Home."
+    },
+    {
+      "name": "ScreenResults",
+      "group": "Screens",
+      "summary": "Sample screen: Results."
+    },
+    {
+      "name": "ShellSwatch",
+      "group": "Collections",
+      "summary": "A round swatch for picking the shell color."
+    },
+    {
+      "name": "StarRow",
+      "group": "Status",
+      "summary": "Three stars showing how well a level was solved."
+    },
+    {
+      "name": "TabBar",
+      "group": "Navigation",
+      "summary": "Five rounded tiles at the bottom of the screen: Home, Journey, Daily, Photos, Toy Box."
+    },
+    {
+      "name": "TipBubble",
+      "group": "Surfaces",
+      "summary": "A small cream pill with a tail that points at what it explains."
+    },
+    {
+      "name": "Toast",
+      "group": "Surfaces",
+      "summary": "A dark pill at the bottom of the screen that confirms something happened."
+    },
+    {
+      "name": "ToyShell",
+      "group": "Toy",
+      "summary": "The plastic toy: a shell, a preview picture, an embossed label, a key-ring loop and the board of tiles."
+    }
+  ],
+  "assetGroups": []
+}

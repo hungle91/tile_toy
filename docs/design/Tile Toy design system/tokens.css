@@ -1,0 +1,122 @@
+/* Tile Toy design system — generated from tokens.json */
+:root, [data-theme="light"] {
+  --page: #f4ebd6; /* Screen background outside the scene. */
+  --card: #fff9ea; /* Cards, dialogs, sheets and tab tiles. */
+  --text: #4a3626; /* Titles and body text. 9.6:1 on page, 10.8:1 on card, 9.6:1 on selected. */
+  --text-muted: #6f5b47; /* Secondary text and inactive tab labels. 5.4:1 on page, 6.1:1 on card. */
+  --outline: #e8dbc0; /* Card border and dividers. Decorative, carries no meaning. */
+  --primary: #f6c445; /* Primary button face. At most one per screen. */
+  --primary-edge: #d99e1b; /* The 4px bottom edge of the primary button. */
+  --on-primary: #4a3626; /* Text and icons on primary. 7.0:1. */
+  --secondary: #fff9ea; /* Secondary button face. */
+  --secondary-edge: #d9cbaa; /* Bottom edge of the secondary button. */
+  --on-secondary: #4a3626; /* Text on secondary. 10.8:1. */
+  --disabled: #eadfc6; /* Disabled button face. */
+  --disabled-edge: #d9cbaa; /* Bottom edge of a disabled button. */
+  --on-disabled: #b5a58c; /* Label of a disabled button. Exempt from contrast targets. */
+  --progress: #7cc46a; /* Progress bar fill. Only 1.6:1 on track, so a bar always carries a number. */
+  --track: #eadfc6; /* Progress bar track and empty calendar days. */
+  --chip: #eadfc6; /* Pill label background. */
+  --on-chip: #6f5b47; /* Text on chip. 4.9:1. */
+  --selected: #fcebb0; /* Selected tab tile. */
+  --selected-edge: #f6c445; /* Border of the selected tab tile, ring of a selected swatch or today's date. */
+  --danger: #c0392b; /* Destructive confirm button only. Never for a wrong move. */
+  --danger-edge: #962b20; /* Bottom edge of the danger button. */
+  --on-danger: #fff9ea; /* Text on danger. 5.2:1. */
+  --star: #f6c445; /* Earned star. */
+  --star-edge: #d99e1b; /* Outline of an earned star. */
+  --star-empty: #eadfc6; /* Missing star. The count is also given as text. */
+  --scrim: #4a362666; /* Behind dialogs and sheets. */
+  --tile-face: #fffdf6; /* A tile with no image: empty or face down. */
+  --preview-frame: #e5533d; /* Frame of the preview picture on the toy. Decorative. */
+  --shell-yellow: #f7c948; /* Yellow shell, the default. */
+  --shell-yellow-rim: #cba53b; /* Yellow base darkened 18%. */
+  --shell-yellow-well: #a88931; /* Yellow base darkened 32%. Tile face on it: 3.3:1. */
+  --shell-yellow-highlight: #fbe19a; /* Yellow base lightened 45%. */
+  --shell-pink: #f59bb7; /* Pink shell. */
+  --shell-pink-rim: #c97f96; /* Pink base darkened 18%. */
+  --shell-pink-well: #a7697c; /* Pink base darkened 32%. Tile face on it: 4.2:1. */
+  --shell-pink-highlight: #fac8d7; /* Pink base lightened 45%. */
+  --shell-blue: #6db7f2; /* Blue shell. */
+  --shell-blue-rim: #5996c6; /* Blue base darkened 18%. */
+  --shell-blue-well: #4a7ca5; /* Blue base darkened 32%. Tile face on it: 4.4:1. */
+  --shell-blue-highlight: #afd7f8; /* Blue base lightened 45%. */
+  --shell-green: #8ccb6b; /* Green shell. */
+  --shell-green-rim: #73a658; /* Green base darkened 18%. */
+  --shell-green-well: #5f8a49; /* Green base darkened 32%. Tile face on it: 4.0:1. */
+  --shell-green-highlight: #c0e2ae; /* Green base lightened 45%. */
+  --shell-orange: #f6a15a; /* Orange shell. */
+  --shell-orange-rim: #ca844a; /* Orange base darkened 18%. */
+  --shell-orange-well: #a76d3d; /* Orange base darkened 32%. Tile face on it: 4.2:1. */
+  --shell-orange-highlight: #facba4; /* Orange base lightened 45%. */
+  --shell-transparent: #e3f0f28c; /* Transparent shell: the base at 55% opacity. */
+  --shell-transparent-rim: #bac5c6; /* Transparent base darkened 18%. */
+  --shell-transparent-well: #848b8c; /* Overrides the 32% rule to reach 3.4:1 against the tile face. */
+  --shell-transparent-highlight: #f0f7f8; /* Transparent base lightened 45%. */
+  --shadow-card: 0 4px 12px #4a36261f; /* The only shadow. Cards, tip bubbles. */
+}
+:root {
+  --space-1: 4px; /* Grid unit; gap between an icon and its label. */
+  --space-2: 8px; /* Gap between tab tiles and inside a row of chips. */
+  --space-3: 12px; /* Gap between buttons in a row. */
+  --space-4: 16px; /* Card padding, gap between cards, screen margin. */
+  --space-5: 20px; /* Padding at the sides of a pill button. */
+  --space-6: 24px; /* Dialog padding. */
+  --space-8: 32px; /* Gap between sections of a screen. */
+  --space-10: 40px; /* Illustrated icon size. */
+  --space-12: 48px; /* Minimum touch target and button height. */
+  --radius-thumb: 16px; /* Level thumbnails. */
+  --radius-tab: 20px; /* Tab tiles. */
+  --radius-card: 24px; /* Cards. */
+  --radius-sheet: 28px; /* Dialogs and sheets. */
+  --radius-pill: 999px; /* Buttons, chips, counters, progress bars. */
+  --font-sans: "Baloo 2", system-ui, sans-serif;
+  --text-display: 700 32px/40px var(--font-sans); /* Results headline. */
+  --text-title: 700 24px/32px var(--font-sans); /* Screen titles and counters. */
+  --text-heading: 700 20px/28px var(--font-sans); /* Card titles. */
+  --text-body: 500 16px/24px var(--font-sans); /* Body text. Button labels use this size at weight 700. */
+  --text-label: 600 14px/20px var(--font-sans); /* Tab labels and chips. */
+  --text-caption: 500 13px/18px var(--font-sans); /* Hints and secondary lines. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
