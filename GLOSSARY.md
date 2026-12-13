@@ -37,7 +37,7 @@ One play-through of one Puzzle, carrying its Moves, its time and its Slide histo
 _Avoid_: Session, run, attempt; also "the game" for the product, which is "the app"
 
 **Mode**:
-One of the ways to reach a Puzzle from Home: Journey, Daily Puzzle or My Photos. Each Mode keeps at most one unfinished Game.
+One of the ways to reach a Puzzle from Home: Journey, Daily Puzzle, My Photos or Quick play. Each Mode keeps at most one unfinished Game.
 _Avoid_: Style, variant
 
 ### Progress and help
