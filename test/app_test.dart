@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
+import 'package:tile_toy/core/widgets/app_card.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/board/board_view.dart';
@@ -55,6 +56,7 @@ void main() {
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
           solveHint: (board) async => solveForHint(board),
+          now: now,
         ),
       ),
     );
@@ -193,7 +195,7 @@ void main() {
 
   testWidgets('tabs that are not built yet say so', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Daily'));
+    await tester.tap(find.text('Photos'));
     await tester.pumpAndSettle();
     expect(find.text('Coming soon'), findsOneWidget);
   });
@@ -386,12 +388,12 @@ void main() {
     for (var n = 0; n < extra; n++) {
       view.onSlide(
         List.generate(
-          9,
+          view.board.tiles.length,
           (i) => i,
         ).firstWhere((i) => view.board.slideLength(i) == 1),
       );
     }
-    for (final cell in solveOptimal(view.board)!) {
+    for (final cell in solveRowByRow(view.board)!) {
       view.onSlide(cell);
       await tester.pump();
     }
@@ -606,6 +608,113 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(BoardView), findsOneWidget);
     await leaveThroughPauseMenu(tester);
+  });
+
+  Future<void> openDaily(WidgetTester tester) async {
+    await tester.tap(find.text('Daily'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> playDaily(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(RaisedButton, label));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the Daily tab plays today\'s Puzzle, then shows the first '
+      'solve; a replay is not scored', (tester) async {
+    final files = FakeFileStore();
+    // A Monday.
+    final now = DateTime(2026, 12, 14, 10);
+    final picture = await testPicture(tester);
+    await pumpApp(tester, files: files, now: () => now, picture: picture);
+    await openDaily(tester);
+    expect(find.text('Next Puzzle in 14:00:00'), findsOneWidget);
+    expect(find.text('Solved today'), findsNothing);
+
+    await playDaily(tester, 'Play');
+    final start = startDailyGame(now).board.tiles;
+    expect(boardView(tester).board.tiles, start);
+    await solve(tester);
+    final moves = tester.widgetList<Counter>(find.byType(Counter)).first.value;
+
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Next'), findsNothing);
+    expect(find.text('Play again'), findsNothing);
+    await tester.tap(find.text('Back to Daily'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solved today'), findsOneWidget);
+    expect(tester.widgetList<Counter>(find.byType(Counter)).first.value, moves);
+
+    await playDaily(tester, 'Replay');
+    expect(boardView(tester).board.tiles, start);
+    await solve(tester, extra: 2);
+    await tester.tap(find.text('Back to Daily'));
+    await tester.pumpAndSettle();
+    expect(tester.widgetList<Counter>(find.byType(Counter)).first.value, moves);
+
+    await pumpApp(tester, files: files, now: () => now);
+    await openDaily(tester);
+    expect(tester.widgetList<Counter>(find.byType(Counter)).first.value, moves);
+  });
+
+  testWidgets('a Daily Game solved past midnight counts for the date of its '
+      'Puzzle', (tester) async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 14, 23, 59);
+    final picture = await testPicture(tester);
+    await pumpApp(tester, files: files, now: () => now, picture: picture);
+    await openDaily(tester);
+    await playDaily(tester, 'Play');
+    await slideOnce(tester);
+
+    now = DateTime(2026, 12, 15, 0, 1);
+    await solve(tester);
+    await tester.tap(find.text('Back to Daily'));
+    await tester.pumpAndSettle();
+    // The new date has its own Puzzle, not solved yet.
+    expect(find.text('Solved today'), findsNothing);
+    await playDaily(tester, 'Play');
+    expect(boardView(tester).board.tiles, startDailyGame(now).board.tiles);
+    await leaveThroughPauseMenu(tester);
+
+    await pumpApp(
+      tester,
+      files: files,
+      now: () => DateTime(2026, 12, 14, 23, 59),
+    );
+    await openDaily(tester);
+    expect(find.text('Solved today'), findsOneWidget);
+  });
+
+  testWidgets('an unfinished Daily Game continues from Home and from the '
+      'Daily tab on its date, and is gone the next day', (tester) async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 14, 10);
+    await pumpApp(tester, files: files, now: () => now);
+    await openDaily(tester);
+    await playDaily(tester, 'Play');
+    await slideOnce(tester);
+    final tiles = List.of(boardView(tester).board.tiles);
+    // No Restart here: it would reset the Moves and time of the first solve.
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    expect(find.text('Restart'), findsNothing);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    await pumpApp(tester, files: files, now: () => now);
+    await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, tiles);
+    await leaveThroughPauseMenu(tester);
+    await openDaily(tester);
+    await playDaily(tester, 'Play');
+    expect(boardView(tester).board.tiles, tiles);
+    await leaveThroughPauseMenu(tester);
+
+    now = DateTime(2026, 12, 15, 10);
+    await pumpApp(tester, files: files, now: () => now);
+    expect(find.text('Continue'), findsNothing);
   });
 
   test('formatElapsed shows minutes and two-digit seconds', () {

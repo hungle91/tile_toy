@@ -138,9 +138,15 @@ class HomeScreen extends StatelessWidget {
                               RaisedButton(
                                 label: l10n.continueGame,
                                 variant: RaisedButtonVariant.primary,
-                                onPressed: () => switch (unfinished.levelId) {
-                                  final id? => context.push('/level/$id'),
-                                  null => context.push(
+                                onPressed: () => switch ((
+                                  unfinished.levelId,
+                                  unfinished.date,
+                                )) {
+                                  (final id?, _) => context.push('/level/$id'),
+                                  (_, final date?) => context.push(
+                                    '/daily/$date',
+                                  ),
+                                  _ => context.push(
                                     '/game/${game.size}',
                                     extra: game,
                                   ),

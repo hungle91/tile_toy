@@ -22,6 +22,7 @@ class GameResult {
     required this.image,
     this.level,
     this.stars,
+    this.daily = false,
   });
 
   final int size;
@@ -32,6 +33,9 @@ class GameResult {
   /// The Level solved and the stars this Game earned on it, in Journey.
   final Level? level;
   final int? stars;
+
+  /// Whether the Game played a Daily Puzzle.
+  final bool daily;
 }
 
 class ResultsScreen extends StatelessWidget {
@@ -108,7 +112,13 @@ class ResultsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (level == null)
+                  if (result.daily)
+                    RaisedButton(
+                      label: l10n.backToDaily,
+                      variant: RaisedButtonVariant.primary,
+                      onPressed: () => context.go('/daily'),
+                    )
+                  else if (level == null)
                     RaisedButton(
                       label: l10n.playAgain,
                       variant: RaisedButtonVariant.primary,

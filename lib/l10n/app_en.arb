@@ -28,6 +28,19 @@
   "playAgain": "Play again",
   "next": "Next",
   "retry": "Retry",
+  "dailyTitle": "Today's Puzzle",
+  "play": "Play",
+  "replay": "Replay",
+  "dailySolved": "Solved today",
+  "dailyFirstSolve": "Only your first solve counts.",
+  "nextPuzzleIn": "Next Puzzle in {time}",
+  "@nextPuzzleIn": {
+    "description": "The countdown to the next Daily Puzzle, as hh:mm:ss.",
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "backToDaily": "Back to Daily",
   "stageTitle": "Stage {stage} · {size}x{size}",
   "@stageTitle": {
     "placeholders": {
