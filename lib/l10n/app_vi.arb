@@ -26,5 +26,16 @@
   "newGameTitle": "Bắt đầu ván mới?",
   "newGameBody": "Ván đang chơi dở sẽ bị mất.",
   "newGame": "Ván mới",
-  "cancel": "Hủy"
+  "cancel": "Hủy",
+  "settings": "Cài đặt",
+  "back": "Quay lại",
+  "sound": "Âm thanh",
+  "haptics": "Rung",
+  "tileNumbers": "Số trên ô",
+  "tileNumbersHint": "Mỗi ô hiện số của nó ở một góc.",
+  "shellScratches": "Vết xước trên vỏ",
+  "language": "Ngôn ngữ",
+  "languageDevice": "Theo thiết bị",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English"
 }

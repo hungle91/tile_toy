@@ -31,11 +31,13 @@ void main() {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      final save = await FileSaveService.load(FakeFileStore());
       await tester.pumpWidget(
         TileToyApp(
+          save: save,
           router: buildRouter(
             picture: Completer<ui.Image>().future,
-            save: await FileSaveService.load(FakeFileStore()),
+            save: save,
           ),
         ),
       );

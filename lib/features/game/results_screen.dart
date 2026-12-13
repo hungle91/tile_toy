@@ -27,9 +27,10 @@ class GameResult {
 }
 
 class ResultsScreen extends StatelessWidget {
-  const ResultsScreen({super.key, required this.result});
+  const ResultsScreen({super.key, required this.result, this.scratches = true});
 
   final GameResult result;
+  final bool scratches;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +57,7 @@ class ResultsScreen extends StatelessWidget {
                     child: ExcludeSemantics(
                       child: ToyShell(
                         color: ShellColor.yellow,
+                        scratches: scratches,
                         preview: picture,
                         board: picture,
                       ),

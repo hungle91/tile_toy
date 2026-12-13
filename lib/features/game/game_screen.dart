@@ -83,7 +83,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final image = _image;
     if (!_controller.isSolved || _leaving || image == null) return;
     _leaving = true;
-    HapticFeedback.heavyImpact();
+    _haptic(HapticFeedback.heavyImpact);
     // Let the gaps close and the whole picture show before leaving.
     Timer(AppMotion.winClose * 3, () {
       if (!mounted) return;
@@ -101,8 +101,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   int _slide(int index) {
     final made = _controller.slide(index);
-    if (made > 0) HapticFeedback.selectionClick();
+    if (made > 0) _haptic(HapticFeedback.selectionClick);
     return made;
+  }
+
+  void _haptic(Future<void> Function() feedback) {
+    if (widget.save.settings.haptics) feedback();
   }
 
   Future<void> _openPauseMenu() async {
@@ -166,6 +170,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         child: ListenableBuilder(
           listenable: _controller,
           builder: (context, _) {
+            final settings = widget.save.settings;
             final toy = Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
@@ -173,6 +178,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 ),
                 child: ToyShell(
                   color: ShellColor.yellow,
+                  scratches: settings.scratches,
                   preview: Semantics(
                     image: true,
                     label: l10n.previewLabel,
@@ -194,7 +200,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       solved: _controller.isSolved,
                       jitterSeed: _controller.game.seed,
                       onSlide: _slide,
-                      onStuck: HapticFeedback.mediumImpact,
+                      tileNumbers: settings.tileNumbers,
+                      onStuck: () => _haptic(HapticFeedback.mediumImpact),
                     ),
                   ),
                 ),

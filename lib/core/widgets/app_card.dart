@@ -18,7 +18,8 @@ class AppCard extends StatelessWidget {
         border: Border.all(color: AppColors.outline, width: AppBorder.hairline),
         boxShadow: AppShadow.card,
       ),
-      child: child,
+      // So list tiles and their ink draw on the card, not under it.
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }

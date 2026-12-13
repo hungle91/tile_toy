@@ -2,18 +2,31 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/progress/save_service.dart';
+import '../core/progress/settings.dart';
 import '../l10n/app_localizations.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 
 class TileToyApp extends StatelessWidget {
-  const TileToyApp({super.key, required this.router});
+  const TileToyApp({super.key, required this.router, required this.save});
 
   final GoRouter router;
 
+  /// Its language setting picks the app's locale.
+  final SaveService save;
+
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(listenable: save, builder: _build);
+  }
+
+  Widget _build(BuildContext context, Widget? _) {
     return MaterialApp.router(
+      locale: switch (save.settings.language) {
+        AppLanguage.device => null,
+        final language => Locale(language.name),
+      },
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,

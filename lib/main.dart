@@ -16,6 +16,7 @@ Future<void> main() async {
   );
   runApp(
     TileToyApp(
+      save: save,
       router: buildRouter(picture: paintPlaceholderImage(), save: save),
     ),
   );

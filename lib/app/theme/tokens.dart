@@ -53,6 +53,7 @@ abstract final class ToyTokens {
   static const shellWellDarken = 0.32;
   static const shellHighlightLighten = 0.45;
   static const shellCornerRadiusRatio = 0.1;
+  static const shellScratchOpacity = 0.35;
 }
 
 abstract final class AppFont {

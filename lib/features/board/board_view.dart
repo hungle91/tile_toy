@@ -23,6 +23,7 @@ class BoardView extends StatefulWidget {
     this.onStuck,
     this.solved = false,
     this.jitterSeed = 0,
+    this.tileNumbers = false,
   });
 
   final BoardState board;
@@ -42,6 +43,9 @@ class BoardView extends StatefulWidget {
 
   /// Seeds the small per-tile offset, chosen once per Game.
   final int jitterSeed;
+
+  /// Shows each tile's number in its top-left corner over the picture.
+  final bool tileNumbers;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -272,6 +276,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                 tiles: _shown,
                 offsets: [for (final tile in _shown) _offsetOf(tile)],
                 jitter: _jitter,
+                tileNumbers: widget.tileNumbers,
                 // 1 while playing, 0 once the gaps have closed.
                 open: 1 - AppMotion.slideCurve.transform(_win.value),
               ),
@@ -290,6 +295,7 @@ class _BoardPainter extends CustomPainter {
     required this.tiles,
     required this.offsets,
     required this.jitter,
+    required this.tileNumbers,
     required this.open,
   });
 
@@ -298,6 +304,7 @@ class _BoardPainter extends CustomPainter {
   final List<int> tiles;
   final List<Offset> offsets;
   final List<Offset> jitter;
+  final bool tileNumbers;
   final double open;
 
   @override
@@ -344,6 +351,9 @@ class _BoardPainter extends CustomPainter {
             ..filterQuality = FilterQuality.medium
             ..color = Color.fromRGBO(0, 0, 0, opacity),
         );
+        if (tileNumbers && tile != blank) {
+          _paintCornerNumber(canvas, rect, tile);
+        }
       } else {
         canvas.drawRect(rect, Paint()..color = ToyTokens.tileFace);
         final number = TextPainter(
@@ -376,6 +386,29 @@ class _BoardPainter extends CustomPainter {
       }
       canvas.restore();
     }
+  }
+
+  void _paintCornerNumber(Canvas canvas, Rect rect, int tile) {
+    final number = TextPainter(
+      text: TextSpan(
+        text: '${tile + 1}',
+        style: AppText.label.copyWith(fontSize: rect.width * 0.18, height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final pad = rect.width * 0.04;
+    final badge = Rect.fromLTWH(
+      rect.left,
+      rect.top,
+      number.width + pad * 3,
+      number.height + pad * 2,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndCorners(badge, bottomRight: Radius.circular(pad * 2)),
+      Paint()..color = ToyTokens.tileFace.withValues(alpha: 0.85),
+    );
+    number.paint(canvas, badge.center - number.size.center(Offset.zero));
+    number.dispose();
   }
 
   // The tile lists are mutated in place, so there is nothing cheap to compare.

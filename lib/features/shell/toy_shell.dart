@@ -43,6 +43,7 @@ class ToyShell extends StatelessWidget {
     required this.color,
     required this.board,
     this.preview,
+    this.scratches = true,
   });
 
   final ShellColor color;
@@ -52,6 +53,9 @@ class ToyShell extends StatelessWidget {
 
   /// Fills the red-framed preview square.
   final Widget? preview;
+
+  /// Light scratches on the plastic.
+  final bool scratches;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +67,7 @@ class ToyShell extends StatelessWidget {
           return Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(painter: _ShellPainter(color)),
+                child: CustomPaint(painter: _ShellPainter(color, scratches)),
               ),
               Positioned.fromRect(
                 rect: geometry.preview,
@@ -100,9 +104,21 @@ class ToyShell extends StatelessWidget {
 }
 
 class _ShellPainter extends CustomPainter {
-  _ShellPainter(this.color);
+  _ShellPainter(this.color, this.scratches);
 
   final ShellColor color;
+  final bool scratches;
+
+  /// Scratch lines as (x1, y1, x2, y2), fractions of the shell width from
+  /// the body's top-left. Fixed, so every toy wears the same way.
+  static const _scratches = [
+    (0.30, 0.10, 0.42, 0.13),
+    (0.70, 0.27, 0.86, 0.23),
+    (0.04, 0.55, 0.05, 0.70),
+    (0.95, 0.80, 0.96, 0.92),
+    (0.22, 1.24, 0.38, 1.25),
+    (0.74, 1.23, 0.80, 1.255),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -157,6 +173,20 @@ class _ShellPainter extends CustomPainter {
         ..color = color.highlight.withValues(alpha: 0.85),
     );
 
+    if (scratches) {
+      final paint = Paint()
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = w * 0.004
+        ..color = color.highlight.withValues(alpha: ToyTokens.shellScratchOpacity);
+      for (final (x1, y1, x2, y2) in _scratches) {
+        canvas.drawLine(
+          Offset(x1 * w, g.body.top + y1 * w),
+          Offset(x2 * w, g.body.top + y2 * w),
+          paint,
+        );
+      }
+    }
+
     canvas.drawRRect(
       RRect.fromRectAndRadius(g.well, Radius.circular(w * 0.03)),
       Paint()..color = color.well,
@@ -187,5 +217,6 @@ class _ShellPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ShellPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_ShellPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.scratches != scratches;
 }

@@ -88,35 +88,59 @@ class HomeScreen extends StatelessWidget {
           // the scene runs up under the status bar.
           SizedBox(
             height: _sceneHeight,
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                child: Stack(
-                  children: [
-                    const Positioned.fill(child: DeskScene()),
-                    Align(
-                      alignment: const Alignment(0, 0.8),
-                      child: SizedBox(
-                        width: _toyWidth,
-                        child: FutureBuilder(
-                          future: picture,
-                          builder: (context, snapshot) => ToyShell(
-                            color: ShellColor.yellow,
-                            preview: RawImage(
-                              image: snapshot.data,
-                              fit: BoxFit.cover,
-                            ),
-                            board: BoardView(
-                              board: BoardState.solved(4),
-                              image: snapshot.data,
-                              onSlide: (_) => 0,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: Stack(
+                        children: [
+                          const Positioned.fill(child: DeskScene()),
+                          Align(
+                            alignment: const Alignment(0, 0.8),
+                            child: SizedBox(
+                              width: _toyWidth,
+                              child: ListenableBuilder(
+                                listenable: save,
+                                builder: (context, _) => FutureBuilder(
+                                  future: picture,
+                                  builder: (context, snapshot) => ToyShell(
+                                    color: ShellColor.yellow,
+                                    scratches: save.settings.scratches,
+                                    preview: RawImage(
+                                      image: snapshot.data,
+                                      fit: BoxFit.cover,
+                                    ),
+                                    board: BoardView(
+                                      board: BoardState.solved(4),
+                                      image: snapshot.data,
+                                      onSlide: (_) => 0,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                SafeArea(
+                  bottom: false,
+                  child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpace.s4),
+                      child: AppIconButton(
+                        icon: Icons.settings_rounded,
+                        label: l10n.settings,
+                        onPressed: () => context.go('/settings'),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           // The card list. Daily and Journey cards join it as those features

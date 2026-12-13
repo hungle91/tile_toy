@@ -33,5 +33,16 @@
   "newGameTitle": "Start a new Game?",
   "newGameBody": "Your unfinished Game will be lost.",
   "newGame": "New Game",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "settings": "Settings",
+  "back": "Back",
+  "sound": "Sound",
+  "haptics": "Haptics",
+  "tileNumbers": "Tile numbers",
+  "tileNumbersHint": "Each tile shows its number in a corner.",
+  "shellScratches": "Shell scratches",
+  "language": "Language",
+  "languageDevice": "Follow the device",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English"
 }

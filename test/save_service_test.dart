@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
+import 'package:tile_toy/core/progress/settings.dart';
 
 import 'fake_file_store.dart';
 
@@ -115,5 +118,61 @@ void main() {
       (await FileSaveService.load(files)).unfinished(Mode.quickPlay)!.seed,
       2,
     );
+  });
+
+  test('settings start at their defaults and survive a relaunch', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    expect(save.settings, const Settings());
+    expect(save.settings.scratches, isTrue);
+    expect(save.settings.language, AppLanguage.device);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.saveSettings(
+      const Settings(
+        sound: false,
+        haptics: false,
+        tileNumbers: true,
+        scratches: false,
+        language: AppLanguage.vi,
+      ),
+    );
+    expect(notified, 1);
+    await save.saveGame(Mode.quickPlay, playedGame());
+
+    final restored = await FileSaveService.load(files);
+    expect(
+      restored.settings,
+      const Settings(
+        sound: false,
+        haptics: false,
+        tileNumbers: true,
+        scratches: false,
+        language: AppLanguage.vi,
+      ),
+    );
+    expect(restored.unfinished(Mode.quickPlay), isNotNull);
+  });
+
+  test('a save written before settings existed keeps its Game and gets '
+      'default settings', () async {
+    final files = FakeFileStore();
+    await (await FileSaveService.load(files))
+        .saveGame(Mode.quickPlay, playedGame());
+    // Rewrite the file without the settings key, as older builds wrote it.
+    final file = jsonDecode(files.files['save.json']!) as Map<String, dynamic>;
+    final data = jsonDecode(file['data'] as String) as Map<String, dynamic>
+      ..remove('settings');
+    final text = jsonEncode(data);
+    files.files['save.json'] = jsonEncode({
+      'version': 1,
+      'checksum': fnv1a32(text),
+      'data': text,
+    });
+
+    final restored = await FileSaveService.load(files);
+    expect(restored.unfinished(Mode.quickPlay), isNotNull);
+    expect(restored.settings, const Settings());
   });
 }

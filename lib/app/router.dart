@@ -7,11 +7,12 @@ import '../features/game/game_controller.dart';
 import '../features/game/game_screen.dart';
 import '../features/game/results_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'tab_scaffold.dart';
 
-/// Five tabs inside the tab bar; the Game and Results screens outside it,
-/// so the bar is hidden while playing.
+/// Five tabs inside the tab bar, Settings inside the Home tab; the Game
+/// and Results screens outside it, so the bar is hidden while playing.
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
@@ -40,6 +41,13 @@ GoRouter buildRouter({
                 path: '/',
                 builder: (context, state) =>
                     HomeScreen(picture: picture, save: save),
+                // Inside the Home tab, so the tab bar or rail stays.
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => SettingsScreen(save: save),
+                  ),
+                ],
               ),
             ],
           ),
@@ -79,8 +87,10 @@ GoRouter buildRouter({
         path: '/results',
         // The result only lives in memory; without one, go Home.
         redirect: (context, state) => state.extra is GameResult ? null : '/',
-        builder: (context, state) =>
-            ResultsScreen(result: state.extra! as GameResult),
+        builder: (context, state) => ResultsScreen(
+          result: state.extra! as GameResult,
+          scratches: save.settings.scratches,
+        ),
       ),
     ],
   );

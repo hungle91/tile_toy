@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import 'file_store.dart';
+import 'settings.dart';
 
 /// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game.
 enum Mode { quickPlay }
@@ -22,12 +23,23 @@ abstract interface class SaveService implements Listenable {
   Future<void> saveGame(Mode mode, Game game);
 
   Future<void> clearGame(Mode mode);
+
+  Settings get settings;
+
+  Future<void> saveSettings(Settings settings);
 }
+
+typedef _SaveData = ({
+  Map<String, Map<String, dynamic>> inProgress,
+  Settings settings,
+});
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
 /// `.bak` copy of the last good save.
 class FileSaveService extends ChangeNotifier implements SaveService {
-  FileSaveService._(this._files, this._inProgress, this._lastGood);
+  FileSaveService._(this._files, _SaveData data, this._lastGood)
+    : _inProgress = data.inProgress,
+      _settings = data.settings;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -39,13 +51,19 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     final text = await files.read(_main);
     final main = _decode(text);
     final data = main ?? _decode(await files.read(_backup));
-    return FileSaveService._(files, data ?? {}, main == null ? null : text);
+    return FileSaveService._(
+      files,
+      data ?? (inProgress: {}, settings: const Settings()),
+      main == null ? null : text,
+    );
   }
 
   final FileStore _files;
 
   /// Game JSON by Mode name, least recently saved first.
   final Map<String, Map<String, dynamic>> _inProgress;
+
+  Settings _settings;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -80,9 +98,22 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  Settings get settings => _settings;
+
+  @override
+  Future<void> saveSettings(Settings settings) {
+    if (settings == _settings) return _lastWrite;
+    _settings = settings;
+    return _changed();
+  }
+
   Future<void> _changed() {
     notifyListeners();
-    final data = jsonEncode({'inProgress': _inProgress});
+    final data = jsonEncode({
+      'inProgress': _inProgress,
+      'settings': _settings.toJson(),
+    });
     final text = jsonEncode({
       'version': version,
       'checksum': fnv1a32(data),
@@ -108,9 +139,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     }
   }
 
-  /// The in-progress Games of a save file, or null when it is missing,
-  /// corrupt or from another version.
-  static Map<String, Map<String, dynamic>>? _decode(String? text) {
+  /// The contents of a save file, or null when it is missing, corrupt or
+  /// from another version.
+  static _SaveData? _decode(String? text) {
     if (text == null) return null;
     try {
       final file = jsonDecode(text) as Map<String, dynamic>;
@@ -118,14 +149,19 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       if (file['version'] != version || file['checksum'] != fnv1a32(data)) {
         return null;
       }
-      final games =
-          (jsonDecode(data) as Map<String, dynamic>)['inProgress']
-              as Map<String, dynamic>;
-      return {
-        for (final MapEntry(:key, :value) in games.entries)
-          if (Mode.values.asNameMap().containsKey(key))
-            key: _checked(value as Map<String, dynamic>),
-      };
+      final decoded = jsonDecode(data) as Map<String, dynamic>;
+      final games = decoded['inProgress'] as Map<String, dynamic>;
+      return (
+        inProgress: {
+          for (final MapEntry(:key, :value) in games.entries)
+            if (Mode.values.asNameMap().containsKey(key))
+              key: _checked(value as Map<String, dynamic>),
+        },
+        // Saves from before Settings existed have none.
+        settings: Settings.fromJson(
+          decoded['settings'] as Map<String, dynamic>? ?? const {},
+        ),
+      );
     } on FormatException {
       return null;
     } on TypeError {
