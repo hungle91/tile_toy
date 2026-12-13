@@ -31,6 +31,7 @@ class GameScreen extends StatefulWidget {
     required this.save,
     required this.picture,
     this.level,
+    this.dailyDate,
     this.solveHint = solveHintInIsolate,
   });
 
@@ -43,6 +44,9 @@ class GameScreen extends StatefulWidget {
 
   /// The Level this Game plays, in Journey.
   final Level? level;
+
+  /// The date of the Daily Puzzle this Game plays, in Daily Puzzle.
+  final String? dailyDate;
   final HintSolver solveHint;
 
   @override
@@ -55,7 +59,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     solveHint: widget.solveHint,
     onChanged: (game) => game.isSolved
         ? widget.save.clearGame(widget.mode)
-        : widget.save.saveGame(widget.mode, game, levelId: widget.level?.id),
+        : widget.save.saveGame(
+            widget.mode,
+            game,
+            levelId: widget.level?.id,
+            date: widget.dailyDate,
+          ),
   );
   ui.Image? _image;
   bool _previewHeld = false;
@@ -106,6 +115,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           time: _controller.elapsed,
         );
       }
+      // The Game counts for the date of its Puzzle, even past midnight.
+      if (widget.dailyDate case final date?) {
+        widget.save.recordDaily(
+          date,
+          moves: _controller.moves,
+          time: _controller.elapsed,
+        );
+      }
     }
     // Results shows the picture, so it waits for it.
     final image = _image;
@@ -123,6 +140,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           image: image,
           level: level,
           stars: stars,
+          daily: widget.dailyDate != null,
         ),
       );
     });

@@ -262,4 +262,53 @@ void main() {
     expect(restored.journeyLevelId, isNull);
     expect(restored.latestUnfinished!.levelId, isNull);
   });
+
+  test(
+    'only the first solve of a date is saved for the Daily Puzzle',
+    () async {
+      final files = FakeFileStore();
+      final save = await FileSaveService.load(files);
+      expect(save.dailyRecord('2026-12-13'), isNull);
+      await save.recordDaily(
+        '2026-12-13',
+        moves: 90,
+        time: const Duration(seconds: 200),
+      );
+      // A replay, even a better one, is not scored.
+      await save.recordDaily(
+        '2026-12-13',
+        moves: 60,
+        time: const Duration(seconds: 100),
+      );
+
+      final restored = await FileSaveService.load(files);
+      expect(restored.dailyRecord('2026-12-13'), (
+        moves: 90,
+        time: const Duration(seconds: 200),
+      ));
+      expect(restored.dailyRecord('2026-12-14'), isNull);
+    },
+  );
+
+  test('an unfinished Daily Game remembers its date, and is discarded when '
+      'the app is reopened on another date', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 23, 50);
+    final save = await FileSaveService.load(files, now: () => now);
+    await save.saveGame(Mode.daily, playedGame(), date: '2026-12-13');
+    expect(save.dailyDate, '2026-12-13');
+    expect(save.latestUnfinished!.date, '2026-12-13');
+
+    final sameDay = await FileSaveService.load(files, now: () => now);
+    expect(sameDay.dailyDate, '2026-12-13');
+
+    // The app stays open past midnight: the Game is still there.
+    now = DateTime(2026, 12, 14, 0, 5);
+    expect(save.unfinished(Mode.daily), isNotNull);
+
+    final nextDay = await FileSaveService.load(files, now: () => now);
+    expect(nextDay.unfinished(Mode.daily), isNull);
+    expect(nextDay.dailyDate, isNull);
+    expect(nextDay.latestUnfinished, isNull);
+  });
 }

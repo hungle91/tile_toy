@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../core/progress/save_service.dart';
+import '../features/daily/daily_screen.dart';
 import '../features/game/game_controller.dart';
 import '../features/game/game_screen.dart';
 import '../features/game/results_screen.dart';
@@ -22,6 +23,7 @@ GoRouter buildRouter({
   required SaveService save,
   List<Level> levels = const [],
   HintSolver solveHint = solveHintInIsolate,
+  DateTime Function() now = DateTime.now,
 }) {
   Level? openLevel(String id) {
     final index = levels.indexWhere((level) => level.id == id);
@@ -73,7 +75,14 @@ GoRouter buildRouter({
               ),
             ],
           ),
-          comingSoon('/daily', (l10n) => l10n.tabDaily),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/daily',
+                builder: (context, state) => DailyScreen(save: save, now: now),
+              ),
+            ],
+          ),
           comingSoon('/photos', (l10n) => l10n.tabPhotos),
           comingSoon('/toy-box', (l10n) => l10n.tabToyBox),
         ],
@@ -115,6 +124,30 @@ GoRouter buildRouter({
             game: save.journeyLevelId == level.id
                 ? save.unfinished(Mode.journey)!
                 : level.start(),
+            save: save,
+            picture: picture,
+            solveHint: solveHint,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/daily/:date',
+        // Only today's Daily Puzzle and the unfinished one can be played.
+        redirect: (context, state) {
+          final date = state.pathParameters['date']!;
+          return date == dateKey(now()) || date == save.dailyDate
+              ? null
+              : '/daily';
+        },
+        builder: (context, state) {
+          final date = state.pathParameters['date']!;
+          return GameScreen(
+            key: ValueKey(date),
+            mode: Mode.daily,
+            dailyDate: date,
+            game: save.dailyDate == date
+                ? save.unfinished(Mode.daily)!
+                : startDailyGame(DateTime.parse(date)),
             save: save,
             picture: picture,
             solveHint: solveHint,
