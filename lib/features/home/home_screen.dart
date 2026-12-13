@@ -78,6 +78,7 @@ class HomeScreen extends StatelessWidget {
                                     ),
                                     board: BoardView(
                                       board: BoardState.solved(4),
+                                      solved: true,
                                       image: snapshot.data,
                                       onSlide: (_) => 0,
                                     ),
