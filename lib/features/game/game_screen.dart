@@ -248,6 +248,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 ),
                 child: ToyShell(
                   color: settings.shellColor,
+                  size: _controller.game.size,
                   scratches: settings.scratches,
                   preview: Semantics(
                     image: true,
@@ -262,18 +263,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       child: RawImage(image: _image, fit: BoxFit.cover),
                     ),
                   ),
-                  board: Semantics(
-                    label: l10n.boardLabel,
-                    child: BoardView(
-                      board: _controller.board,
-                      image: _image,
-                      solved: _controller.isSolved,
-                      jitterSeed: _controller.game.seed,
-                      onSlide: _slide,
-                      tileNumbers: settings.tileNumbers,
-                      hintCell: _controller.hintCell,
-                      onStuck: () => _haptic(HapticFeedback.mediumImpact),
-                    ),
+                  board: BoardView(
+                    board: _controller.board,
+                    image: _image,
+                    solved: _controller.isSolved,
+                    jitterSeed: _controller.game.seed,
+                    onSlide: _slide,
+                    tileNumbers: settings.tileNumbers,
+                    hintCell: _controller.hintCell,
+                    onStuck: () => _haptic(HapticFeedback.mediumImpact),
+                    semanticLabel: l10n.boardLabel,
                   ),
                 ),
               ),

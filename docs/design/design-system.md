@@ -145,10 +145,12 @@ A small square in the shell's top-left corner with a 3 px `#E5533D` frame. The f
 
 ### 5.4 The Parking slot
 
-The Parking slot holds the Parked tile, the picture's top-right piece, like the real toy. These rules fix what it looks like; the exact label and loop positions and any new geometry tokens are settled in the shell issue and then added to `tokens.json` and `tokens.dart` together.
+The Parking slot holds the Parked tile, the picture's top-right piece, like the real toy. The shell's lengths are fractions of its width. They live in the shell's own code, not in the tokens, because nothing else reads them.
 
-- The Parking slot is a recess one tile wide and one tile tall (cell = well side ÷ board size), directly above the last column. It joins the well and uses the `well` color, so it follows 3x3, 4x4 and 5x5.
-- At every board size the Parking slot overlaps neither the embossed "PUZZLE" label, nor the key-ring loop, nor the preview picture, and it keeps the shell's padding from the top edge. The shell grows taller if it has to.
+- The Parking slot is a recess directly above the last column. It holds one tile with the same margin the tiles have from the well's edge, so its size follows 3x3, 4x4 and 5x5. It runs straight into the well: well and slot are one shape in the `well` color, every corner rounded like the well's, including the inside corner where they meet.
+- At every board size the Parking slot overlaps neither the embossed "PUZZLE" label, nor the key-ring loop, nor the preview picture. It keeps the shell's padding from the top edge and stays clear of the half of the loop that shows through the Transparent shell. The 3x3 slot is the tallest, and it sets one shell height for every size: 1.36 times the width, loop included.
+- The key-ring loop stays at the top right, above the slot.
+- The label is 7% of the shell width in size. It sits beside the preview, level with the preview's center, in the space the 3x3 slot leaves, so it stays in the same place at every size.
 - The Parked tile is drawn like any tile: plastic edges, the same offset of up to 1 px, and its corner number when Tile numbers is on. It is not interactive. A tap or drag on it bumps 4 px and gives the stuck vibration, like a tile out of line.
 - The win sequence: the Parked tile slides from the slot into the top-right cell (`slide`), then the gaps close (`winClose`). With reduced motion the Parked tile is in place at once.
 - Home and Results show the solved toy: the full picture and an empty Parking slot.

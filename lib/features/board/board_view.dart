@@ -25,6 +25,7 @@ class BoardView extends StatefulWidget {
     this.jitterSeed = 0,
     this.tileNumbers = false,
     this.hintCell,
+    this.semanticLabel,
   });
 
   final BoardState board;
@@ -51,6 +52,9 @@ class BoardView extends StatefulWidget {
   /// The cell of the tile a Hint asks the player to Slide. Its outline
   /// blinks, or stays lit when the device asks for reduced motion.
   final int? hintCell;
+
+  /// What a screen reader calls the grid.
+  final String? semanticLabel;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -286,28 +290,36 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, constraints) {
         _cell = constraints.biggest.shortestSide / _size;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: _onTapUp,
-          onPanStart: _onPanStart,
-          onPanUpdate: _onPanUpdate,
-          onPanEnd: _onPanEnd,
-          onPanCancel: _springBack,
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_win, _blink]),
-            builder: (context, _) => CustomPaint(
-              size: Size.square(_cell * _size),
-              painter: _BoardPainter(
-                image: widget.image,
-                size: _size,
-                tiles: _shown,
-                offsets: [for (final tile in _shown) _offsetOf(tile)],
-                jitter: _jitter,
-                tileNumbers: widget.tileNumbers,
-                hintCell: widget.solved ? null : widget.hintCell,
-                hintOpacity: _blink.isAnimating ? _blink.value : 1,
-                // 1 while playing, 0 once the gaps have closed.
-                open: 1 - AppMotion.slideCurve.transform(_win.value),
+        // In the toy the rect also holds the row above the grid, where the
+        // Parking slot is.
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Semantics(
+            label: widget.semanticLabel,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: _onTapUp,
+              onPanStart: _onPanStart,
+              onPanUpdate: _onPanUpdate,
+              onPanEnd: _onPanEnd,
+              onPanCancel: _springBack,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_win, _blink]),
+                builder: (context, _) => CustomPaint(
+                  size: Size.square(_cell * _size),
+                  painter: _BoardPainter(
+                    image: widget.image,
+                    size: _size,
+                    tiles: _shown,
+                    offsets: [for (final tile in _shown) _offsetOf(tile)],
+                    jitter: _jitter,
+                    tileNumbers: widget.tileNumbers,
+                    hintCell: widget.solved ? null : widget.hintCell,
+                    hintOpacity: _blink.isAnimating ? _blink.value : 1,
+                    // 1 while playing, 0 once the gaps have closed.
+                    open: 1 - AppMotion.slideCurve.transform(_win.value),
+                  ),
+                ),
               ),
             ),
           ),

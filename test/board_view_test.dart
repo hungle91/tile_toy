@@ -9,8 +9,9 @@ void main() {
   late int stuck;
 
   /// A 300 px board of 3x3, so each cell is 100 px and cell (row, column)
-  /// has its center at (column * 100 + 50, row * 100 + 50).
-  Future<void> pumpBoard(WidgetTester tester) async {
+  /// has its center at (column * 100 + 50, row * 100 + 50). A taller
+  /// [height] adds room above the grid, as the Parking slot row does.
+  Future<void> pumpBoard(WidgetTester tester, {double height = 300}) async {
     board = BoardState.solved(3);
     moves = 0;
     stuck = 0;
@@ -19,11 +20,13 @@ void main() {
         textDirection: TextDirection.ltr,
         child: Align(
           alignment: Alignment.topLeft,
-          child: SizedBox.square(
-            dimension: 300,
+          child: SizedBox(
+            width: 300,
+            height: height,
             child: StatefulBuilder(
               builder: (context, setState) => BoardView(
                 board: board,
+                semanticLabel: 'Board',
                 onStuck: () => stuck++,
                 onSlide: (index) {
                   final made = board.slide(index);
@@ -47,6 +50,34 @@ void main() {
     expect(moves, 2);
     expect(board.tiles, [2, 0, 1, 3, 4, 5, 6, 7, 8]);
     expect(stuck, 0);
+  });
+
+  testWidgets('in a rect taller than the grid, the grid sits at the bottom '
+      'and the row above it takes no taps', (tester) async {
+    await pumpBoard(tester, height: 400);
+    await tester.tapAt(const Offset(50, 50));
+    await tester.tapAt(const Offset(250, 50));
+    await tester.pumpAndSettle();
+    expect(moves, 0);
+    expect(stuck, 0);
+
+    await tester.tapAt(const Offset(50, 150));
+    await tester.pumpAndSettle();
+    expect(moves, 2);
+    expect(board.tiles, [2, 0, 1, 3, 4, 5, 6, 7, 8]);
+  });
+
+  testWidgets('a screen reader finds the board on the grid only, so the '
+      'empty row above it leaves the preview under it reachable', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpBoard(tester, height: 400);
+    expect(
+      tester.getRect(find.bySemanticsLabel('Board')),
+      const Rect.fromLTWH(0, 100, 300, 300),
+    );
+    semantics.dispose();
   });
 
   testWidgets('tapping a tile that cannot move reports it and moves nothing', (

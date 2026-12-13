@@ -1,21 +1,33 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/config.dart';
 import 'shell_color.dart';
 
 /// Where each part of the toy sits, as fractions of the shell width.
-class _ShellGeometry {
-  _ShellGeometry(this.width);
+@visibleForTesting
+class ShellGeometry {
+  ShellGeometry(this.width, this.size);
 
   /// Height of the whole toy, key-ring loop included, per unit of width.
-  static const heightRatio = 1.34;
+  /// The tallest Parking slot, at the smallest board size, sets it.
+  static const heightRatio = 1.36;
+
+  static final _smallestSize = AppConfig.shuffleMovesBySize.keys.reduce(
+    math.min,
+  );
 
   final double width;
+
+  /// Tiles per side of the board.
+  final int size;
 
   double get _loopRise => width * 0.06;
   double get _padding => width * 0.06;
 
-  Rect get body => Rect.fromLTWH(0, _loopRise, width, width * 1.28);
+  Rect get body => Rect.fromLTRB(0, _loopRise, width, width * heightRatio);
   double get cornerRadius => width * ToyTokens.shellCornerRadiusRatio;
 
   Rect get preview =>
@@ -30,17 +42,66 @@ class _ShellGeometry {
   /// Space between the well's edge and the outer tiles.
   double get wellInset => width * 0.012;
 
+  double _cellFor(int tiles) => (well.width - 2 * wellInset) / tiles;
+
+  /// Where the board's child goes: the grid, and one row above it whose
+  /// last cell holds the Parked tile.
+  Rect get board {
+    final grid = well.deflate(wellInset);
+    return Rect.fromLTRB(
+      grid.left,
+      grid.top - _cellFor(size),
+      grid.right,
+      grid.bottom,
+    );
+  }
+
+  /// The recess above the last column that holds the Parked tile. It joins
+  /// the well and leaves the tile the same margin the grid has.
+  Rect get slot => _slotFor(size);
+
+  Rect _slotFor(int tiles) {
+    final cell = _cellFor(tiles);
+    return Rect.fromLTRB(
+      well.right - 2 * wellInset - cell,
+      well.top - cell,
+      well.right,
+      well.top,
+    );
+  }
+
   Offset get loopCenter => Offset(width * 0.84, body.top);
   double get loopRadius => width * 0.05;
-  Offset get labelCenter => Offset(width * 0.6, body.top + width * 0.16);
+  double get loopStroke => width * 0.024;
+
+  /// The whole loop, including the half behind the body that shows through
+  /// the Transparent shell.
+  Rect get loop =>
+      Rect.fromCircle(center: loopCenter, radius: loopRadius + loopStroke / 2);
+
+  /// The box the embossed label is centered in: beside the preview and clear
+  /// of the widest Parking slot, so it sits still at every size.
+  Rect get label {
+    final gap = width * 0.03;
+    return Rect.fromLTRB(
+      preview.right + gap,
+      preview.top,
+      _slotFor(_smallestSize).left - gap,
+      preview.bottom,
+    );
+  }
+
+  double get labelFontSize => width * 0.07;
 }
 
 /// The plastic toy: body, key-ring loop, embossed label, the preview picture
-/// in the top-left corner and the [board] in the well.
+/// in the top-left corner, and the [board] in the well with the Parking slot
+/// above its last column.
 class ToyShell extends StatelessWidget {
   const ToyShell({
     super.key,
     required this.color,
+    required this.size,
     required this.board,
     this.preview,
     this.scratches = true,
@@ -48,7 +109,11 @@ class ToyShell extends StatelessWidget {
 
   final ShellColor color;
 
-  /// Fills the well. Normally a BoardView.
+  /// Tiles per side of the board, which sets the Parking slot's size.
+  final int size;
+
+  /// Fills the well and the row above it, whose last cell is the Parking
+  /// slot. Normally a BoardView.
   final Widget board;
 
   /// Fills the red-framed preview square.
@@ -60,14 +125,16 @@ class ToyShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1 / _ShellGeometry.heightRatio,
+      aspectRatio: 1 / ShellGeometry.heightRatio,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final geometry = _ShellGeometry(constraints.maxWidth);
+          final geometry = ShellGeometry(constraints.maxWidth, size);
           return Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(painter: _ShellPainter(color, scratches)),
+                child: CustomPaint(
+                  painter: _ShellPainter(color, scratches, size),
+                ),
               ),
               Positioned.fromRect(
                 rect: geometry.preview,
@@ -91,10 +158,7 @@ class ToyShell extends StatelessWidget {
                   child: preview,
                 ),
               ),
-              Positioned.fromRect(
-                rect: geometry.well.deflate(geometry.wellInset),
-                child: board,
-              ),
+              Positioned.fromRect(rect: geometry.board, child: board),
             ],
           );
         },
@@ -104,25 +168,26 @@ class ToyShell extends StatelessWidget {
 }
 
 class _ShellPainter extends CustomPainter {
-  _ShellPainter(this.color, this.scratches);
+  _ShellPainter(this.color, this.scratches, this.boardSize);
 
   final ShellColor color;
   final bool scratches;
+  final int boardSize;
 
   /// Scratch lines as (x1, y1, x2, y2), fractions of the shell width from
   /// the body's top-left. Fixed, so every toy wears the same way.
   static const _scratches = [
     (0.30, 0.10, 0.42, 0.13),
-    (0.70, 0.27, 0.86, 0.23),
+    (0.40, 0.31, 0.56, 0.28),
     (0.04, 0.55, 0.05, 0.70),
     (0.95, 0.80, 0.96, 0.92),
-    (0.22, 1.24, 0.38, 1.25),
-    (0.74, 1.23, 0.80, 1.255),
+    (0.22, 1.26, 0.38, 1.27),
+    (0.74, 1.25, 0.80, 1.275),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final g = _ShellGeometry(size.width);
+    final g = ShellGeometry(size.width, boardSize);
     final w = size.width;
     final rimWidth = w * 0.012;
 
@@ -132,7 +197,7 @@ class _ShellPainter extends CustomPainter {
       g.loopRadius,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.024
+        ..strokeWidth = g.loopStroke
         ..color = color.rim,
     );
     canvas.drawArc(
@@ -189,8 +254,8 @@ class _ShellPainter extends CustomPainter {
       }
     }
 
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(g.well, Radius.circular(w * 0.03)),
+    canvas.drawPath(
+      _recess(g.well, g.slot, w * 0.03),
       Paint()..color = color.well,
     );
 
@@ -202,9 +267,9 @@ class _ShellPainter extends CustomPainter {
           text: 'PUZZLE',
           style: TextStyle(
             fontFamily: AppFont.family,
-            fontSize: w * 0.085,
+            fontSize: g.labelFontSize,
             fontWeight: FontWeight.w700,
-            letterSpacing: w * 0.012,
+            letterSpacing: w * 0.01,
             color: shade,
           ),
         ),
@@ -212,13 +277,39 @@ class _ShellPainter extends CustomPainter {
       )..layout();
       label.paint(
         canvas,
-        g.labelCenter - label.size.center(Offset.zero) + Offset(shift, shift),
+        g.label.center - label.size.center(Offset.zero) + Offset(shift, shift),
       );
       label.dispose();
     }
   }
 
+  /// The well and the Parking slot as one recess, every corner rounded by
+  /// [radius], the inside one where they meet too.
+  static Path _recess(Rect well, Rect slot, double radius) {
+    final r = Radius.circular(radius);
+    return Path()
+      ..moveTo(well.left, well.top + radius)
+      ..arcToPoint(Offset(well.left + radius, well.top), radius: r)
+      ..lineTo(slot.left - radius, well.top)
+      ..arcToPoint(
+        Offset(slot.left, well.top - radius),
+        radius: r,
+        clockwise: false,
+      )
+      ..lineTo(slot.left, slot.top + radius)
+      ..arcToPoint(Offset(slot.left + radius, slot.top), radius: r)
+      ..lineTo(slot.right - radius, slot.top)
+      ..arcToPoint(Offset(slot.right, slot.top + radius), radius: r)
+      ..lineTo(well.right, well.bottom - radius)
+      ..arcToPoint(Offset(well.right - radius, well.bottom), radius: r)
+      ..lineTo(well.left + radius, well.bottom)
+      ..arcToPoint(Offset(well.left, well.bottom - radius), radius: r)
+      ..close();
+  }
+
   @override
   bool shouldRepaint(_ShellPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.scratches != scratches;
+      oldDelegate.color != color ||
+      oldDelegate.scratches != scratches ||
+      oldDelegate.boardSize != boardSize;
 }

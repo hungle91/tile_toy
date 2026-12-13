@@ -70,6 +70,7 @@ class HomeScreen extends StatelessWidget {
                                   future: picture,
                                   builder: (context, snapshot) => ToyShell(
                                     color: save.settings.shellColor,
+                                    size: 4,
                                     scratches: save.settings.scratches,
                                     preview: RawImage(
                                       image: snapshot.data,
