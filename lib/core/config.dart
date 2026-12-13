@@ -33,4 +33,10 @@ abstract final class AppConfig {
 
   /// The free allowance of Hints per calendar day.
   static const freeHintsPerDay = 3;
+
+  /// The free allowance of new Photos in My Collection per calendar day.
+  static const freePhotosPerDay = 1;
+
+  /// The JPEG quality, 1 to 100, a Photo is stored at.
+  static const photoJpegQuality = 90;
 }
