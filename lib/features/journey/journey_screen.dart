@@ -10,16 +10,17 @@ import '../../l10n/app_localizations.dart';
 import '../game/new_game_dialog.dart';
 import 'level.dart';
 
-/// The Journey map: the Levels of Stage 1 as a grid of tiles.
+/// The Journey map: every Stage with its Levels as a grid of tiles. A
+/// locked Stage shows what opens it and how far the player is.
 class JourneyScreen extends StatelessWidget {
   const JourneyScreen({
     super.key,
-    required this.levels,
+    required this.stages,
     required this.save,
     required this.picture,
   });
 
-  final List<Level> levels;
+  final List<Stage> stages;
   final SaveService save;
 
   /// The stand-in thumbnail of every Level, until the real images exist.
@@ -37,6 +38,80 @@ class JourneyScreen extends StatelessWidget {
     context.push('/level/${level.id}');
   }
 
+  List<Widget> _stageSlivers(
+    BuildContext context,
+    int index,
+    ui.Image? image,
+    int stars,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final stage = stages[index];
+    final open = isStageOpen(stages, index, save);
+    final before = index > 0 ? stages[index - 1] : null;
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.all(AppSpace.s4),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpace.s1,
+            children: [
+              Text(
+                l10n.stageTitle(stage.number, stage.size),
+                style: AppText.title,
+              ),
+              if (!open && before != null) ...[
+                if (!before.isFinished(save))
+                  Text(
+                    l10n.stageNeedsFinish(
+                      before.number,
+                      before.finishedLevels(save),
+                      before.levels.length,
+                    ),
+                    style: AppText.body,
+                  ),
+                if (stars < stage.starsToOpen)
+                  Text(
+                    l10n.stageNeedsStars(stage.starsToOpen, stars),
+                    style: AppText.body,
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.s4,
+          0,
+          AppSpace.s4,
+          AppSpace.s4,
+        ),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: _tileMaxWidth,
+            mainAxisSpacing: AppSpace.s3,
+            crossAxisSpacing: AppSpace.s3,
+            // The thumbnail is square; the star row sits below it.
+            mainAxisExtent: _tileMaxWidth + AppSpace.s1 + AppSize.starSmall,
+          ),
+          itemCount: stage.levels.length,
+          itemBuilder: (context, i) {
+            final level = stage.levels[i];
+            return LevelTile(
+              key: ValueKey(level.id),
+              number: i + 1,
+              stars: save.levelRecord(level.id)?.stars ?? 0,
+              locked: !open || !isLevelOpen(stage.levels, i, save),
+              image: image,
+              onPressed: () => _open(context, level),
+            );
+          },
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -46,51 +121,22 @@ class JourneyScreen extends StatelessWidget {
         listenable: save,
         builder: (context, _) => FutureBuilder(
           future: picture,
-          builder: (context, snapshot) => CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.all(AppSpace.s4),
-                sliver: SliverToBoxAdapter(
-                  child: Text(
-                    levels.isEmpty
-                        ? l10n.tabJourney
-                        : l10n.stageTitle(1, levels.first.size),
-                    style: AppText.title,
+          builder: (context, snapshot) {
+            final stars = journeyStars(stages, save);
+            return CustomScrollView(
+              slivers: [
+                if (stages.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppSpace.s4),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(l10n.tabJourney, style: AppText.title),
+                    ),
                   ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.s4,
-                  0,
-                  AppSpace.s4,
-                  AppSpace.s4,
-                ),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: _tileMaxWidth,
-                    mainAxisSpacing: AppSpace.s3,
-                    crossAxisSpacing: AppSpace.s3,
-                    // The thumbnail is square; the star row sits below it.
-                    mainAxisExtent:
-                        _tileMaxWidth + AppSpace.s1 + AppSize.starSmall,
-                  ),
-                  itemCount: levels.length,
-                  itemBuilder: (context, index) {
-                    final level = levels[index];
-                    return LevelTile(
-                      key: ValueKey(level.id),
-                      number: index + 1,
-                      stars: save.levelRecord(level.id)?.stars ?? 0,
-                      locked: !isLevelOpen(levels, index, save),
-                      image: snapshot.data,
-                      onPressed: () => _open(context, level),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+                for (var i = 0; i < stages.length; i++)
+                  ..._stageSlivers(context, i, snapshot.data, stars),
+              ],
+            );
+          },
         ),
       ),
     );

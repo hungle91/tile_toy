@@ -8,8 +8,9 @@ import '../config.dart';
 import 'file_store.dart';
 import 'settings.dart';
 
-/// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game.
-enum Mode { quickPlay, journey, daily }
+/// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game;
+/// My Photos keeps none until Photos are saved to files.
+enum Mode { quickPlay, journey, daily, myPhotos }
 
 /// [levelId] is the Level a Journey Game plays; [date] is the date of the
 /// Daily Puzzle a Daily Game plays.

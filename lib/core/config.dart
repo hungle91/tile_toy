@@ -8,8 +8,28 @@ abstract final class AppConfig {
   static const hintTimeLimit = Duration(milliseconds: 300);
 
   /// Per board size, the most Moves that still earn 3 and 2 stars, as a
-  /// multiple of the Level's Par. First values, to be tuned by playtesting.
-  static const starParMultiples = {3: (three: 2.0, two: 3.0)};
+  /// multiple of the Level's Par. Provisional until playtested: 4x4 Par is
+  /// optimal and hard to near, 5x5 Par comes from the row-by-row solver and
+  /// is already long.
+  static const starParMultiples = {
+    3: (three: 2.0, two: 3.0),
+    4: (three: 2.5, two: 4.0),
+    5: (three: 1.5, two: 2.5),
+  };
+
+  /// Shuffle length per board size for Puzzles outside Journey.
+  /// First values, to be tuned by playtesting.
+  static const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
+
+  /// The longest side, in pixels, a picked photo is decoded at.
+  static const photoDecodeMaxSide = 4096;
+
+  /// The side, in pixels, of the square a Photo is scaled down to.
+  static const photoSide = 1024;
+
+  /// How far the crop screen zooms in, as a multiple of the zoom at which
+  /// the photo just covers the frame.
+  static const photoMaxZoom = 4.0;
 
   /// The free allowance of Hints per calendar day.
   static const freeHintsPerDay = 3;

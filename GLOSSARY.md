@@ -24,6 +24,10 @@ _Avoid_: Scramble, mix
 An image, a board size, a seed and a Shuffle length, which together fully determine the starting board.
 _Avoid_: Game, board, level
 
+**Photo**:
+The player's own image, cropped to a square, used as the picture of a Puzzle in My Photos.
+_Avoid_: Picture (any Puzzle's image), image
+
 **Level**:
 A Puzzle with an id and a Par, listed in a Mode's level list.
 _Avoid_: Stage, puzzle

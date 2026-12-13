@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import '../core/config.dart';
 import '../core/progress/save_service.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/game/game_controller.dart';
@@ -12,6 +13,9 @@ import '../features/game/results_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/journey/journey_screen.dart';
 import '../features/journey/level.dart';
+import '../features/photo_import/crop_screen.dart';
+import '../features/photo_import/photo_source.dart';
+import '../features/photo_import/photos_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'tab_scaffold.dart';
@@ -21,16 +25,29 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
-  List<Level> levels = const [],
+  List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
   DateTime Function() now = DateTime.now,
+  PhotoSource? photos,
 }) {
-  Level? openLevel(String id) {
-    final index = levels.indexWhere((level) => level.id == id);
-    return index >= 0 && isLevelOpen(levels, index, save)
-        ? levels[index]
-        : null;
+  photos ??= ImagePickerPhotoSource();
+
+  /// Where the Level with [id] sits in [stages], or null.
+  ({int stage, int level})? locate(String id) {
+    for (final (s, stage) in stages.indexed) {
+      final l = stage.levels.indexWhere((level) => level.id == id);
+      if (l >= 0) return (stage: s, level: l);
+    }
+    return null;
   }
+
+  Level? openLevel(String id) => switch (locate(id)) {
+    (:final stage, :final level)
+        when isStageOpen(stages, stage, save) &&
+            isLevelOpen(stages[stage].levels, level, save) =>
+      stages[stage].levels[level],
+    _ => null,
+  };
 
   StatefulShellBranch comingSoon(
     String path,
@@ -71,7 +88,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/journey',
                 builder: (context, state) =>
-                    JourneyScreen(levels: levels, save: save, picture: picture),
+                    JourneyScreen(stages: stages, save: save, picture: picture),
               ),
             ],
           ),
@@ -83,14 +100,21 @@ GoRouter buildRouter({
               ),
             ],
           ),
-          comingSoon('/photos', (l10n) => l10n.tabPhotos),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/photos',
+                builder: (context, state) => PhotosScreen(source: photos!),
+              ),
+            ],
+          ),
           comingSoon('/toy-box', (l10n) => l10n.tabToyBox),
         ],
       ),
       GoRoute(
         path: '/game/:size',
         redirect: (context, state) =>
-            shuffleMovesBySize.containsKey(
+            AppConfig.shuffleMovesBySize.containsKey(
               int.tryParse(state.pathParameters['size']!),
             )
             ? null
@@ -155,14 +179,49 @@ GoRouter buildRouter({
         },
       ),
       GoRoute(
+        path: '/photos/crop',
+        // The photo only lives in memory; without one, go back to Photos.
+        redirect: (context, state) =>
+            state.extra is ui.Image ? null : '/photos',
+        builder: (context, state) =>
+            CropScreen(photo: state.extra! as ui.Image),
+      ),
+      GoRoute(
+        path: '/photos/game/:size',
+        redirect: (context, state) =>
+            state.extra is ui.Image &&
+                AppConfig.shuffleMovesBySize.containsKey(
+                  int.tryParse(state.pathParameters['size']!),
+                )
+            ? null
+            : '/photos',
+        // Each Game on a Photo starts from a new random seed.
+        builder: (context, state) => GameScreen(
+          mode: Mode.myPhotos,
+          game: startGame(int.parse(state.pathParameters['size']!)),
+          save: save,
+          picture: Future.value(state.extra! as ui.Image),
+          solveHint: solveHint,
+        ),
+      ),
+      GoRoute(
         path: '/results',
         // The result only lives in memory; without one, go Home.
         redirect: (context, state) => state.extra is GameResult ? null : '/',
-        builder: (context, state) => ResultsScreen(
-          result: state.extra! as GameResult,
-          scratches: save.settings.scratches,
-          levels: levels,
-        ),
+        builder: (context, state) {
+          final result = state.extra! as GameResult;
+          return ResultsScreen(
+            result: result,
+            scratches: save.settings.scratches,
+            levels: switch (result.level?.id) {
+              final id? => switch (locate(id)) {
+                (:final stage, level: _) => stages[stage].levels,
+                null => const [],
+              },
+              null => const [],
+            },
+          );
+        },
       ),
     ],
   );

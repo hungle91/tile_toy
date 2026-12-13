@@ -7,6 +7,13 @@
   "tabPhotos": "Photos",
   "tabToyBox": "Toy Box",
   "comingSoon": "Coming soon",
+  "photosTitle": "My Photos",
+  "photosHint": "Turn one of your photos into a Puzzle. It stays on this device.",
+  "pickPhoto": "Pick a photo",
+  "takePhoto": "Take a photo",
+  "cropHint": "Drag and pinch to fit the photo in the frame, then choose a board size.",
+  "cameraUnavailable": "The camera is not available.",
+  "photoUnreadable": "This photo could not be opened.",
   "quickPlay": "Quick play",
   "quickPlayHint": "Pick a board size and slide the tiles until the picture is whole.",
   "moves": "Moves",
@@ -67,6 +74,23 @@
     "placeholders": {
       "stage": {"type": "int"},
       "size": {"type": "int"}
+    }
+  },
+  "stageNeedsFinish": "Finish Stage {stage} · {done} of {total} Levels",
+  "@stageNeedsFinish": {
+    "description": "The unlock condition of a locked Stage, with progress.",
+    "placeholders": {
+      "stage": {"type": "int"},
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "stageNeedsStars": "Earn {stars} stars · {earned} of {stars}",
+  "@stageNeedsStars": {
+    "description": "The star condition of a locked Stage; only Journey stars count.",
+    "placeholders": {
+      "stars": {"type": "int"},
+      "earned": {"type": "int"}
     }
   },
   "levelLabel": "Level {number}",

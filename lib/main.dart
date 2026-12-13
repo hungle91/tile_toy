@@ -8,22 +8,25 @@ import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
 import 'features/board/placeholder_image.dart';
 import 'features/journey/level.dart';
+import 'features/photo_import/photo_source.dart';
 
 /// The composition root: everything shared is created here and passed down
 /// through constructors.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ImagePickerPhotoSource.discardLostPhoto();
   final save = await FileSaveService.load(
     DirectoryFileStore(await getApplicationSupportDirectory()),
   );
-  final levels = parseLevels(await rootBundle.loadString(stage1Asset));
+  final stages = await loadStages(rootBundle.loadString);
   runApp(
     TileToyApp(
       save: save,
       router: buildRouter(
         picture: paintPlaceholderImage(),
         save: save,
-        levels: levels,
+        stages: stages,
+        photos: ImagePickerPhotoSource(),
       ),
     ),
   );

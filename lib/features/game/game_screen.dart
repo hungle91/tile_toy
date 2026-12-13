@@ -57,32 +57,39 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(
     widget.game,
     solveHint: widget.solveHint,
-    onChanged: (game) {
-      if (!game.isSolved) {
-        widget.save.saveGame(
-          widget.mode,
-          game,
-          levelId: widget.level?.id,
-          date: widget.dailyDate,
-        );
-        return;
-      }
-      // Recorded before the Game is cleared: while it is unfinished, the
-      // date of a Daily Game cannot count as a missed day.
-      if (widget.level case final level?) {
-        widget.save.recordLevel(
-          level.id,
-          stars: level.starsFor(game.moves),
-          moves: game.moves,
-          time: game.elapsed,
-        );
-      }
-      // The Game counts for the date of its Puzzle, even past midnight.
-      if (widget.dailyDate case final date?) {
-        widget.save.recordDaily(date, moves: game.moves, time: game.elapsed);
-      }
-      widget.save.clearGame(widget.mode);
-    },
+    // A Game on a Photo is not saved: its Photo only lives in memory.
+    onChanged: widget.mode == Mode.myPhotos
+        ? null
+        : (game) {
+            if (!game.isSolved) {
+              widget.save.saveGame(
+                widget.mode,
+                game,
+                levelId: widget.level?.id,
+                date: widget.dailyDate,
+              );
+              return;
+            }
+            // Recorded before the Game is cleared: while it is unfinished, the
+            // date of a Daily Game cannot count as a missed day.
+            if (widget.level case final level?) {
+              widget.save.recordLevel(
+                level.id,
+                stars: level.starsFor(game.moves),
+                moves: game.moves,
+                time: game.elapsed,
+              );
+            }
+            // The Game counts for the date of its Puzzle, even past midnight.
+            if (widget.dailyDate case final date?) {
+              widget.save.recordDaily(
+                date,
+                moves: game.moves,
+                time: game.elapsed,
+              );
+            }
+            widget.save.clearGame(widget.mode);
+          },
   );
   ui.Image? _image;
   bool _previewHeld = false;
@@ -143,6 +150,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           level: level,
           stars: stars,
           daily: widget.dailyDate != null,
+          photo: widget.mode == Mode.myPhotos,
         ),
       );
     });
