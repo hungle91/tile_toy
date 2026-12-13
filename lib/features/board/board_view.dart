@@ -1,0 +1,384 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:puzzle_core/puzzle_core.dart';
+
+import '../../app/theme/tokens.dart';
+
+/// Draws a [board] as plastic tiles cut from [image] and turns taps, drags
+/// and swipes into Slides.
+///
+/// The board state changes as soon as an input is accepted; the animation
+/// follows, so a new input is never blocked while tiles are still sliding.
+/// The parent must rebuild this widget whenever [board] changes.
+class BoardView extends StatefulWidget {
+  const BoardView({
+    super.key,
+    required this.board,
+    required this.onSlide,
+    this.image,
+    this.onStuck,
+    this.solved = false,
+    this.jitterSeed = 0,
+  });
+
+  final BoardState board;
+
+  /// Asks for a Slide started at a cell. Returns the number of Moves made,
+  /// 0 when the Slide was not legal.
+  final int Function(int index) onSlide;
+
+  /// The picture on the tiles. Without one, tiles show their number.
+  final ui.Image? image;
+
+  /// Called when the player taps a tile that cannot move.
+  final VoidCallback? onStuck;
+
+  /// When true the gaps close, the last piece appears and input is ignored.
+  final bool solved;
+
+  /// Seeds the small per-tile offset, chosen once per Game.
+  final int jitterSeed;
+
+  @override
+  State<BoardView> createState() => _BoardViewState();
+}
+
+/// One tile's offset from its cell, in pixels, decaying to zero.
+class _TileAnimation {
+  _TileAnimation(this.from, this.start, this.duration, {this.bump = false});
+
+  final Offset from;
+  final Duration start;
+  final Duration duration;
+
+  /// A bump goes out to [from] and comes back, instead of decaying from it.
+  final bool bump;
+
+  bool isDone(Duration now) => now - start >= duration;
+
+  Offset valueAt(Duration now) {
+    final t = ((now - start).inMicroseconds / duration.inMicroseconds).clamp(
+      0.0,
+      1.0,
+    );
+    if (bump) return from * math.sin(math.pi * t);
+    return from * (1 - AppMotion.slideCurve.transform(t));
+  }
+}
+
+/// A line of tiles following the finger toward the empty space.
+class _Drag {
+  _Drag(this.index, this.tiles, this.direction);
+
+  final int index;
+  final Set<int> tiles;
+  final Offset direction;
+  double distance = 0;
+}
+
+class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
+  late List<int> _shown = widget.board.tiles;
+  late List<Offset> _jitter = _makeJitter();
+  final Map<int, _TileAnimation> _animations = {};
+  _Drag? _drag;
+  double _cell = 0;
+
+  late final Ticker _ticker = createTicker(_onTick);
+  Duration _now = Duration.zero;
+
+  late final AnimationController _win = AnimationController(
+    vsync: this,
+    duration: AppMotion.winClose,
+    value: widget.solved ? 1 : 0,
+  );
+
+  int get _size => widget.board.size;
+
+  List<Offset> _makeJitter() {
+    final random = Mulberry32(widget.jitterSeed);
+    double next() =>
+        (random.nextUint32() / 0xFFFFFFFF * 2 - 1) * ToyTokens.tileJitter;
+    return List.generate(_size * _size, (_) => Offset(next(), next()));
+  }
+
+  @override
+  void didUpdateWidget(BoardView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.jitterSeed != widget.jitterSeed ||
+        oldWidget.board.size != _size) {
+      _jitter = _makeJitter();
+    }
+    if (widget.solved != oldWidget.solved) {
+      widget.solved ? _win.forward() : _win.value = 0;
+    }
+
+    final next = widget.board.tiles;
+    if (listEquals(next, _shown)) return;
+    if (next.length == _shown.length) {
+      // Every tile that changed cell starts from where it was on screen.
+      for (var cell = 0; cell < next.length; cell++) {
+        final tile = next[cell];
+        final oldCell = _shown.indexOf(tile);
+        if (tile == widget.board.blank || oldCell == cell) continue;
+        final from = _offsetOf(tile) + _cellOrigin(oldCell) - _cellOrigin(cell);
+        _animations[tile] = _TileAnimation(from, _now, AppMotion.slide);
+      }
+      _startTicker();
+    } else {
+      _animations.clear();
+    }
+    _drag = null;
+    _shown = next;
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _win.dispose();
+    super.dispose();
+  }
+
+  void _onTick(Duration elapsed) {
+    setState(() {
+      _now = elapsed;
+      _animations.removeWhere((_, animation) => animation.isDone(elapsed));
+    });
+    if (_animations.isEmpty) {
+      _ticker.stop();
+      _now = Duration.zero;
+    }
+  }
+
+  void _startTicker() {
+    if (!_ticker.isActive) _ticker.start();
+  }
+
+  Offset _cellOrigin(int cell) =>
+      Offset((cell % _size) * _cell, (cell ~/ _size) * _cell);
+
+  Offset _offsetOf(int tile) {
+    var offset = _animations[tile]?.valueAt(_now) ?? Offset.zero;
+    final drag = _drag;
+    if (drag != null && drag.tiles.contains(tile)) {
+      offset += drag.direction * drag.distance;
+    }
+    return offset;
+  }
+
+  int? _cellAt(Offset position) {
+    if (_cell <= 0) return null;
+    final column = (position.dx / _cell).floor();
+    final row = (position.dy / _cell).floor();
+    if (column < 0 || column >= _size || row < 0 || row >= _size) return null;
+    return row * _size + column;
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    final cell = _cellAt(details.localPosition);
+    if (widget.solved || cell == null || cell == widget.board.blankIndex) {
+      return;
+    }
+    if (widget.onSlide(cell) > 0) return;
+    // Not in line with the empty space: bump and return.
+    setState(() {
+      _animations[_shown[cell]] = _TileAnimation(
+        const Offset(ToyTokens.tileBump, 0),
+        _now,
+        AppMotion.snapBack,
+        bump: true,
+      );
+    });
+    _startTicker();
+    widget.onStuck?.call();
+  }
+
+  void _onPanStart(DragStartDetails details) {
+    final cell = _cellAt(details.localPosition);
+    if (widget.solved || cell == null) return;
+    final length = widget.board.slideLength(cell);
+    if (length == 0) return;
+    final step = (widget.board.blankIndex - cell) ~/ length;
+    _drag = _Drag(
+      cell,
+      {for (var i = 0; i < length; i++) _shown[cell + i * step]},
+      // Unit vector from the touched cell toward the empty space.
+      (_cellOrigin(cell + step) - _cellOrigin(cell)) / _cell,
+    );
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    final drag = _drag;
+    if (drag == null) return;
+    final along =
+        details.delta.dx * drag.direction.dx +
+        details.delta.dy * drag.direction.dy;
+    setState(() {
+      drag.distance = (drag.distance + along).clamp(0.0, _cell);
+    });
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    final drag = _drag;
+    if (drag == null) return;
+    final velocity = details.velocity.pixelsPerSecond;
+    final speed =
+        velocity.dx * drag.direction.dx + velocity.dy * drag.direction.dy;
+    // Past halfway, or a swipe: complete the Slide. didUpdateWidget then
+    // animates the rest of the way from where the finger left the tiles.
+    final commit = drag.distance > _cell / 2 || speed > 300;
+    if (commit && widget.onSlide(drag.index) > 0) return;
+    _springBack();
+  }
+
+  void _springBack() {
+    final drag = _drag;
+    if (drag == null) return;
+    setState(() {
+      for (final tile in drag.tiles) {
+        _animations[tile] = _TileAnimation(
+          drag.direction * drag.distance,
+          _now,
+          AppMotion.snapBack,
+        );
+      }
+      _drag = null;
+    });
+    _startTicker();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _cell = constraints.biggest.shortestSide / _size;
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: _onTapUp,
+          onPanStart: _onPanStart,
+          onPanUpdate: _onPanUpdate,
+          onPanEnd: _onPanEnd,
+          onPanCancel: _springBack,
+          child: AnimatedBuilder(
+            animation: _win,
+            builder: (context, _) => CustomPaint(
+              size: Size.square(_cell * _size),
+              painter: _BoardPainter(
+                image: widget.image,
+                size: _size,
+                tiles: _shown,
+                offsets: [for (final tile in _shown) _offsetOf(tile)],
+                jitter: _jitter,
+                // 1 while playing, 0 once the gaps have closed.
+                open: 1 - AppMotion.slideCurve.transform(_win.value),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _BoardPainter extends CustomPainter {
+  _BoardPainter({
+    required this.image,
+    required this.size,
+    required this.tiles,
+    required this.offsets,
+    required this.jitter,
+    required this.open,
+  });
+
+  final ui.Image? image;
+  final int size;
+  final List<int> tiles;
+  final List<Offset> offsets;
+  final List<Offset> jitter;
+  final double open;
+
+  @override
+  void paint(Canvas canvas, Size canvasSize) {
+    final cell = canvasSize.width / size;
+    final blank = size * size - 1;
+    final picture = image;
+
+    for (var index = 0; index < tiles.length; index++) {
+      final tile = tiles[index];
+      // The last piece only appears as the gaps close on a win.
+      final opacity = tile == blank ? 1 - open : 1.0;
+      if (opacity <= 0) continue;
+
+      final rect =
+          Rect.fromLTWH(
+                (index % size) * cell,
+                (index ~/ size) * cell,
+                cell,
+                cell,
+              )
+              .deflate(ToyTokens.tileGap / 2 * open)
+              .shift(offsets[index] + jitter[tile] * open);
+      final shape = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(cell * ToyTokens.tileCornerRadiusRatio * open),
+      );
+
+      canvas.save();
+      canvas.clipRRect(shape);
+      if (picture != null) {
+        final sourceWidth = picture.width / size;
+        final sourceHeight = picture.height / size;
+        canvas.drawImageRect(
+          picture,
+          Rect.fromLTWH(
+            (tile % size) * sourceWidth,
+            (tile ~/ size) * sourceHeight,
+            sourceWidth,
+            sourceHeight,
+          ),
+          rect,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Color.fromRGBO(0, 0, 0, opacity),
+        );
+      } else {
+        canvas.drawRect(rect, Paint()..color = ToyTokens.tileFace);
+        final number = TextPainter(
+          text: TextSpan(
+            text: '${tile + 1}',
+            style: AppText.title.copyWith(fontSize: cell * 0.4),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        number.paint(canvas, rect.center - number.size.center(Offset.zero));
+        number.dispose();
+      }
+      // A light top edge and a dark bottom edge give the tile depth.
+      if (open > 0 && tile != blank) {
+        const edge = ToyTokens.tileEdgeWidth;
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.top, rect.width, edge),
+          Paint()
+            ..color = ToyTokens.tileEdgeLight.withValues(
+              alpha: ToyTokens.tileEdgeLight.a * open,
+            ),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(rect.left, rect.bottom - edge, rect.width, edge),
+          Paint()
+            ..color = ToyTokens.tileEdgeDark.withValues(
+              alpha: ToyTokens.tileEdgeDark.a * open,
+            ),
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  // The tile lists are mutated in place, so there is nothing cheap to compare.
+  @override
+  bool shouldRepaint(_BoardPainter oldDelegate) => true;
+}

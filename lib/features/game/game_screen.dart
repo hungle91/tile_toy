@@ -1,0 +1,293 @@
+import 'dart:async';
+import 'dart:math' show Random;
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/tokens.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/raised_button.dart';
+import '../../l10n/app_localizations.dart';
+import '../board/board_view.dart';
+import '../shell/shell_color.dart';
+import '../shell/toy_shell.dart';
+import 'game_controller.dart';
+import 'results_screen.dart';
+
+enum _PauseChoice { resume, restart, home }
+
+/// The Game screen: counters on top, the toy in the middle, Undo below.
+/// On a wide landscape screen the controls form a column on the right.
+class GameScreen extends StatefulWidget {
+  const GameScreen({
+    super.key,
+    required this.size,
+    required this.picture,
+    this.seed,
+  });
+
+  final int size;
+  final Future<ui.Image> picture;
+
+  /// The Puzzle's seed. A random one when null.
+  final int? seed;
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
+  late final GameController _controller = GameController(
+    size: widget.size,
+    seed: widget.seed ?? Random().nextInt(1 << 32),
+  );
+  ui.Image? _image;
+  bool _previewHeld = false;
+  bool _menuOpen = false;
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _controller.addListener(_onGameChanged);
+    widget.picture.then((image) {
+      if (mounted) setState(() => _image = image);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _controller.pause();
+    } else if (!_menuOpen) {
+      _controller.resume();
+    }
+  }
+
+  void _onGameChanged() {
+    final image = _image;
+    if (!_controller.isSolved || _leaving || image == null) return;
+    _leaving = true;
+    HapticFeedback.heavyImpact();
+    // Let the gaps close and the whole picture show before leaving.
+    Timer(AppMotion.winClose * 3, () {
+      if (!mounted) return;
+      context.pushReplacement(
+        '/results',
+        extra: GameResult(
+          size: widget.size,
+          moves: _controller.moves,
+          elapsed: _controller.elapsed,
+          image: image,
+        ),
+      );
+    });
+  }
+
+  int _slide(int index) {
+    final made = _controller.slide(index);
+    if (made > 0) HapticFeedback.selectionClick();
+    return made;
+  }
+
+  Future<void> _openPauseMenu() async {
+    final l10n = AppLocalizations.of(context)!;
+    _menuOpen = true;
+    _controller.pause();
+    final choice = await showDialog<_PauseChoice>(
+      context: context,
+      builder: (context) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpace.s3,
+            children: [
+              Text(
+                l10n.paused,
+                style: AppText.heading,
+                textAlign: TextAlign.center,
+              ),
+              RaisedButton(
+                label: l10n.resume,
+                variant: RaisedButtonVariant.primary,
+                onPressed: () => Navigator.pop(context, _PauseChoice.resume),
+              ),
+              RaisedButton(
+                label: l10n.restart,
+                onPressed: () => Navigator.pop(context, _PauseChoice.restart),
+              ),
+              RaisedButton(
+                label: l10n.home,
+                onPressed: () => Navigator.pop(context, _PauseChoice.home),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    _menuOpen = false;
+    if (!mounted) return;
+    switch (choice) {
+      case _PauseChoice.restart:
+        _controller.restart();
+      case _PauseChoice.home:
+        context.go('/');
+      case _PauseChoice.resume || null:
+        _controller.resume();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final size = MediaQuery.sizeOf(context);
+    final wide =
+        size.width >= AppLayout.railMinWidth && size.width > size.height;
+
+    return Scaffold(
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            final toy = Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppLayout.contentMaxWidth,
+                ),
+                child: ToyShell(
+                  color: ShellColor.yellow,
+                  preview: Semantics(
+                    image: true,
+                    label: l10n.previewLabel,
+                    child: GestureDetector(
+                      onLongPressStart: (_) =>
+                          setState(() => _previewHeld = true),
+                      onLongPressEnd: (_) =>
+                          setState(() => _previewHeld = false),
+                      onLongPressCancel: () =>
+                          setState(() => _previewHeld = false),
+                      child: RawImage(image: _image, fit: BoxFit.cover),
+                    ),
+                  ),
+                  board: Semantics(
+                    label: l10n.boardLabel,
+                    child: BoardView(
+                      board: _controller.board,
+                      image: _image,
+                      solved: _controller.isSolved,
+                      jitterSeed: _controller.game.seed,
+                      onSlide: _slide,
+                      onStuck: HapticFeedback.mediumImpact,
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final moves = Counter(
+              icon: Icons.swipe_rounded,
+              label: l10n.moves,
+              value: '${_controller.moves}',
+            );
+            final time = Counter(
+              icon: Icons.timer_rounded,
+              label: l10n.time,
+              value: formatElapsed(_controller.elapsed),
+            );
+            final pause = AppIconButton(
+              icon: Icons.pause_rounded,
+              label: l10n.pause,
+              onPressed: _controller.isSolved ? null : _openPauseMenu,
+            );
+            final undo = RaisedButton(
+              label: l10n.undo,
+              icon: Icons.undo_rounded,
+              onPressed: _controller.canUndo ? _controller.undo : null,
+            );
+
+            return Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpace.s4),
+                  child: wide
+                      ? Row(
+                          spacing: AppSpace.s6,
+                          children: [
+                            Expanded(child: toy),
+                            SizedBox(
+                              width: 220,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: AppSpace.s4,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: pause,
+                                  ),
+                                  moves,
+                                  time,
+                                  undo,
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          spacing: AppSpace.s4,
+                          children: [
+                            Row(
+                              spacing: AppSpace.s2,
+                              children: [moves, time, const Spacer(), pause],
+                            ),
+                            Expanded(child: toy),
+                            undo,
+                          ],
+                        ),
+                ),
+                // The preview, enlarged while it is held.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _previewHeld ? 1 : 0,
+                      duration: AppMotion.fade,
+                      curve: AppMotion.fadeCurve,
+                      child: ColoredBox(
+                        color: AppColors.scrim,
+                        child: Center(
+                          child: FractionallySizedBox(
+                            widthFactor: 0.8,
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.thumb,
+                                ),
+                                child: RawImage(image: _image),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
