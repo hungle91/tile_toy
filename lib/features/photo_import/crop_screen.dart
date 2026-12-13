@@ -5,18 +5,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/config.dart';
+import '../../core/progress/save_service.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
+import '../game/new_game_dialog.dart';
+import 'collection.dart';
 import 'crop.dart';
+import 'photo_store.dart';
 
 /// The crop screen: a square frame over the photo, which the player drags
 /// and pinches into place, then the board sizes to play it at.
 /// On a wide landscape screen the buttons form a column on the right.
 class CropScreen extends StatefulWidget {
-  const CropScreen({super.key, required this.photo});
+  const CropScreen({
+    super.key,
+    required this.photo,
+    required this.save,
+    required this.store,
+  });
 
   /// The photo as picked, before cropping. This screen disposes it.
   final ui.Image photo;
+  final SaveService save;
+  final PhotoStore store;
 
   @override
   State<CropScreen> createState() => _CropScreenState();
@@ -30,14 +41,39 @@ class _CropScreenState extends State<CropScreen> {
   late ui.Rect _crop = initialCrop(_photoSize);
   double _lastScale = 1;
   bool _leaving = false;
+  String Function(AppLocalizations)? _problem;
 
-  void _play(int size) {
+  Future<void> _play(int size) async {
     if (_leaving) return;
     _leaving = true;
-    context.pushReplacement(
-      '/photos/game/$size',
-      extra: cropPhoto(widget.photo, _crop),
-    );
+    final save = widget.save;
+    if (save.unfinished(Mode.myPhotos) != null &&
+        (!await confirmNewGame(context) || !mounted)) {
+      _leaving = false;
+      return;
+    }
+    final photo = cropPhoto(widget.photo, _crop);
+    String? id;
+    String Function(AppLocalizations)? problem;
+    try {
+      id = await addToCollection(save, widget.store, photo);
+      if (id == null) problem = (l10n) => l10n.photosLeftNone;
+    } on Exception {
+      problem = (l10n) => l10n.photoNotSaved;
+    } finally {
+      photo.dispose();
+    }
+    if (!mounted) return;
+    if (id == null) {
+      setState(() {
+        _leaving = false;
+        _problem = problem;
+      });
+      return;
+    }
+    // Only now, so a Photo that was not saved loses no Game.
+    await save.clearGame(Mode.myPhotos);
+    if (mounted) context.pushReplacement('/photos/$id/game/$size');
   }
 
   @override
@@ -97,10 +133,13 @@ class _CropScreenState extends State<CropScreen> {
           onPressed: () => _play(size),
         ),
     ];
-    final hint = Text(
-      l10n.cropHint,
-      style: AppText.caption,
-      textAlign: TextAlign.center,
+    final hint = Semantics(
+      liveRegion: _problem != null,
+      child: Text(
+        _problem?.call(l10n) ?? l10n.cropHint,
+        style: AppText.caption,
+        textAlign: TextAlign.center,
+      ),
     );
 
     return Scaffold(

@@ -20,6 +20,7 @@ import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import 'fake_file_store.dart';
+import 'fake_photo_store.dart';
 
 /// Gives [photo], acts as if the player cancelled when it is null, or fails
 /// with [problem].
@@ -58,6 +59,7 @@ void main() {
     ui.Image? picture,
     List<Stage>? journey,
     PhotoSource? photos,
+    FakePhotoStore? photoStore,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
@@ -75,6 +77,7 @@ void main() {
               ? Completer<ui.Image>().future
               : Future.value(picture),
           save: save,
+          photoStore: photoStore ?? FakePhotoStore(),
           stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
@@ -810,19 +813,32 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens Add photo on the Photos tab and chooses [source] in its sheet.
+  Future<void> addPhoto(
+    WidgetTester tester, {
+    String source = 'Pick a photo',
+  }) async {
+    await tester.tap(find.text('Add photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(source));
+    await tester.pumpAndSettle();
+  }
+
+  RaisedButton addPhotoButton(WidgetTester tester) => tester.widget(
+    find.ancestor(
+      of: find.text('Add photo'),
+      matching: find.byType(RaisedButton),
+    ),
+  );
+
   testWidgets('a picked photo is cropped to a square, scaled down, and '
       'played at the chosen board size', (tester) async {
-    final files = FakeFileStore();
     await pumpApp(
       tester,
-      files: files,
       photos: FakePhotoSource(photo: await testPhoto(tester, 3000, 2000)),
     );
-    // The first launch saves the date the Streak is checked from.
-    final writes = files.log.length;
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester);
     expect(find.byType(CropScreen), findsOneWidget);
     // The tab bar is hidden while cropping.
     expect(find.text('Toy Box'), findsNothing);
@@ -832,13 +848,199 @@ void main() {
     final view = boardView(tester);
     expect(view.board.tiles, hasLength(16));
     expect((view.image!.width, view.image!.height), (1024, 1024));
+    await leaveThroughPauseMenu(tester);
+  });
 
-    // A Game on a Photo is not kept: nothing more is written, and Home has
-    // no Continue card.
+  testWidgets('a Photo is kept in My Collection, and its unfinished Game '
+      'continues from Home after an app kill', (tester) async {
+    final files = FakeFileStore();
+    final store = FakePhotoStore();
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('4x4'));
+    await tester.pumpAndSettle();
+    expect(store.photos, hasLength(1));
+    final photo = store.photos.values.single;
+    await slideOnce(tester);
+    final tiles = boardView(tester).board.tiles;
+    await leaveThroughPauseMenu(tester);
+
+    await pumpApp(tester, files: files, photoStore: store);
+    await tester.tap(find.text('Continue').last);
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, tiles);
+    expect(boardView(tester).image, same(photo));
+
+    await leaveThroughPauseMenu(tester);
+    await openPhotos(tester);
+    expect(find.bySemanticsLabel('Photo 1'), findsOneWidget);
+  });
+
+  testWidgets('one new Photo a day: Add photo waits for the next calendar '
+      'date', (tester) async {
+    final files = FakeFileStore();
+    final store = FakePhotoStore();
+    var now = DateTime(2026, 12, 13, 9);
+    final source = FakePhotoSource(photo: await testPhoto(tester, 90, 90));
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      now: () => now,
+      photos: source,
+    );
+    await openPhotos(tester);
+    expect(addPhotoButton(tester).onPressed, isNotNull);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await leaveThroughPauseMenu(tester);
+    await openPhotos(tester);
+    expect(addPhotoButton(tester).onPressed, isNull);
+    expect(find.text('You can add a new photo tomorrow.'), findsOneWidget);
+
+    now = DateTime(2026, 12, 14, 0, 1);
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      now: () => now,
+      photos: source,
+    );
+    await openPhotos(tester);
+    expect(addPhotoButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets('a Photo keeps its best Moves and time per board size, and '
+      'Remove asks first, then deletes its file and records', (tester) async {
+    final files = FakeFileStore();
+    final store = FakePhotoStore();
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await solve(tester);
+    final moves = (tester.widget<Counter>(find.byType(Counter).first)).value;
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+
+    await openPhotos(tester);
+    await tester.tap(find.bySemanticsLabel('Photo 1'));
+    await tester.pumpAndSettle();
+    // The tab bar stays on the Photo screen.
+    expect(find.text('Toy Box'), findsOneWidget);
+    expect(find.textContaining('Best: $moves Moves'), findsOneWidget);
+    expect(find.text('—'), findsNWidgets(2));
+
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(store.photos, hasLength(1));
+
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(store.photos, isEmpty);
+    expect(find.bySemanticsLabel('Photo 1'), findsNothing);
+    expect(find.text('Add photo'), findsOneWidget);
+  });
+
+  testWidgets('removing a Photo removes its unfinished Game', (tester) async {
+    await pumpApp(
+      tester,
+      photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
     await slideOnce(tester);
     await leaveThroughPauseMenu(tester);
+    expect(find.text('Continue'), findsWidgets);
+
+    await openPhotos(tester);
+    await tester.tap(find.bySemanticsLabel('Photo 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
     expect(find.text('Continue'), findsNothing);
-    expect(files.log, hasLength(writes));
+  });
+
+  testWidgets('a new Photo that cannot be saved keeps the unfinished Game '
+      'of another Photo', (tester) async {
+    final files = FakeFileStore();
+    final store = FakePhotoStore();
+    var now = DateTime(2026, 12, 13, 9);
+    final source = FakePhotoSource(photo: await testPhoto(tester, 90, 90));
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      now: () => now,
+      photos: source,
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await slideOnce(tester);
+    await leaveThroughPauseMenu(tester);
+
+    now = DateTime(2026, 12, 14, 9);
+    store.failWrites = true;
+    await pumpApp(
+      tester,
+      files: files,
+      photoStore: store,
+      now: () => now,
+      // The crop screen disposed the first photo.
+      photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New Game'));
+    await tester.pumpAndSettle();
+    expect(find.text('The photo could not be saved.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsWidgets);
+  });
+
+  testWidgets('a Photo that cannot be saved stays on the crop screen and '
+      'says so', (tester) async {
+    await pumpApp(
+      tester,
+      photoStore: FakePhotoStore()..failWrites = true,
+      photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+    );
+    await openPhotos(tester);
+    await addPhoto(tester);
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CropScreen), findsOneWidget);
+    expect(find.text('The photo could not be saved.'), findsOneWidget);
   });
 
   testWidgets('a photo taken with the camera goes to the crop screen '
@@ -848,8 +1050,7 @@ void main() {
       photos: FakePhotoSource(photo: await testPhoto(tester, 300, 400)),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Take a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester, source: 'Take a photo');
     await tester.tap(find.text('3x3'));
     await tester.pumpAndSettle();
     // Smaller than 1024 px: kept as it is, not scaled up.
@@ -862,8 +1063,7 @@ void main() {
     final photo = await testPhoto(tester, 400, 300);
     await pumpApp(tester, photos: FakePhotoSource(photo: photo));
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester);
 
     // Pinch out to twice the size around the middle of the photo.
     final center = tester.getCenter(find.byType(CustomPaint).last);
@@ -889,9 +1089,8 @@ void main() {
       'Photos tab', (tester) async {
     await pumpApp(tester);
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pick a photo'), findsOneWidget);
+    await addPhoto(tester);
+    expect(find.text('Add photo'), findsOneWidget);
     expect(find.byType(CropScreen), findsNothing);
 
     await pumpApp(
@@ -899,12 +1098,11 @@ void main() {
       photos: FakePhotoSource(photo: await testPhoto(tester, 40, 40)),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Take a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester, source: 'Take a photo');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.byType(CropScreen), findsNothing);
-    expect(find.text('Pick a photo'), findsOneWidget);
+    expect(find.text('Add photo'), findsOneWidget);
     expect(find.text('Toy Box'), findsOneWidget);
   });
 
@@ -915,8 +1113,7 @@ void main() {
       photos: FakePhotoSource(problem: PhotoProblem.cameraUnavailable),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Take a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester, source: 'Take a photo');
     expect(find.text('The camera is not available.'), findsOneWidget);
     expect(find.byType(CropScreen), findsNothing);
 
@@ -925,8 +1122,7 @@ void main() {
       photos: FakePhotoSource(problem: PhotoProblem.unreadable),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester);
     expect(find.text('This photo could not be opened.'), findsOneWidget);
   });
 
@@ -937,8 +1133,7 @@ void main() {
       photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester);
     await tester.tap(find.text('3x3'));
     await tester.pumpAndSettle();
     final photo = boardView(tester).image;
@@ -963,8 +1158,7 @@ void main() {
       photos: FakePhotoSource(photo: await testPhoto(tester, 400, 300)),
     );
     await openPhotos(tester);
-    await tester.tap(find.text('Pick a photo'));
-    await tester.pumpAndSettle();
+    await addPhoto(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(CropScreen), findsOneWidget);
     await tester.tap(find.text('4x4'));

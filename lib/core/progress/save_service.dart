@@ -8,17 +8,18 @@ import '../config.dart';
 import 'file_store.dart';
 import 'settings.dart';
 
-/// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game;
-/// My Photos keeps none until Photos are saved to files.
+/// A way to reach a Puzzle from Home. Each keeps at most one unfinished Game.
 enum Mode { quickPlay, journey, daily, myPhotos }
 
 /// [levelId] is the Level a Journey Game plays; [date] is the date of the
-/// Daily Puzzle a Daily Game plays.
+/// Daily Puzzle a Daily Game plays; [photoId] is the Photo a My Photos Game
+/// plays.
 typedef UnfinishedGame = ({
   Mode mode,
   Game game,
   String? levelId,
   String? date,
+  String? photoId,
 });
 
 /// The first solve of a Daily Puzzle.
@@ -26,6 +27,10 @@ typedef DailyRecord = ({int moves, Duration time});
 
 /// The best results on a solved Level, each kept on its own.
 typedef LevelRecord = ({int stars, int moves, Duration time});
+
+/// The best Moves and the best time on a Photo at one board size, each kept
+/// on its own.
+typedef PhotoRecord = ({int moves, Duration time});
 
 /// What the app remembers between launches. Listeners hear every change.
 abstract interface class SaveService implements Listenable {
@@ -41,10 +46,19 @@ abstract interface class SaveService implements Listenable {
   /// The date of the unfinished Daily Game, or null.
   String? get dailyDate;
 
+  /// The Photo of the unfinished My Photos Game, or null.
+  String? get photoGameId;
+
   /// Keeps [game] as the unfinished Game of [mode], replacing any other.
   /// A Journey Game comes with the id of its Level, a Daily Game with the
-  /// date of its Puzzle.
-  Future<void> saveGame(Mode mode, Game game, {String? levelId, String? date});
+  /// date of its Puzzle, a My Photos Game with the id of its Photo.
+  Future<void> saveGame(
+    Mode mode,
+    Game game, {
+    String? levelId,
+    String? date,
+    String? photoId,
+  });
 
   Future<void> clearGame(Mode mode);
 
@@ -88,10 +102,41 @@ abstract interface class SaveService implements Listenable {
 
   /// Spends one Hint of today's allowance.
   Future<void> useHint();
+
+  /// The ids of the Photos in My Collection, newest first. Each names the
+  /// Photo's file.
+  List<String> get photos;
+
+  /// New Photos My Collection still takes today. The only place the free
+  /// allowance is checked.
+  int get photosLeftToday;
+
+  /// Adds the Photo [id] to My Collection. False, and nothing added, when
+  /// today's allowance is spent.
+  Future<bool> addPhoto(String id);
+
+  /// The best results on Photo [id] at [size], or null before a solve.
+  PhotoRecord? photoRecord(String id, int size);
+
+  /// Counts a solved Game on Photo [id] at [size]. Bests only ever get
+  /// better.
+  Future<void> recordPhoto(
+    String id,
+    int size, {
+    required int moves,
+    required Duration time,
+  });
+
+  /// Takes Photo [id] out of My Collection with its records and its
+  /// unfinished Game. Today's allowance stays spent.
+  Future<void> removePhoto(String id);
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
 typedef _HintsUsed = ({String day, int used});
+
+/// The Photos added on one calendar day.
+typedef _PhotosAdded = ({String day, int added});
 
 typedef _SaveData = ({
   Map<String, Map<String, dynamic>> inProgress,
@@ -100,6 +145,8 @@ typedef _SaveData = ({
   Map<String, LevelRecord> levels,
   Map<String, DailyRecord> daily,
   StreakState streak,
+  Map<String, Map<int, PhotoRecord>> photos,
+  _PhotosAdded? photosAdded,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -111,7 +158,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _hints = data.hints,
       _levels = data.levels,
       _daily = data.daily,
-      _streak = data.streak;
+      _streak = data.streak,
+      _photos = data.photos,
+      _photosAdded = data.photosAdded;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -141,6 +190,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             levels: {},
             daily: {},
             streak: noStreak,
+            photos: {},
+            photosAdded: null,
           ),
       main == null ? null : text,
       now,
@@ -164,6 +215,10 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   /// The Streak as last saved; [_streakToday] brings it up to today.
   StreakState _streak;
 
+  /// Records by board size, per Photo id, oldest Photo first.
+  final Map<String, Map<int, PhotoRecord>> _photos;
+  _PhotosAdded? _photosAdded;
+
   /// The text of the save file when it is known to be good.
   String? _lastGood;
   Future<void> _lastWrite = Future.value();
@@ -183,6 +238,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       game: unfinished(mode)!,
       levelId: _inProgress[mode.name]!['levelId'] as String?,
       date: _inProgress[mode.name]!['date'] as String?,
+      photoId: _inProgress[mode.name]!['photoId'] as String?,
     );
   }
 
@@ -194,12 +250,27 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   String? get dailyDate => _inProgress[Mode.daily.name]?['date'] as String?;
 
   @override
-  Future<void> saveGame(Mode mode, Game game, {String? levelId, String? date}) {
+  String? get photoGameId =>
+      _inProgress[Mode.myPhotos.name]?['photoId'] as String?;
+
+  @override
+  Future<void> saveGame(
+    Mode mode,
+    Game game, {
+    String? levelId,
+    String? date,
+    String? photoId,
+  }) {
     // Removed first, so the Mode moves to the end: the most recent.
     _inProgress.remove(mode.name);
     // Through JSON text, so later Slides cannot reach the saved copy.
     _inProgress[mode.name] = jsonDecode(
-      jsonEncode({...game.toJson(), 'levelId': ?levelId, 'date': ?date}),
+      jsonEncode({
+        ...game.toJson(),
+        'levelId': ?levelId,
+        'date': ?date,
+        'photoId': ?photoId,
+      }),
     ) as Map<String, dynamic>;
     return _changed();
   }
@@ -298,6 +369,60 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  List<String> get photos => _photos.keys.toList().reversed.toList();
+
+  int get _photosAddedToday => switch (_photosAdded) {
+    (:final day, :final added) when day == _today => added,
+    _ => 0,
+  };
+
+  @override
+  int get photosLeftToday => (AppConfig.freePhotosPerDay - _photosAddedToday)
+      .clamp(0, AppConfig.freePhotosPerDay);
+
+  @override
+  Future<bool> addPhoto(String id) async {
+    if (photosLeftToday == 0 || _photos.containsKey(id)) return false;
+    _photos[id] = {};
+    _photosAdded = (day: _today, added: _photosAddedToday + 1);
+    await _changed();
+    return true;
+  }
+
+  @override
+  PhotoRecord? photoRecord(String id, int size) => _photos[id]?[size];
+
+  @override
+  Future<void> recordPhoto(
+    String id,
+    int size, {
+    required int moves,
+    required Duration time,
+  }) {
+    final records = _photos[id];
+    if (records == null) return _lastWrite;
+    final old = records[size];
+    final best = old == null
+        ? (moves: moves, time: time)
+        : (
+            moves: min(moves, old.moves),
+            time: time < old.time ? time : old.time,
+          );
+    if (best == old) return _lastWrite;
+    records[size] = best;
+    return _changed();
+  }
+
+  @override
+  Future<void> removePhoto(String id) {
+    final removed = _photos.remove(id) != null;
+    final playing = photoGameId == id;
+    if (playing) _inProgress.remove(Mode.myPhotos.name);
+    if (!removed && !playing) return _lastWrite;
+    return _changed();
+  }
+
   Future<void> _changed() {
     _streak = _streakToday;
     notifyListeners();
@@ -323,6 +448,18 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         'frozen': _streak.frozen.toList(),
         'checked': _streak.checked,
       },
+      'photos': {
+        for (final MapEntry(:key, :value) in _photos.entries)
+          key: {
+            for (final MapEntry(key: size, value: best) in value.entries)
+              '$size': {
+                'moves': best.moves,
+                'timeMs': best.time.inMilliseconds,
+              },
+          },
+      },
+      if (_photosAdded case (:final day, :final added))
+        'photosAdded': {'day': day, 'added': added},
     });
     final text = jsonEncode({
       'version': version,
@@ -414,6 +551,29 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             ),
           _ => noStreak,
         },
+        photos: {
+          if (decoded['photos'] case final Map<String, dynamic> photos)
+            for (final MapEntry(:key, :value) in photos.entries)
+              if (value case final Map<String, dynamic> records)
+                key: {
+                  for (final MapEntry(key: size, :value) in records.entries)
+                    if ((int.tryParse(size), value) case (
+                      final int size,
+                      {'moves': final int moves, 'timeMs': final int timeMs},
+                    ))
+                      size: (
+                        moves: moves,
+                        time: Duration(milliseconds: timeMs),
+                      ),
+                },
+        },
+        photosAdded: switch (decoded['photosAdded']) {
+          {'day': final String day, 'added': final int added} => (
+            day: day,
+            added: added,
+          ),
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
@@ -426,6 +586,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     Game.fromJson(game);
     game['levelId'] as String?;
     game['date'] as String?;
+    game['photoId'] as String?;
     return game;
   }
 }

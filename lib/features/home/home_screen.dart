@@ -148,10 +148,16 @@ class HomeScreen extends StatelessWidget {
                                 onPressed: () => switch ((
                                   unfinished.levelId,
                                   unfinished.date,
+                                  unfinished.photoId,
                                 )) {
-                                  (final id?, _) => context.push('/level/$id'),
-                                  (_, final date?) => context.push(
+                                  (final id?, _, _) => context.push(
+                                    '/level/$id',
+                                  ),
+                                  (_, final date?, _) => context.push(
                                     '/daily/$date',
+                                  ),
+                                  (_, _, final id?) => context.push(
+                                    '/photos/$id/game/${game.size}',
                                   ),
                                   _ => context.push(
                                     '/game/${game.size}',

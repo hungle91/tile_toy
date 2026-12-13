@@ -14,7 +14,9 @@ import '../features/home/home_screen.dart';
 import '../features/journey/journey_screen.dart';
 import '../features/journey/level.dart';
 import '../features/photo_import/crop_screen.dart';
+import '../features/photo_import/photo_screen.dart';
 import '../features/photo_import/photo_source.dart';
+import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -25,6 +27,7 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
+  required PhotoStore photoStore,
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
   DateTime Function() now = DateTime.now,
@@ -64,6 +67,46 @@ GoRouter buildRouter({
 
   return GoRouter(
     routes: [
+      // Before the tabs, whose /photos/:id would take these paths.
+      GoRoute(
+        path: '/photos/crop',
+        // The picked photo only lives in memory; without one, go back to
+        // Photos.
+        redirect: (context, state) =>
+            state.extra is ui.Image ? null : '/photos',
+        builder: (context, state) => CropScreen(
+          photo: state.extra! as ui.Image,
+          save: save,
+          store: photoStore,
+        ),
+      ),
+      GoRoute(
+        path: '/photos/:id/game/:size',
+        redirect: (context, state) =>
+            save.photos.contains(state.pathParameters['id']) &&
+                AppConfig.shuffleMovesBySize.containsKey(
+                  int.tryParse(state.pathParameters['size']!),
+                )
+            ? null
+            : '/photos',
+        // The unfinished Game on this Photo continues when it has this size;
+        // otherwise a new Game starts from a new random seed.
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final size = int.parse(state.pathParameters['size']!);
+          final unfinished = save.photoGameId == id
+              ? save.unfinished(Mode.myPhotos)
+              : null;
+          return GameScreen(
+            mode: Mode.myPhotos,
+            photoId: id,
+            game: unfinished?.size == size ? unfinished! : startGame(size),
+            save: save,
+            picture: photoStore.read(id),
+            solveHint: solveHint,
+          );
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => TabScaffold(shell: shell),
         branches: [
@@ -104,7 +147,25 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/photos',
-                builder: (context, state) => PhotosScreen(source: photos!),
+                builder: (context, state) => PhotosScreen(
+                  source: photos!,
+                  save: save,
+                  store: photoStore,
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    redirect: (context, state) =>
+                        save.photos.contains(state.pathParameters['id'])
+                        ? null
+                        : '/photos',
+                    builder: (context, state) => PhotoScreen(
+                      id: state.pathParameters['id']!,
+                      save: save,
+                      store: photoStore,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -177,32 +238,6 @@ GoRouter buildRouter({
             solveHint: solveHint,
           );
         },
-      ),
-      GoRoute(
-        path: '/photos/crop',
-        // The photo only lives in memory; without one, go back to Photos.
-        redirect: (context, state) =>
-            state.extra is ui.Image ? null : '/photos',
-        builder: (context, state) =>
-            CropScreen(photo: state.extra! as ui.Image),
-      ),
-      GoRoute(
-        path: '/photos/game/:size',
-        redirect: (context, state) =>
-            state.extra is ui.Image &&
-                AppConfig.shuffleMovesBySize.containsKey(
-                  int.tryParse(state.pathParameters['size']!),
-                )
-            ? null
-            : '/photos',
-        // Each Game on a Photo starts from a new random seed.
-        builder: (context, state) => GameScreen(
-          mode: Mode.myPhotos,
-          game: startGame(int.parse(state.pathParameters['size']!)),
-          save: save,
-          picture: Future.value(state.extra! as ui.Image),
-          solveHint: solveHint,
-        ),
       ),
       GoRoute(
         path: '/results',

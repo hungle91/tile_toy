@@ -431,4 +431,97 @@ void main() {
     expect(restored.unfinished(Mode.quickPlay), isNotNull);
     expect(restored.streakFreezes, 2);
   });
+
+  test('My Collection lists the newest Photo first and keeps its records '
+      'per board size after a relaunch', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 9);
+    var save = await FileSaveService.load(files, now: () => now);
+    expect(await save.addPhoto('a'), isTrue);
+    now = DateTime(2026, 12, 14, 9);
+    expect(await save.addPhoto('b'), isTrue);
+    await save.recordPhoto(
+      'a',
+      3,
+      moves: 40,
+      time: const Duration(seconds: 50),
+    );
+    await save.recordPhoto(
+      'a',
+      3,
+      moves: 30,
+      time: const Duration(seconds: 70),
+    );
+    await save.recordPhoto(
+      'a',
+      3,
+      moves: 45,
+      time: const Duration(seconds: 60),
+    );
+    await save.recordPhoto('a', 4, moves: 90, time: const Duration(minutes: 2));
+
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.photos, ['b', 'a']);
+    expect(save.photoRecord('a', 3), (
+      moves: 30,
+      time: const Duration(seconds: 50),
+    ));
+    expect(save.photoRecord('a', 4)?.moves, 90);
+    expect(save.photoRecord('a', 5), isNull);
+    expect(save.photoRecord('b', 3), isNull);
+  });
+
+  test('the free version adds one new Photo per calendar date, and removing '
+      'one does not give it back', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 9);
+    var save = await FileSaveService.load(files, now: () => now);
+    expect(save.photosLeftToday, 1);
+    expect(await save.addPhoto('a'), isTrue);
+    expect(save.photosLeftToday, 0);
+    expect(await save.addPhoto('b'), isFalse);
+    await save.removePhoto('a');
+    expect(save.photosLeftToday, 0);
+
+    now = DateTime(2026, 12, 13, 23, 59);
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.photosLeftToday, 0);
+    now = DateTime(2026, 12, 14, 0, 1);
+    expect(save.photosLeftToday, 1);
+    expect(await save.addPhoto('b'), isTrue);
+    expect(save.photos, ['b']);
+  });
+
+  test('an unfinished Game on a Photo keeps its Photo, and removing the '
+      'Photo removes its records and that Game', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 9);
+    var save = await FileSaveService.load(files, now: () => now);
+    await save.addPhoto('a');
+    await save.recordPhoto('a', 3, moves: 30, time: Duration.zero);
+    await save.saveGame(Mode.myPhotos, playedGame(), photoId: 'a');
+
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.photoGameId, 'a');
+    expect(save.latestUnfinished?.photoId, 'a');
+    expect(save.unfinished(Mode.myPhotos), isNotNull);
+
+    await save.removePhoto('a');
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.photos, isEmpty);
+    expect(save.photoRecord('a', 3), isNull);
+    expect(save.unfinished(Mode.myPhotos), isNull);
+    expect(save.photoGameId, isNull);
+  });
+
+  test('removing a Photo keeps the unfinished Game of another Photo', () async {
+    var now = DateTime(2026, 12, 13, 9);
+    final save = await FileSaveService.load(FakeFileStore(), now: () => now);
+    await save.addPhoto('a');
+    now = DateTime(2026, 12, 14, 9);
+    await save.addPhoto('b');
+    await save.saveGame(Mode.myPhotos, playedGame(), photoId: 'b');
+    await save.removePhoto('a');
+    expect(save.photoGameId, 'b');
+  });
 }

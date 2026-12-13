@@ -23,7 +23,7 @@ class GameResult {
     this.level,
     this.stars,
     this.daily = false,
-    this.photo = false,
+    this.photoId,
   });
 
   final int size;
@@ -38,8 +38,8 @@ class GameResult {
   /// Whether the Game played a Daily Puzzle.
   final bool daily;
 
-  /// Whether [image] is a Photo of the player.
-  final bool photo;
+  /// The id of the Photo [image] shows, in My Photos.
+  final String? photoId;
 }
 
 class ResultsScreen extends StatelessWidget {
@@ -122,14 +122,13 @@ class ResultsScreen extends StatelessWidget {
                       variant: RaisedButtonVariant.primary,
                       onPressed: () => context.go('/daily'),
                     )
-                  else if (result.photo)
+                  else if (result.photoId case final id?)
                     RaisedButton(
                       label: l10n.playAgain,
                       variant: RaisedButtonVariant.primary,
                       // The same Photo at the same size, from a new seed.
                       onPressed: () => context.pushReplacement(
-                        '/photos/game/${result.size}',
-                        extra: result.image,
+                        '/photos/$id/game/${result.size}',
                       ),
                     )
                   else if (level == null)

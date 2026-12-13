@@ -14,6 +14,28 @@
   "cropHint": "Drag and pinch to fit the photo in the frame, then choose a board size.",
   "cameraUnavailable": "The camera is not available.",
   "photoUnreadable": "This photo could not be opened.",
+  "addPhoto": "Add photo",
+  "photosLeftNone": "You can add a new photo tomorrow.",
+  "photoNotSaved": "The photo could not be saved.",
+  "photoLabel": "Photo {number}",
+  "@photoLabel": {
+    "description": "A Photo in the My Collection grid, numbered from the newest.",
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "removePhoto": "Remove photo",
+  "removePhotoTitle": "Remove this photo?",
+  "removePhotoBody": "The photo and its records will be deleted.",
+  "remove": "Remove",
+  "photoRecord": "Best: {moves, plural, =1{1 Move} other{{moves} Moves}} · {time}",
+  "@photoRecord": {
+    "description": "The best Moves and the best time on a Photo at one board size; they may come from different Games.",
+    "placeholders": {
+      "moves": {"type": "int"},
+      "time": {"type": "String"}
+    }
+  },
   "quickPlay": "Quick play",
   "quickPlayHint": "Pick a board size and slide the tiles until the picture is whole.",
   "moves": "Moves",
