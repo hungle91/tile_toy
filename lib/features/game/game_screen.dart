@@ -237,15 +237,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               onPressed: _controller.canUndo ? _controller.undo : null,
             );
             final hintsLeft = widget.save.hintsLeft;
-            final hint = !_controller.hasHints
-                ? null
-                : RaisedButton(
-                    label: l10n.hint(hintsLeft),
-                    icon: Icons.lightbulb_rounded,
-                    onPressed: hintsLeft > 0 && _controller.canHint
-                        ? _startHint
-                        : null,
-                  );
+            final hint = RaisedButton(
+              label: l10n.hint(hintsLeft),
+              icon: Icons.lightbulb_rounded,
+              onPressed: hintsLeft > 0 && _controller.canHint
+                  ? _startHint
+                  : null,
+            );
 
             return Stack(
               children: [
@@ -270,7 +268,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                   moves,
                                   time,
                                   undo,
-                                  ?hint,
+                                  hint,
                                 ],
                               ),
                             ),
@@ -289,7 +287,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                               spacing: AppSpace.s3,
                               children: [
                                 Flexible(child: undo),
-                                if (hint != null) Flexible(child: hint),
+                                Flexible(child: hint),
                               ],
                             ),
                           ],

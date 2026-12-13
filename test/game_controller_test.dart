@@ -17,9 +17,12 @@ Game almostSolved() => Game.fromJson({
   'tiles': [0, 1, 2, 3, 4, 5, 8, 6, 7],
 });
 
-int otherSlide(GameController controller) =>
-    List.generate(9, (i) => i).firstWhere(
-      (i) => i != controller.hintCell && controller.board.slideLength(i) > 0,
+/// A legal Slide that is not the one at [next], the hinted cell by default.
+int otherSlide(GameController controller, {int? next}) =>
+    List.generate(controller.board.tiles.length, (i) => i).firstWhere(
+      (i) =>
+          i != (next ?? controller.hintCell) &&
+          controller.board.slideLength(i) > 0,
     );
 
 void main() {
@@ -113,12 +116,116 @@ void main() {
     expect(await solveHintInIsolate(board), solveOptimal(board));
   });
 
-  test('only 3x3 Games have Hints', () async {
-    final controller = controllerFor(
-      Game.start(size: 4, seed: 7, shuffleMoves: 100),
+  /// Plays [solution] on a copy of [board] and says whether it solved it.
+  bool solves(BoardState board, List<int> solution) {
+    final copy = board.copy();
+    for (final cell in solution) {
+      if (copy.slide(cell) != 1) return false;
+    }
+    return copy.isSolved;
+  }
+
+  test('a 4x4 Hint is optimal when the optimal solver is fast enough', () {
+    final board = shuffle(size: 4, seed: 7, shuffleMoves: 20);
+    Duration? limit;
+    final solution = solveForHint(
+      board,
+      optimal: (board, {timeLimit}) {
+        limit = timeLimit;
+        return solveOptimal(board, timeLimit: timeLimit);
+      },
     );
-    expect(controller.canHint, isFalse);
-    expect(await controller.hint(), isFalse);
-    controller.dispose();
+    expect(limit, const Duration(milliseconds: 300));
+    expect(solution, solveOptimal(board));
   });
+
+  test('a 4x4 Hint falls back to the row-by-row solver when the optimal '
+      'solver is too slow', () {
+    final board = shuffle(size: 4, seed: 7, shuffleMoves: 100);
+    final clock = Stopwatch();
+    final solution = solveForHint(
+      board,
+      // As slow as the limit allows, like IDA* on a hard board.
+      optimal: (board, {timeLimit}) {
+        clock.start();
+        while (clock.elapsed < timeLimit!) {}
+        throw TimeoutException('too slow', timeLimit);
+      },
+    );
+    expect(
+      clock.elapsed,
+      greaterThanOrEqualTo(const Duration(milliseconds: 300)),
+    );
+    expect(solution, solveRowByRow(board));
+    expect(solves(board, solution!), isTrue);
+  });
+
+  test('a 5x5 Hint uses the row-by-row solver', () {
+    final board = shuffle(size: 5, seed: 7, shuffleMoves: 200);
+    final solution = solveForHint(
+      board,
+      optimal: (board, {timeLimit}) => fail('5x5 is too large for it'),
+    );
+    expect(solves(board, solution!), isTrue);
+  });
+
+  test('a 3x3 Hint has no time limit', () {
+    Duration? limit = Duration.zero;
+    solveForHint(
+      shuffled().board,
+      optimal: (board, {timeLimit}) {
+        limit = timeLimit;
+        return solveOptimal(board);
+      },
+    );
+    expect(limit, isNull);
+  });
+
+  for (final size in [4, 5]) {
+    test(
+      'the next Hint on ${size}x$size continues the same solution while '
+      'the player follows it, and solves again after another Slide',
+      () async {
+        var solved = 0;
+        late List<int> solution;
+        final controller = GameController(
+          Game.start(
+            size: size,
+            seed: 7,
+            shuffleMoves: shuffleMovesBySize[size]!,
+          ),
+          solveHint: (board) async {
+            solved++;
+            return solution = solveRowByRow(board)!;
+          },
+        );
+
+        final followed = <int>[];
+        void follow(int slides) {
+          for (var n = 0; n < slides; n++) {
+            followed.add(controller.hintCell!);
+            controller.slide(followed.last);
+          }
+        }
+
+        await controller.hint();
+        follow(5);
+        expect(controller.hintCell, isNull);
+        // A Slide along the solution without a Hint keeps it too.
+        followed.add(solution[5]);
+        controller.slide(solution[5]);
+
+        expect(await controller.hint(), isTrue);
+        follow(5);
+        expect(solved, 1);
+        expect(followed, solution.take(11));
+
+        controller.slide(otherSlide(controller, next: solution[11]));
+        expect(await controller.hint(), isTrue);
+        expect(solved, 2);
+        expect(controller.hintCell, solution.first);
+        controller.dispose();
+      },
+    );
+  }
 }

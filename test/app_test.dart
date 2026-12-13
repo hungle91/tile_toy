@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
@@ -37,7 +36,7 @@ void main() {
           save: save,
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
-          solveHint: (board) async => solveOptimal(board),
+          solveHint: (board) async => solveForHint(board),
         ),
       ),
     );
@@ -326,14 +325,28 @@ void main() {
     await leaveThroughPauseMenu(tester);
   });
 
-  testWidgets('a 4x4 Game has no Hint button yet', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.text('4x4'));
-    await tester.pumpAndSettle();
-    expect(find.text('Undo'), findsOneWidget);
-    expect(find.textContaining('Hint'), findsNothing);
-    await leaveThroughPauseMenu(tester);
-  });
+  for (final size in ['4x4', '5x5']) {
+    testWidgets('a $size Game has Hints too', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text(size));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hint · 3'));
+      await tester.pump();
+      await tester.pump();
+      final view = boardView(tester);
+      expect(view.board.slideLength(view.hintCell!), 1);
+      expect(hintButton(tester, 2).onPressed, isNull);
+
+      // The blink never settles, so end the Hint before leaving.
+      final other = List.generate(
+        view.board.tiles.length,
+        (i) => i,
+      ).firstWhere((i) => i != view.hintCell && view.board.slideLength(i) > 0);
+      view.onSlide(other);
+      await tester.pump();
+      await leaveThroughPauseMenu(tester);
+    });
+  }
 
   test('formatElapsed shows minutes and two-digit seconds', () {
     expect(formatElapsed(Duration.zero), '0:00');

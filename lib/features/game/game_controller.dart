@@ -20,9 +20,28 @@ Game startGame(int size, {int? seed}) => Game.start(
 /// Finds a solution of a board for a Hint: the cell to Slide at each Move.
 typedef HintSolver = Future<List<int>?> Function(BoardState board);
 
-/// The shortest solution, found in an isolate so the interface never waits.
+/// The solution a Hint follows. 3x3 gets a shortest one. 4x4 gets a shortest
+/// one when [optimal] finds it within [AppConfig.hintTimeLimit], else the
+/// row-by-row one. Larger boards always get the row-by-row one.
+List<int>? solveForHint(
+  BoardState board, {
+  List<int>? Function(BoardState board, {Duration? timeLimit}) optimal =
+      solveOptimal,
+}) {
+  if (board.size > 4) return solveRowByRow(board);
+  try {
+    return optimal(
+      board,
+      timeLimit: board.size == 4 ? AppConfig.hintTimeLimit : null,
+    );
+  } on TimeoutException {
+    return solveRowByRow(board);
+  }
+}
+
+/// [solveForHint] in an isolate, so the interface never waits.
 Future<List<int>?> solveHintInIsolate(BoardState board) =>
-    compute(solveOptimal, board);
+    compute(solveForHint, board);
 
 /// Runs one Game and its clock, and tells listeners when either changes.
 class GameController extends ChangeNotifier {
@@ -46,8 +65,12 @@ class GameController extends ChangeNotifier {
   Timer? _tick;
   bool _started = false;
 
-  /// The cells still to Slide in the running Hint, next first.
-  List<int> _hint = const [];
+  /// The rest of the solution the last Hint followed, next cell first. Kept
+  /// for as long as every Slide follows it, so the next Hint continues it.
+  List<int> _solution = const [];
+
+  /// Slides the running Hint still guides.
+  int _guided = 0;
   bool _solving = false;
   bool _disposed = false;
 
@@ -59,35 +82,43 @@ class GameController extends ChangeNotifier {
   Duration get elapsed => _elapsedBefore + _clock.elapsed;
 
   /// The cell of the tile the running Hint asks the player to Slide.
-  int? get hintCell => _hint.firstOrNull;
-
-  /// Whether this Game has Hints at all. Only 3x3 has them so far.
-  bool get hasHints => _game.size == 3;
+  int? get hintCell => _guided > 0 ? _solution.first : null;
 
   /// Whether a Hint can start now.
-  bool get canHint => hasHints && !isSolved && _hint.isEmpty && !_solving;
+  bool get canHint => !isSolved && _guided == 0 && !_solving;
 
   /// Starts a Hint: a guided run of up to [AppConfig.hintSlides] Slides.
   /// It ends early when the player makes any other Slide. Returns whether
   /// it started.
   Future<bool> hint() async {
     if (!canHint) return false;
-    _solving = true;
-    notifyListeners();
-    final tiles = board.tiles;
-    List<int>? solution;
-    try {
-      solution = await solveHint(board.copy());
-    } finally {
-      _solving = false;
+    if (_solution.isEmpty) {
+      final clock = Stopwatch()..start();
+      _solving = true;
+      notifyListeners();
+      final tiles = board.tiles;
+      List<int>? solution;
+      try {
+        solution = await solveHint(board.copy());
+      } finally {
+        _solving = false;
+      }
+      if (_disposed) return false;
+      // The player may have slid a tile while the solver ran.
+      if (solution != null && listEquals(tiles, board.tiles)) {
+        _solution = solution;
+        if (kDebugMode && _game.size > 3) {
+          final size = _game.size;
+          debugPrint(
+            'Hint ${size}x$size: first blink after '
+            '${clock.elapsedMilliseconds} ms',
+          );
+        }
+      }
     }
-    if (_disposed) return false;
-    // The player may have slid a tile while the solver ran.
-    if (solution != null && listEquals(tiles, board.tiles)) {
-      _hint = solution.take(AppConfig.hintSlides).toList();
-    }
+    _guided = _solution.length.clamp(0, AppConfig.hintSlides);
     notifyListeners();
-    return _hint.isNotEmpty;
+    return _guided > 0;
   }
 
   /// Slides the line at [index]. Returns the number of Moves made.
@@ -96,10 +127,15 @@ class GameController extends ChangeNotifier {
     if (isSolved) return 0;
     _started = true;
     resume();
-    final hinted = index == hintCell;
+    final followed = index == _solution.firstOrNull;
     final made = _game.slide(index);
     if (made > 0) {
-      _hint = hinted ? _hint.sublist(1) : const [];
+      if (followed) {
+        _solution = _solution.sublist(1);
+        if (_guided > 0) _guided--;
+      } else {
+        _endHint();
+      }
       _changed();
     }
     return made;
@@ -108,7 +144,7 @@ class GameController extends ChangeNotifier {
   void undo() {
     if (!canUndo) return;
     _game.undo();
-    _hint = const [];
+    _endHint();
     _changed();
   }
 
@@ -120,7 +156,7 @@ class GameController extends ChangeNotifier {
       shuffleMoves: _game.shuffleMoves,
     );
     _started = false;
-    _hint = const [];
+    _endHint();
     _elapsedBefore = Duration.zero;
     _stopClock();
     _clock.reset();
@@ -145,6 +181,11 @@ class GameController extends ChangeNotifier {
       const Duration(seconds: 1),
       (_) => notifyListeners(),
     );
+  }
+
+  void _endHint() {
+    _solution = const [];
+    _guided = 0;
   }
 
   void _changed() {
