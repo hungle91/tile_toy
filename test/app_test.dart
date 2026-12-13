@@ -63,7 +63,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await pumpApp(tester);
     expect(find.text('Chơi nhanh'), findsOneWidget);
-    expect(find.text('Hộp đồ chơi'), findsOneWidget);
+    expect(find.text('Hộp đồ'), findsOneWidget);
   });
 
   testWidgets('tabs that are not built yet say so', (tester) async {

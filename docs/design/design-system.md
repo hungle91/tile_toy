@@ -159,7 +159,7 @@ Baloo 2, bundled as an asset in weights 500, 600 and 700 (SIL Open Font License)
 Rules:
 
 - Sentence case everywhere. No all-caps except the embossed "PUZZLE" label on the toy.
-- The move counter and the clock place each digit in a fixed-width slot, so the number does not shift while it changes.
+- The move counter and the clock use the font's tabular figures (`tnum`), so the number does not shift while it changes.
 - Text follows the device text size up to 1.3×, then stops growing.
 
 ## 7. Space, shape and depth
@@ -242,7 +242,8 @@ The preview shows three screens built only from the components above.
 
 ## 14. Open items
 
-- [ ] Exact layout of the three sample screens: reviewed by eye in the preview.
+- [x] Home layout: "Desk and cards" (the scene with the toy on top, then a scrolling list of cards), chosen on 2026-12-13 over a single-screen layout and a tile grid. The three-variant prototype is kept on the `prototype/home-layout` branch. Until the Continue, Daily and Journey features exist, the card list holds only Quick play.
+- [ ] Exact layout of the Game and Results screens: reviewed by eye in the preview.
 - [ ] Type and spacing values are a first proposal; adjust after the preview is reviewed.
-- [ ] Baloo 2 has not been checked for equal-width digits. The fixed-width slot rule in section 6 covers either case.
+- [x] Baloo 2 is bundled in `assets/fonts/` in weights 500, 600 and 700. Checked on 2026-12-13: all three files have the `tnum` feature and the Vietnamese glyphs.
 - [ ] The scene and the 12 icons are not made yet. They are content work, not part of this file.
