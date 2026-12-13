@@ -88,9 +88,15 @@ class ResultsScreen extends StatelessWidget {
                     child: ExcludeSemantics(
                       child: ToyShell(
                         color: shellColor,
+                        size: result.size,
                         scratches: scratches,
                         preview: picture,
-                        board: picture,
+                        // The row above the picture, with the Parking slot,
+                        // stays empty.
+                        board: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: AspectRatio(aspectRatio: 1, child: picture),
+                        ),
                       ),
                     ),
                   ),

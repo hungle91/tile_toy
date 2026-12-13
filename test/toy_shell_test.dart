@@ -1,0 +1,74 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tile_toy/core/config.dart';
+import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/toy_shell.dart';
+
+void main() {
+  const boardKey = Key('board');
+
+  for (final size in AppConfig.shuffleMovesBySize.keys) {
+    testWidgets('at ${size}x$size the board gets the well plus one row for the '
+        'Parking slot', (tester) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 400,
+              child: ToyShell(
+                color: ShellColor.yellow,
+                size: size,
+                board: const SizedBox.expand(key: boardKey),
+              ),
+            ),
+          ),
+        ),
+      );
+      final shell = tester.getRect(find.byType(ToyShell));
+      final board = tester.getRect(find.byKey(boardKey));
+
+      // The well is 24 px in from the sides and the bottom of a 400 px
+      // shell, and the tiles sit 4.8 px further in.
+      expect(board.left, closeTo(28.8, 1e-6));
+      expect(board.right, closeTo(371.2, 1e-6));
+      expect(board.bottom, closeTo(shell.bottom - 28.8, 1e-6));
+      expect(board.width / board.height, closeTo(size / (size + 1), 1e-9));
+    });
+
+    test('at ${size}x$size the Parking slot holds the Parked tile above the '
+        'top-right cell and stays clear of the rest of the shell', () {
+      final shell = ShellGeometry(400, size);
+      final cell = shell.board.width / size;
+      final parked = Rect.fromLTWH(
+        shell.board.right - cell,
+        shell.board.top,
+        cell,
+        cell,
+      );
+
+      // The Parked tile gets the grid's margin; the slot runs into the well.
+      final margin = shell.wellInset;
+      expect(
+        shell.slot,
+        rectMoreOrLessEquals(
+          Rect.fromLTRB(
+            parked.left - margin,
+            parked.top - margin,
+            parked.right + margin,
+            shell.well.top,
+          ),
+        ),
+      );
+      expect(shell.slot.right, shell.well.right);
+
+      expect(shell.slot.top, greaterThanOrEqualTo(shell.body.top + 24));
+      expect(shell.slot.overlaps(shell.preview), isFalse);
+      expect(shell.slot.overlaps(shell.loop), isFalse);
+      expect(shell.slot.overlaps(shell.label), isFalse);
+      expect(shell.label.overlaps(shell.preview), isFalse);
+      expect(shell.label.overlaps(shell.loop), isFalse);
+    });
+  }
+}

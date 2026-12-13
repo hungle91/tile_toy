@@ -9,7 +9,8 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../../app/theme/tokens.dart';
 
 /// Draws a [board] as plastic tiles cut from [image] and turns taps, drags
-/// and swipes into Slides.
+/// and swipes into Slides. The Parked tile waits in the Parking slot, in a
+/// row above the grid's last column.
 ///
 /// The board state changes as soon as an input is accepted; the animation
 /// follows, so a new input is never blocked while tiles are still sliding.
@@ -25,6 +26,7 @@ class BoardView extends StatefulWidget {
     this.jitterSeed = 0,
     this.tileNumbers = false,
     this.hintCell,
+    this.semanticLabel,
   });
 
   final BoardState board;
@@ -39,7 +41,8 @@ class BoardView extends StatefulWidget {
   /// Called when the player taps a tile that cannot move.
   final VoidCallback? onStuck;
 
-  /// When true the gaps close, the last piece appears and input is ignored.
+  /// When true the Parked tile slides home, the gaps close and input is
+  /// ignored.
   final bool solved;
 
   /// Seeds the small per-tile offset, chosen once per Game.
@@ -51,6 +54,9 @@ class BoardView extends StatefulWidget {
   /// The cell of the tile a Hint asks the player to Slide. Its outline
   /// blinks, or stays lit when the device asks for reduced motion.
   final int? hintCell;
+
+  /// What a screen reader calls the grid.
+  final String? semanticLabel;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -99,11 +105,26 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
   Duration _now = Duration.zero;
 
+  /// A win plays in three steps: the last Slide lands, the Parked tile
+  /// slides home, then the gaps close.
   late final AnimationController _win = AnimationController(
     vsync: this,
-    duration: AppMotion.winClose,
+    duration: _winLength,
     value: widget.solved ? 1 : 0,
   );
+  static final _winLength = AppMotion.slide * 2 + AppMotion.winClose;
+  static final _parkHome = Interval(
+    _partOfWin(AppMotion.slide),
+    _partOfWin(AppMotion.slide * 2),
+    curve: AppMotion.slideCurve,
+  );
+  static final _closeGaps = Interval(
+    _partOfWin(AppMotion.slide * 2),
+    1,
+    curve: AppMotion.slideCurve,
+  );
+  static double _partOfWin(Duration time) =>
+      time.inMicroseconds / _winLength.inMicroseconds;
 
   /// One run is half a blink: the outline fades in, then back out.
   late final AnimationController _blink = AnimationController(
@@ -143,7 +164,13 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       _jitter = _makeJitter();
     }
     if (widget.solved != oldWidget.solved) {
-      widget.solved ? _win.forward() : _win.value = 0;
+      if (!widget.solved) {
+        _win.value = 0;
+      } else if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        _win.value = 1;
+      } else {
+        _win.forward();
+      }
     }
 
     final next = widget.board.tiles;
@@ -188,8 +215,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     if (!_ticker.isActive) _ticker.start();
   }
 
+  /// Grid cells sit one row down: the row above holds the Parking slot.
   Offset _cellOrigin(int cell) =>
-      Offset((cell % _size) * _cell, (cell ~/ _size) * _cell);
+      Offset((cell % _size) * _cell, (cell ~/ _size + 1) * _cell);
 
   Offset _offsetOf(int tile) {
     var offset = _animations[tile]?.valueAt(_now) ?? Offset.zero;
@@ -203,20 +231,30 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   int? _cellAt(Offset position) {
     if (_cell <= 0) return null;
     final column = (position.dx / _cell).floor();
-    final row = (position.dy / _cell).floor();
+    final row = (position.dy / _cell).floor() - 1;
     if (column < 0 || column >= _size || row < 0 || row >= _size) return null;
     return row * _size + column;
   }
 
+  bool _inSlot(Offset position) =>
+      position.dy >= 0 &&
+      position.dy < _cell &&
+      position.dx >= (_size - 1) * _cell;
+
   void _onTapUp(TapUpDetails details) {
+    if (widget.solved) return;
+    if (_inSlot(details.localPosition)) return _bump(widget.board.blank);
     final cell = _cellAt(details.localPosition);
-    if (widget.solved || cell == null || cell == widget.board.blankIndex) {
-      return;
-    }
+    if (cell == null || cell == widget.board.blankIndex) return;
     if (widget.onSlide(cell) > 0) return;
-    // Not in line with the empty space: bump and return.
+    // Not in line with the empty space.
+    _bump(_shown[cell]);
+  }
+
+  /// Bumps [tile] out and back, for a tile that cannot move.
+  void _bump(int tile) {
     setState(() {
-      _animations[_shown[cell]] = _TileAnimation(
+      _animations[tile] = _TileAnimation(
         const Offset(ToyTokens.tileBump, 0),
         _now,
         AppMotion.snapBack,
@@ -228,8 +266,10 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   }
 
   void _onPanStart(DragStartDetails details) {
+    if (widget.solved) return;
+    if (_inSlot(details.localPosition)) return _bump(widget.board.blank);
     final cell = _cellAt(details.localPosition);
-    if (widget.solved || cell == null) return;
+    if (cell == null) return;
     final length = widget.board.slideLength(cell);
     if (length == 0) return;
     final step = (widget.board.blankIndex - cell) ~/ length;
@@ -285,30 +325,58 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        _cell = constraints.biggest.shortestSide / _size;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: _onTapUp,
-          onPanStart: _onPanStart,
-          onPanUpdate: _onPanUpdate,
-          onPanEnd: _onPanEnd,
-          onPanCancel: _springBack,
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_win, _blink]),
-            builder: (context, _) => CustomPaint(
-              size: Size.square(_cell * _size),
-              painter: _BoardPainter(
-                image: widget.image,
-                size: _size,
-                tiles: _shown,
-                offsets: [for (final tile in _shown) _offsetOf(tile)],
-                jitter: _jitter,
-                tileNumbers: widget.tileNumbers,
-                hintCell: widget.solved ? null : widget.hintCell,
-                hintOpacity: _blink.isAnimating ? _blink.value : 1,
-                // 1 while playing, 0 once the gaps have closed.
-                open: 1 - AppMotion.slideCurve.transform(_win.value),
-              ),
+        // The grid, and one row above it whose last cell is the Parking slot.
+        _cell = math.min(
+          constraints.maxWidth / _size,
+          constraints.maxHeight / (_size + 1),
+        );
+        final side = _cell * _size;
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: side,
+            height: side + _cell,
+            child: Stack(
+              children: [
+                // Only the grid and the Parking slot take touches; the rest
+                // of the row above lets them through to the shell.
+                GestureDetector(
+                  onTapUp: _onTapUp,
+                  onPanStart: _onPanStart,
+                  onPanUpdate: _onPanUpdate,
+                  onPanEnd: _onPanEnd,
+                  onPanCancel: _springBack,
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_win, _blink]),
+                    builder: (context, _) => CustomPaint(
+                      size: Size(side, side + _cell),
+                      painter: _BoardPainter(
+                        image: widget.image,
+                        size: _size,
+                        cell: _cell,
+                        park: _parkHome.transform(_win.value),
+                        tiles: _shown,
+                        offsets: [for (final tile in _shown) _offsetOf(tile)],
+                        jitter: _jitter,
+                        tileNumbers: widget.tileNumbers,
+                        hintCell: widget.solved ? null : widget.hintCell,
+                        hintOpacity: _blink.isAnimating ? _blink.value : 1,
+                        // 1 while playing, 0 once the gaps have closed.
+                        open: 1 - _closeGaps.transform(_win.value),
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.semanticLabel case final label?)
+                  Positioned.fill(
+                    top: _cell,
+                    child: Semantics(
+                      container: true,
+                      label: label,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+              ],
             ),
           ),
         );
@@ -321,6 +389,8 @@ class _BoardPainter extends CustomPainter {
   _BoardPainter({
     required this.image,
     required this.size,
+    required this.cell,
+    required this.park,
     required this.tiles,
     required this.offsets,
     required this.jitter,
@@ -332,6 +402,11 @@ class _BoardPainter extends CustomPainter {
 
   final ui.Image? image;
   final int size;
+  final double cell;
+
+  /// Where the Parked tile is: 0 in the Parking slot, 1 home in the
+  /// top-right cell.
+  final double park;
   final List<int> tiles;
   final List<Offset> offsets;
   final List<Offset> jitter;
@@ -342,25 +417,20 @@ class _BoardPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
-    final cell = canvasSize.width / size;
-    final blank = size - 1;
+    final parked = size - 1;
     final picture = image;
 
     for (var index = 0; index < tiles.length; index++) {
       final tile = tiles[index];
-      // The last piece only appears as the gaps close on a win.
-      final opacity = tile == blank ? 1 - open : 1.0;
-      if (opacity <= 0) continue;
+      // The empty space's tile is the Parked tile, which waits above the
+      // top-right cell until it slides home on a win.
+      final origin = tile == parked
+          ? Offset((size - 1) * cell, cell * park)
+          : Offset((index % size) * cell, (index ~/ size + 1) * cell);
 
-      final rect =
-          Rect.fromLTWH(
-                (index % size) * cell,
-                (index ~/ size) * cell,
-                cell,
-                cell,
-              )
-              .deflate(ToyTokens.tileGap / 2 * open)
-              .shift(offsets[index] + jitter[tile] * open);
+      final rect = (origin & Size.square(cell))
+          .deflate(ToyTokens.tileGap / 2 * open)
+          .shift(offsets[index] + jitter[tile] * open);
       final shape = RRect.fromRectAndRadius(
         rect,
         Radius.circular(cell * ToyTokens.tileCornerRadiusRatio * open),
@@ -380,11 +450,9 @@ class _BoardPainter extends CustomPainter {
             sourceHeight,
           ),
           rect,
-          Paint()
-            ..filterQuality = FilterQuality.medium
-            ..color = Color.fromRGBO(0, 0, 0, opacity),
+          Paint()..filterQuality = FilterQuality.medium,
         );
-        if (tileNumbers && tile != blank) {
+        if (tileNumbers) {
           _paintCornerNumber(canvas, rect, tile);
         }
       } else {
@@ -400,7 +468,7 @@ class _BoardPainter extends CustomPainter {
         number.dispose();
       }
       // A light top edge and a dark bottom edge give the tile depth.
-      if (open > 0 && tile != blank) {
+      if (open > 0) {
         const edge = ToyTokens.tileEdgeWidth;
         canvas.drawRect(
           Rect.fromLTWH(rect.left, rect.top, rect.width, edge),
@@ -454,6 +522,10 @@ class _BoardPainter extends CustomPainter {
     number.paint(canvas, badge.center - number.size.center(Offset.zero));
     number.dispose();
   }
+
+  @override
+  bool hitTest(Offset position) =>
+      position.dy >= cell || position.dx >= (size - 1) * cell;
 
   // The tile lists are mutated in place, so there is nothing cheap to compare.
   @override
