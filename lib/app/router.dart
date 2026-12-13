@@ -20,15 +20,25 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
-  List<Level> levels = const [],
+  List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
 }) {
-  Level? openLevel(String id) {
-    final index = levels.indexWhere((level) => level.id == id);
-    return index >= 0 && isLevelOpen(levels, index, save)
-        ? levels[index]
-        : null;
+  /// Where the Level with [id] sits in [stages], or null.
+  ({int stage, int level})? locate(String id) {
+    for (final (s, stage) in stages.indexed) {
+      final l = stage.levels.indexWhere((level) => level.id == id);
+      if (l >= 0) return (stage: s, level: l);
+    }
+    return null;
   }
+
+  Level? openLevel(String id) => switch (locate(id)) {
+    (:final stage, :final level)
+        when isStageOpen(stages, stage, save) &&
+            isLevelOpen(stages[stage].levels, level, save) =>
+      stages[stage].levels[level],
+    _ => null,
+  };
 
   StatefulShellBranch comingSoon(
     String path,
@@ -69,7 +79,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/journey',
                 builder: (context, state) =>
-                    JourneyScreen(levels: levels, save: save, picture: picture),
+                    JourneyScreen(stages: stages, save: save, picture: picture),
               ),
             ],
           ),
@@ -125,11 +135,20 @@ GoRouter buildRouter({
         path: '/results',
         // The result only lives in memory; without one, go Home.
         redirect: (context, state) => state.extra is GameResult ? null : '/',
-        builder: (context, state) => ResultsScreen(
-          result: state.extra! as GameResult,
-          scratches: save.settings.scratches,
-          levels: levels,
-        ),
+        builder: (context, state) {
+          final result = state.extra! as GameResult;
+          return ResultsScreen(
+            result: result,
+            scratches: save.settings.scratches,
+            levels: switch (result.level?.id) {
+              final id? => switch (locate(id)) {
+                (:final stage, level: _) => stages[stage].levels,
+                null => const [],
+              },
+              null => const [],
+            },
+          );
+        },
       ),
     ],
   );

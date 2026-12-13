@@ -23,6 +23,8 @@
   "next": "Tiếp",
   "retry": "Thử lại",
   "stageTitle": "Vòng {stage} · {size}x{size}",
+  "stageNeedsFinish": "Hoàn thành Vòng {stage} · {done}/{total} màn",
+  "stageNeedsStars": "Đạt {stars} sao · {earned}/{stars}",
   "levelLabel": "Màn {number}",
   "levelLocked": "Màn {number}, chưa mở",
   "starsLabel": "{count} trên 3 sao",

@@ -19,7 +19,12 @@ import 'package:puzzle_core/puzzle_core.dart';
 import 'fake_file_store.dart';
 
 void main() {
-  final stage1 = parseLevels(File(stage1Asset).readAsStringSync());
+  late final List<Stage> stages;
+  late final List<Level> stage1;
+  setUpAll(() async {
+    stages = await loadStages((asset) async => File(asset).readAsStringSync());
+    stage1 = stages.first.levels;
+  });
 
   // Unless a test gives one, the picture never arrives; tiles then show
   // numbers and a solved Game stays on the Game screen.
@@ -28,7 +33,7 @@ void main() {
     FakeFileStore? files,
     DateTime Function() now = DateTime.now,
     ui.Image? picture,
-    int levelCount = 20,
+    List<Stage>? journey,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
@@ -46,7 +51,7 @@ void main() {
               ? Completer<ui.Image>().future
               : Future.value(picture),
           save: save,
-          levels: stage1.take(levelCount).toList(),
+          stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
           solveHint: (board) async => solveForHint(board),
@@ -427,6 +432,81 @@ void main() {
     await leaveThroughPauseMenu(tester);
   });
 
+  /// A save where every Level of the first [count] Stages has [stars].
+  Future<FakeFileStore> filesWithStages(int count, {int stars = 1}) async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    for (final stage in stages.take(count)) {
+      for (final level in stage.levels) {
+        await save.recordLevel(
+          level.id,
+          stars: stars,
+          moves: level.par,
+          time: Duration.zero,
+        );
+      }
+    }
+    return files;
+  }
+
+  Future<void> scrollTo(WidgetTester tester, Finder finder) =>
+      tester.scrollUntilVisible(finder, 300);
+
+  testWidgets('Stages 2 and 3 show locked, with their unlock conditions and '
+      'progress', (tester) async {
+    await pumpApp(tester);
+    await openJourney(tester);
+
+    await scrollTo(tester, find.text('Stage 2 · 4x4'));
+    await scrollTo(tester, find.text('Finish Stage 1 · 0 of 20 Levels'));
+    final firstOfStage2 = find.byKey(ValueKey(stages[1].levels.first.id));
+    await scrollTo(tester, firstOfStage2);
+    expect(tester.widget<LevelTile>(firstOfStage2).locked, isTrue);
+    await tester.tap(firstOfStage2);
+    await tester.pumpAndSettle();
+    expect(find.byType(BoardView), findsNothing);
+
+    await scrollTo(tester, find.text('Stage 3 · 5x5'));
+    await scrollTo(tester, find.text('Finish Stage 2 · 0 of 30 Levels'));
+    await scrollTo(tester, find.text('Earn 90 stars · 0 of 90'));
+    final lastOfStage3 = find.byKey(ValueKey(stages[2].levels.last.id));
+    await scrollTo(tester, lastOfStage3);
+    expect(tester.widget<LevelTile>(lastOfStage3).locked, isTrue);
+  });
+
+  testWidgets('finishing Stage 1 opens Stage 2; Stage 3 still waits for '
+      'Stage 2 and 90 stars', (tester) async {
+    await pumpApp(tester, files: await filesWithStages(1, stars: 2));
+    await openJourney(tester);
+
+    await scrollTo(tester, find.text('Stage 3 · 5x5'));
+    expect(find.textContaining('Finish Stage 1'), findsNothing);
+    await scrollTo(tester, find.text('Finish Stage 2 · 0 of 30 Levels'));
+    await scrollTo(tester, find.text('Earn 90 stars · 40 of 90'));
+
+    final firstOfStage2 = find.byKey(ValueKey(stages[1].levels.first.id));
+    await tester.scrollUntilVisible(firstOfStage2, -300);
+    expect(tester.widget<LevelTile>(firstOfStage2).locked, isFalse);
+    await tester.tap(firstOfStage2);
+    await tester.pumpAndSettle();
+    expect(
+      boardView(tester).board.tiles,
+      stages[1].levels.first.start().board.tiles,
+    );
+    await leaveThroughPauseMenu(tester);
+  });
+
+  testWidgets('Stage 3 opens once Stage 2 is finished with 90 stars', (
+    tester,
+  ) async {
+    await pumpApp(tester, files: await filesWithStages(2, stars: 2));
+    await openJourney(tester);
+    final firstOfStage3 = find.byKey(ValueKey(stages[2].levels.first.id));
+    await scrollTo(tester, firstOfStage3);
+    expect(find.textContaining('Earn 90 stars'), findsNothing);
+    expect(tester.widget<LevelTile>(firstOfStage3).locked, isFalse);
+  });
+
   testWidgets('solving a Level shows its stars, opens the next Level, and '
       'Next plays it', (tester) async {
     final files = FakeFileStore();
@@ -478,7 +558,11 @@ void main() {
   testWidgets('Next after the last Level of the Stage opens the map', (
     tester,
   ) async {
-    await pumpApp(tester, picture: await testPicture(tester), levelCount: 1);
+    await pumpApp(
+      tester,
+      picture: await testPicture(tester),
+      journey: [Stage(number: 1, levels: stage1.take(1).toList())],
+    );
     await openJourney(tester);
     await openLevel(tester, 1);
     await solve(tester);
@@ -517,7 +601,7 @@ void main() {
     await openJourney(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('Toy Box'), findsOneWidget);
-    expect(find.byType(LevelTile), findsNWidgets(20));
+    expect(find.byKey(ValueKey(stage1.last.id)), findsOneWidget);
     await openLevel(tester, 1);
     expect(tester.takeException(), isNull);
     expect(find.byType(BoardView), findsOneWidget);

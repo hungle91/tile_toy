@@ -16,14 +16,14 @@ Future<void> main() async {
   final save = await FileSaveService.load(
     DirectoryFileStore(await getApplicationSupportDirectory()),
   );
-  final levels = parseLevels(await rootBundle.loadString(stage1Asset));
+  final stages = await loadStages(rootBundle.loadString);
   runApp(
     TileToyApp(
       save: save,
       router: buildRouter(
         picture: paintPlaceholderImage(),
         save: save,
-        levels: levels,
+        stages: stages,
       ),
     ),
   );

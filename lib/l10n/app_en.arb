@@ -35,6 +35,23 @@
       "size": {"type": "int"}
     }
   },
+  "stageNeedsFinish": "Finish Stage {stage} · {done} of {total} Levels",
+  "@stageNeedsFinish": {
+    "description": "The unlock condition of a locked Stage, with progress.",
+    "placeholders": {
+      "stage": {"type": "int"},
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "stageNeedsStars": "Earn {stars} stars · {earned} of {stars}",
+  "@stageNeedsStars": {
+    "description": "The star condition of a locked Stage; only Journey stars count.",
+    "placeholders": {
+      "stars": {"type": "int"},
+      "earned": {"type": "int"}
+    }
+  },
   "levelLabel": "Level {number}",
   "@levelLabel": {
     "placeholders": {
