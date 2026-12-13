@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tile_toy/app/theme/theme.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
+import 'package:tile_toy/core/widgets/art_icon.dart';
 import 'package:tile_toy/features/shell/shell_color.dart';
 import 'package:tile_toy/features/shell/shell_picker.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
@@ -60,7 +61,7 @@ void main() {
       expect(find.text(condition), findsOneWidget, reason: condition);
     }
     expect(
-      find.byIcon(Icons.lock_rounded),
+      find.byWidgetPredicate((w) => w is ArtIcon && w.art == Art.lock),
       findsNWidgets(5),
     );
   });
@@ -73,7 +74,7 @@ void main() {
 
     expect(find.text('Earn 30 stars in Journey'), findsNothing);
     expect(
-      find.byIcon(Icons.lock_rounded),
+      find.byWidgetPredicate((w) => w is ArtIcon && w.art == Art.lock),
       findsNWidgets(4),
     );
   });

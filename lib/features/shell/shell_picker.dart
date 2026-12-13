@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../l10n/app_localizations.dart';
 import 'shell_color.dart';
 import 'shell_names.dart';
@@ -100,7 +101,7 @@ class _Swatch extends StatelessWidget {
                     ),
                     child: unlocked
                         ? null
-                        : const Icon(Icons.lock_rounded, color: AppColors.text),
+                        : const ArtIcon(Art.lock, size: AppSize.iconArtSmall),
                   ),
                 ),
               ),
