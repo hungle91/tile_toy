@@ -340,8 +340,10 @@ void main() {
     now = DateTime(2026, 12, 15, 9);
     save = await FileSaveService.load(files, now: () => now);
     expect((save.streak, save.streakFreezes), (2, 0));
+    expect(save.frozenDates, {'2026-12-14'});
     await solveToday(save);
     expect(save.streak, 3);
+    expect(save.solvedDates, {'2026-12-13', '2026-12-15'});
     final data = jsonDecode(
       jsonDecode(files.files['save.json']!)['data'] as String,
     ) as Map<String, dynamic>;

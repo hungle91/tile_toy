@@ -176,5 +176,7 @@ abstract final class AppLayout {
   static const tabletMinShortestSide = 600.0;
   static const railMinWidth = 840.0;
   static const contentMaxWidth = 560.0;
+  static const calendarMaxWidth = 420.0;
+  static const twoColumnMinWidth = 640.0;
   static const textScaleMax = 1.3;
 }

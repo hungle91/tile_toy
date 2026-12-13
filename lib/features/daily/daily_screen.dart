@@ -10,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/game_controller.dart';
+import 'daily_calendar.dart';
 
 /// The Daily tab: the Streak, Play today's Puzzle, the countdown to the next
 /// one and, once solved, today's result.
@@ -28,71 +29,108 @@ class DailyScreen extends StatelessWidget {
       bottom: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpace.s4),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: _Today(
-              save: save,
-              now: now,
-              builder: (context, today, record, countdown) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpace.s4,
-                children: [
-                  Text(l10n.dailyTitle, style: AppText.title),
-                  Wrap(
-                    spacing: AppSpace.s2,
-                    runSpacing: AppSpace.s2,
-                    children: [
-                      _StreakChip(save: save),
-                      AppChip(
-                        icon: Icons.ac_unit_rounded,
-                        label: l10n.streakFreezes(save.streakFreezes),
-                      ),
-                    ],
-                  ),
-                  AppCard(
-                    child: Column(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final size = MediaQuery.sizeOf(context);
+            final wide =
+                box.maxWidth >= AppLayout.twoColumnMinWidth &&
+                size.width > size.height;
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: wide
+                      ? 2 * AppLayout.contentMaxWidth + AppSpace.s4
+                      : AppLayout.contentMaxWidth,
+                ),
+                child: _Today(
+                  save: save,
+                  now: now,
+                  builder: (context, today, record, countdown) {
+                    final play = Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpace.s3,
+                      spacing: AppSpace.s4,
                       children: [
-                        if (record != null) ...[
-                          Text(l10n.dailySolved, style: AppText.heading),
-                          Row(
-                            spacing: AppSpace.s2,
+                        Text(l10n.dailyTitle, style: AppText.title),
+                        Wrap(
+                          spacing: AppSpace.s2,
+                          runSpacing: AppSpace.s2,
+                          children: [
+                            _StreakChip(save: save),
+                            AppChip(
+                              icon: Icons.ac_unit_rounded,
+                              label: l10n.streakFreezes(save.streakFreezes),
+                            ),
+                          ],
+                        ),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpace.s3,
                             children: [
-                              Counter(
-                                icon: Icons.swipe_rounded,
-                                label: l10n.moves,
-                                value: '${record.moves}',
+                              if (record != null) ...[
+                                Text(l10n.dailySolved, style: AppText.heading),
+                                Row(
+                                  spacing: AppSpace.s2,
+                                  children: [
+                                    Counter(
+                                      icon: Icons.swipe_rounded,
+                                      label: l10n.moves,
+                                      value: '${record.moves}',
+                                    ),
+                                    Counter(
+                                      icon: Icons.timer_rounded,
+                                      label: l10n.time,
+                                      value: formatElapsed(record.time),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  l10n.dailyFirstSolve,
+                                  style: AppText.caption,
+                                ),
+                              ],
+                              RaisedButton(
+                                label: record == null ? l10n.play : l10n.replay,
+                                variant: RaisedButtonVariant.primary,
+                                onPressed: () => context.push('/daily/$today'),
                               ),
-                              Counter(
-                                icon: Icons.timer_rounded,
-                                label: l10n.time,
-                                value: formatElapsed(record.time),
+                              Text(
+                                countdown,
+                                style: AppText.caption,
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),
-                          Text(l10n.dailyFirstSolve, style: AppText.caption),
-                        ],
-                        RaisedButton(
-                          label: record == null ? l10n.play : l10n.replay,
-                          variant: RaisedButtonVariant.primary,
-                          onPressed: () => context.push('/daily/$today'),
-                        ),
-                        Text(
-                          countdown,
-                          style: AppText.caption,
-                          textAlign: TextAlign.center,
                         ),
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                    final calendar = AppCard(
+                      child: Center(
+                        child: DailyCalendar(
+                          save: save,
+                          today: DateTime.parse(today),
+                        ),
+                      ),
+                    );
+                    return wide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: AppSpace.s4,
+                            children: [
+                              Expanded(child: play),
+                              Expanded(child: calendar),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpace.s4,
+                            children: [play, calendar],
+                          );
+                  },
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

@@ -136,5 +136,15 @@
   "language": "Language",
   "languageDevice": "Follow the device",
   "languageVi": "Tiếng Việt",
-  "languageEn": "English"
+  "languageEn": "English",
+  "calendarPreviousMonth": "Previous month",
+  "calendarNextMonth": "Next month",
+  "calendarDay": "{date}, {state, select, solved{solved} solvedToday{today, solved} frozen{covered by a Streak freeze} missed{missed} today{today} other{not yet}}",
+  "@calendarDay": {
+    "description": "What a screen reader says for one day of the Daily calendar.",
+    "placeholders": {
+      "date": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  }
 }

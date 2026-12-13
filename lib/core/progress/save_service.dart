@@ -74,6 +74,12 @@ abstract interface class SaveService implements Listenable {
     required Duration time,
   });
 
+  /// The dates whose Daily Puzzle was solved, as yyyy-MM-dd.
+  Set<String> get solvedDates;
+
+  /// The dates a Streak freeze covered, as yyyy-MM-dd.
+  Set<String> get frozenDates;
+
   /// The Streak today: the dates in a row whose Daily Puzzle was solved or
   /// covered by a Streak freeze.
   int get streak;
@@ -263,6 +269,12 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     today: _now(),
     playing: dailyDate,
   );
+
+  @override
+  Set<String> get solvedDates => Set.unmodifiable(_daily.keys);
+
+  @override
+  Set<String> get frozenDates => Set.unmodifiable(_streakToday.frozen);
 
   Set<String> get _covered => {..._daily.keys, ..._streakToday.frozen};
 

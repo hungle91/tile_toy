@@ -64,5 +64,8 @@
   "language": "Ngôn ngữ",
   "languageDevice": "Theo thiết bị",
   "languageVi": "Tiếng Việt",
-  "languageEn": "English"
+  "languageEn": "English",
+  "calendarPreviousMonth": "Tháng trước",
+  "calendarNextMonth": "Tháng sau",
+  "calendarDay": "{date}, {state, select, solved{đã giải} solvedToday{hôm nay, đã giải} frozen{được đóng băng bảo vệ} missed{đã bỏ lỡ} today{hôm nay} other{chưa tới}}"
 }
