@@ -151,6 +151,22 @@ void main() {
     await leaveThroughPauseMenu(tester);
   });
 
+  testWidgets('the toy on Home shows the unfinished Game as it was left', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(boardView(tester).board.tiles, BoardState.solved(4).tiles);
+
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    await slideOnce(tester);
+    final tiles = List.of(boardView(tester).board.tiles);
+    await leaveThroughPauseMenu(tester);
+
+    expect(boardView(tester).board.tiles, tiles);
+    expect(tester.widget<ToyShell>(find.byType(ToyShell)).size, 3);
+  });
+
   testWidgets('starting a new Game over an unfinished one asks first', (
     tester,
   ) async {
@@ -916,6 +932,9 @@ void main() {
     await leaveThroughPauseMenu(tester);
 
     await pumpApp(tester, files: files, photoStore: store);
+    // The toy on Home shows it on the Photo too.
+    expect(boardView(tester).board.tiles, tiles);
+    expect(boardView(tester).image, same(photo));
     await tester.tap(find.text('Continue').last);
     await tester.pumpAndSettle();
     expect(boardView(tester).board.tiles, tiles);
