@@ -19,7 +19,7 @@
     "id": "journey_1_03",
     "imageId": "journey_03",
     "size": 3,
-    "seed": 735321214,
+    "seed": 735321213,
     "shuffleMoves": 20,
     "par": 14
   },
@@ -37,7 +37,7 @@
     "size": 3,
     "seed": 634655499,
     "shuffleMoves": 24,
-    "par": 18
+    "par": 12
   },
   {
     "id": "journey_1_06",
@@ -61,7 +61,7 @@
     "size": 3,
     "seed": 550767404,
     "shuffleMoves": 32,
-    "par": 20
+    "par": 22
   },
   {
     "id": "journey_1_09",
@@ -69,7 +69,7 @@
     "size": 3,
     "seed": 567545023,
     "shuffleMoves": 34,
-    "par": 18
+    "par": 28
   },
   {
     "id": "journey_1_10",
@@ -93,7 +93,7 @@
     "size": 3,
     "seed": 1038350847,
     "shuffleMoves": 41,
-    "par": 19
+    "par": 23
   },
   {
     "id": "journey_1_13",
@@ -101,15 +101,15 @@
     "size": 3,
     "seed": 1021573228,
     "shuffleMoves": 43,
-    "par": 15
+    "par": 17
   },
   {
     "id": "journey_1_14",
     "imageId": "journey_14",
     "size": 3,
-    "seed": 1004795610,
+    "seed": 1004795609,
     "shuffleMoves": 46,
-    "par": 22
+    "par": 18
   },
   {
     "id": "journey_1_15",
@@ -117,7 +117,7 @@
     "size": 3,
     "seed": 988017990,
     "shuffleMoves": 48,
-    "par": 18
+    "par": 20
   },
   {
     "id": "journey_1_16",
@@ -125,7 +125,7 @@
     "size": 3,
     "seed": 971240371,
     "shuffleMoves": 51,
-    "par": 27
+    "par": 29
   },
   {
     "id": "journey_1_17",
@@ -157,6 +157,6 @@
     "size": 3,
     "seed": 1172718894,
     "shuffleMoves": 60,
-    "par": 20
+    "par": 22
   }
 ]

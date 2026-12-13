@@ -5,7 +5,7 @@
     "size": 5,
     "seed": 3279028773,
     "shuffleMoves": 100,
-    "par": 100
+    "par": 98
   },
   {
     "id": "journey_3_02",
@@ -37,7 +37,7 @@
     "size": 5,
     "seed": 3211918297,
     "shuffleMoves": 141,
-    "par": 127
+    "par": 141
   },
   {
     "id": "journey_3_06",
@@ -45,7 +45,7 @@
     "size": 5,
     "seed": 3161585440,
     "shuffleMoves": 152,
-    "par": 152
+    "par": 140
   },
   {
     "id": "journey_3_07",
@@ -53,7 +53,7 @@
     "size": 5,
     "seed": 3178363059,
     "shuffleMoves": 162,
-    "par": 162
+    "par": 146
   },
   {
     "id": "journey_3_08",
@@ -61,7 +61,7 @@
     "size": 5,
     "seed": 3396472106,
     "shuffleMoves": 172,
-    "par": 128
+    "par": 140
   },
   {
     "id": "journey_3_09",
@@ -69,7 +69,7 @@
     "size": 5,
     "seed": 3413249725,
     "shuffleMoves": 183,
-    "par": 147
+    "par": 183
   },
   {
     "id": "journey_3_10",
@@ -77,7 +77,7 @@
     "size": 5,
     "seed": 3245950735,
     "shuffleMoves": 193,
-    "par": 137
+    "par": 181
   },
   {
     "id": "journey_3_11",
@@ -85,7 +85,7 @@
     "size": 5,
     "seed": 3229173116,
     "shuffleMoves": 203,
-    "par": 125
+    "par": 147
   },
   {
     "id": "journey_3_12",
@@ -93,7 +93,7 @@
     "size": 5,
     "seed": 3279505973,
     "shuffleMoves": 214,
-    "par": 192
+    "par": 178
   },
   {
     "id": "journey_3_13",
@@ -101,7 +101,7 @@
     "size": 5,
     "seed": 3262728354,
     "shuffleMoves": 224,
-    "par": 146
+    "par": 194
   },
   {
     "id": "journey_3_14",
@@ -109,7 +109,7 @@
     "size": 5,
     "seed": 3178840259,
     "shuffleMoves": 234,
-    "par": 174
+    "par": 180
   },
   {
     "id": "journey_3_15",
@@ -117,7 +117,7 @@
     "size": 5,
     "seed": 3162062640,
     "shuffleMoves": 245,
-    "par": 171
+    "par": 189
   },
   {
     "id": "journey_3_16",
@@ -125,7 +125,7 @@
     "size": 5,
     "seed": 3212395497,
     "shuffleMoves": 255,
-    "par": 149
+    "par": 197
   },
   {
     "id": "journey_3_17",
@@ -133,7 +133,7 @@
     "size": 5,
     "seed": 3195617878,
     "shuffleMoves": 266,
-    "par": 170
+    "par": 156
   },
   {
     "id": "journey_3_18",
@@ -141,7 +141,7 @@
     "size": 5,
     "seed": 3380171687,
     "shuffleMoves": 276,
-    "par": 168
+    "par": 194
   },
   {
     "id": "journey_3_19",
@@ -149,7 +149,7 @@
     "size": 5,
     "seed": 3363394068,
     "shuffleMoves": 286,
-    "par": 224
+    "par": 190
   },
   {
     "id": "journey_3_20",
@@ -157,7 +157,7 @@
     "size": 5,
     "seed": 1332860884,
     "shuffleMoves": 297,
-    "par": 141
+    "par": 159
   },
   {
     "id": "journey_3_21",
@@ -165,7 +165,7 @@
     "size": 5,
     "seed": 1349638503,
     "shuffleMoves": 307,
-    "par": 217
+    "par": 151
   },
   {
     "id": "journey_3_22",
@@ -173,7 +173,7 @@
     "size": 5,
     "seed": 1366416122,
     "shuffleMoves": 317,
-    "par": 187
+    "par": 159
   },
   {
     "id": "journey_3_23",
@@ -181,7 +181,7 @@
     "size": 5,
     "seed": 1383193741,
     "shuffleMoves": 328,
-    "par": 186
+    "par": 190
   },
   {
     "id": "journey_3_24",
@@ -189,7 +189,7 @@
     "size": 5,
     "seed": 1265750408,
     "shuffleMoves": 338,
-    "par": 222
+    "par": 224
   },
   {
     "id": "journey_3_25",
@@ -197,7 +197,7 @@
     "size": 5,
     "seed": 1282528027,
     "shuffleMoves": 348,
-    "par": 196
+    "par": 170
   },
   {
     "id": "journey_3_26",
@@ -205,7 +205,7 @@
     "size": 5,
     "seed": 1299305646,
     "shuffleMoves": 359,
-    "par": 173
+    "par": 147
   },
   {
     "id": "journey_3_27",
@@ -213,7 +213,7 @@
     "size": 5,
     "seed": 1316083265,
     "shuffleMoves": 369,
-    "par": 155
+    "par": 173
   },
   {
     "id": "journey_3_28",
@@ -221,7 +221,7 @@
     "size": 5,
     "seed": 1198639932,
     "shuffleMoves": 379,
-    "par": 181
+    "par": 197
   },
   {
     "id": "journey_3_29",
@@ -229,7 +229,7 @@
     "size": 5,
     "seed": 1215417551,
     "shuffleMoves": 390,
-    "par": 172
+    "par": 182
   },
   {
     "id": "journey_3_30",
@@ -237,6 +237,6 @@
     "size": 5,
     "seed": 1433673693,
     "shuffleMoves": 400,
-    "par": 210
+    "par": 184
   }
 ]
