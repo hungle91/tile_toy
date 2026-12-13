@@ -61,10 +61,10 @@ The player slides tiles into the empty space until the picture is whole again. E
 **Board**
 
 - N×N board with N from 3 to 5 in 1.0; 6 is added in 1.2. The picture is whole: N² pieces, none missing.
-- A **Parking slot** sits outside the grid, directly above the top-right cell. While the player solves the Puzzle, the picture's top-right piece (the **Parked tile**) waits there. It never leaves the slot during play, and it cannot be moved or dragged.
+- A **Parking slot** sits outside the grid, directly above the top-right cell. While the player solves the Puzzle, the picture's top-right piece (the **Parked tile**) waits there. When the empty space is at the top-right cell, the player can slide it down into that cell and back up, like on the real toy. Neither is a move, and while it is down no other tile can move.
 - One empty space, resting at the top-right cell when solved.
 - Goal state: tile i is at position i for every cell except the top-right one, which is the empty space. The Parked tile completes the picture there.
-- A Puzzle starts with the Parked tile already in the slot. The player never pushes it up.
+- A Puzzle starts with the Parked tile already in the slot. The player does not have to push it up first.
 
 **Controls**
 
@@ -72,7 +72,7 @@ The player slides tiles into the empty space until the picture is whole again. E
 - Tap a tile in the same row or column as the empty space to slide that line.
 - Drag with a finger: the line follows the finger; released past halfway it snaps into place, otherwise it springs back.
 - A swipe is a fast drag that starts on a tile: it completes the slide by velocity. There is no board-wide swipe.
-- Tap a tile not in line with the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted. A tap or drag on the Parked tile does the same.
+- Tap a tile not in line with the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted. A tap or drag on the Parked tile does the same, unless the top-right cell is empty.
 - The board state updates as soon as an input is accepted and the animation follows, so a new input is never blocked while tiles are still sliding.
 
 **Shuffling**
@@ -351,7 +351,7 @@ From Results, Next depends on the mode: Journey opens the next level, or the lev
 
 | Screen | Main content |
 | --- | --- |
-| Home | The toy resting on an illustrated wooden study desk; Shop and Settings icons on top; a Continue card for an unfinished game; a Daily card with the streak and countdown; a Journey progress card; the tab bar |
+| Home | The toy resting on an illustrated wooden study desk, showing the unfinished game as it was left (a solved 4x4 toy when there is none); Shop and Settings icons on top; a Continue card for an unfinished game; a Daily card with the streak and countdown; a Journey progress card; the tab bar |
 | Level map | Stages by size; each level shows a thumbnail and its stars; locked levels show a padlock |
 | Daily Puzzle | Monthly calendar, current streak, streak freezes left, Play today's puzzle button |
 | My Photos | Collection grid, Add photo button, square crop screen, size and shell color selection |

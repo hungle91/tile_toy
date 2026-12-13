@@ -102,6 +102,11 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   _Drag? _drag;
   double _cell = 0;
 
+  /// Whether the Parked tile sits in the top-right cell instead of the
+  /// Parking slot. Display only: the board does not change. A solved board
+  /// at rest, as on Home, starts that way.
+  late bool _parkedHome = widget.board.isSolved;
+
   late final Ticker _ticker = createTicker(_onTick);
   Duration _now = Duration.zero;
 
@@ -184,9 +189,20 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         final from = _offsetOf(tile) + _cellOrigin(oldCell) - _cellOrigin(cell);
         _animations[tile] = _TileAnimation(from, _now, AppMotion.slide);
       }
+      // A tile came back into the top-right cell, as on an Undo.
+      if (_parkedHome) {
+        _parkedHome = false;
+        final parked = widget.board.blank;
+        _animations[parked] = _TileAnimation(
+          _offsetOf(parked) + Offset(0, _cell),
+          _now,
+          AppMotion.slide,
+        );
+      }
       _startTicker();
     } else {
       _animations.clear();
+      _parkedHome = widget.board.isSolved;
     }
     _drag = null;
     _shown = next;
@@ -243,12 +259,34 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
 
   void _onTapUp(TapUpDetails details) {
     if (widget.solved) return;
-    if (_inSlot(details.localPosition)) return _bump(widget.board.blank);
-    final cell = _cellAt(details.localPosition);
+    final position = details.localPosition;
+    final cell = _cellAt(position);
+    if (_onParked(position, cell)) return _moveParked();
     if (cell == null || cell == widget.board.blankIndex) return;
-    if (widget.onSlide(cell) > 0) return;
-    // Not in line with the empty space.
-    _bump(_shown[cell]);
+    // A full grid, or a tile not in line with the empty space.
+    if (_parkedHome || widget.onSlide(cell) == 0) _bump(_shown[cell]);
+  }
+
+  bool _onParked(Offset position, int? cell) =>
+      _parkedHome ? cell == widget.board.blankIndex : _inSlot(position);
+
+  /// The Parked tile slides down into an empty top-right cell, or back up
+  /// into the Parking slot, like on the real toy. Neither is a Move: the
+  /// board does not change.
+  void _moveParked() {
+    final parked = widget.board.blank;
+    if (!_parkedHome && widget.board.blankIndex != _size - 1) {
+      return _bump(parked);
+    }
+    setState(() {
+      _parkedHome = !_parkedHome;
+      _animations[parked] = _TileAnimation(
+        _offsetOf(parked) + Offset(0, _parkedHome ? -_cell : _cell),
+        _now,
+        AppMotion.slide,
+      );
+    });
+    _startTicker();
   }
 
   /// Bumps [tile] out and back, for a tile that cannot move.
@@ -267,9 +305,10 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
 
   void _onPanStart(DragStartDetails details) {
     if (widget.solved) return;
-    if (_inSlot(details.localPosition)) return _bump(widget.board.blank);
-    final cell = _cellAt(details.localPosition);
-    if (cell == null) return;
+    final position = details.localPosition;
+    final cell = _cellAt(position);
+    if (_onParked(position, cell)) return _moveParked();
+    if (cell == null || _parkedHome) return;
     final length = widget.board.slideLength(cell);
     if (length == 0) return;
     final step = (widget.board.blankIndex - cell) ~/ length;
@@ -354,7 +393,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                         image: widget.image,
                         size: _size,
                         cell: _cell,
-                        park: _parkHome.transform(_win.value),
+                        park: widget.solved
+                            ? _parkHome.transform(_win.value)
+                            : (_parkedHome ? 1 : 0),
                         tiles: _shown,
                         offsets: [for (final tile in _shown) _offsetOf(tile)],
                         jitter: _jitter,

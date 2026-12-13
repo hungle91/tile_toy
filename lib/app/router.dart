@@ -114,8 +114,12 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/',
-                builder: (context, state) =>
-                    HomeScreen(picture: picture, save: save, now: now),
+                builder: (context, state) => HomeScreen(
+                  picture: picture,
+                  photoStore: photoStore,
+                  save: save,
+                  now: now,
+                ),
                 // Inside the Home tab, so the tab bar or rail stays.
                 routes: [
                   GoRoute(

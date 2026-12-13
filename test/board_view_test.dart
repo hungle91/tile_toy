@@ -10,11 +10,25 @@ void main() {
   late BoardState board;
   late int moves;
   late int stuck;
+  late StateSetter rebuild;
+
+  /// One Slide from solved: tile 5 sits in the top-right cell, at
+  /// (250, 150), above the empty space.
+  BoardState oneSlideFromSolved() => BoardState.solved(3)..slide(5);
+
+  /// Not solved, with the empty space in the top-right cell and tile 1 in
+  /// line with it at cell 0. The last Slide was made at cell 2.
+  BoardState emptyTopRight() => BoardState.solved(3)
+    ..slide(5)
+    ..slide(3)
+    ..slide(0)
+    ..slide(2);
 
   /// A 3x3 board of 100 px cells under one row for the Parking slot, so
   /// grid cell (row, column) has its center at (column * 100 + 50,
   /// row * 100 + 150) and the Parking slot at (250, 50). It counts as won
-  /// once a Slide solves it.
+  /// once a Slide solves it. A solved [start] begins at rest, so the
+  /// Parked tile is pushed up first, as on the real toy.
   Future<void> pumpBoard(
     WidgetTester tester, {
     BoardState? start,
@@ -35,24 +49,31 @@ void main() {
               width: 300,
               height: 400,
               child: StatefulBuilder(
-                builder: (context, setState) => BoardView(
-                  board: board,
-                  image: image,
-                  solved: moves > 0 && board.isSolved,
-                  semanticLabel: 'Board',
-                  onStuck: () => stuck++,
-                  onSlide: (index) {
-                    final made = board.slide(index);
-                    setState(() => moves += made);
-                    return made;
-                  },
-                ),
+                builder: (context, setState) {
+                  rebuild = setState;
+                  return BoardView(
+                    board: board,
+                    image: image,
+                    solved: moves > 0 && board.isSolved,
+                    semanticLabel: 'Board',
+                    onStuck: () => stuck++,
+                    onSlide: (index) {
+                      final made = board.slide(index);
+                      setState(() => moves += made);
+                      return made;
+                    },
+                  );
+                },
               ),
             ),
           ),
         ),
       ),
     );
+    if (board.isSolved) {
+      await tester.tapAt(const Offset(250, 150));
+      await tester.pumpAndSettle();
+    }
   }
 
   testWidgets('tapping a tile in line with the empty space slides the line', (
@@ -85,14 +106,99 @@ void main() {
     final image = await tester.runAsync(
       () => createTestImage(width: 30, height: 30),
     );
-    await pumpBoard(tester, image: image);
+    await pumpBoard(tester, start: oneSlideFromSolved(), image: image);
     expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
     expect(find.byType(CustomPaint), isNot(drawsParkedTileIn(cornerCell)));
   });
 
-  /// One Slide from solved: tile 5 sits in the top-right cell, at
-  /// (250, 150), above the empty space.
-  BoardState oneSlideFromSolved() => BoardState.solved(3)..slide(5);
+  testWidgets('a solved board at rest, as on Home, shows the Parked tile '
+      'home with the gaps open', (tester) async {
+    final image = await tester.runAsync(
+      () => createTestImage(width: 30, height: 30),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            height: 400,
+            child: BoardView(
+              board: BoardState.solved(3),
+              image: image,
+              onSlide: (_) => 0,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.byType(CustomPaint),
+      paints..something(
+        (method, arguments) =>
+            method == #drawImageRect &&
+            arguments[1] == const Rect.fromLTWH(20, 0, 10, 10) &&
+            cornerCell.contains((arguments[2] as Rect).center) &&
+            (arguments[2] as Rect).width < 100,
+      ),
+    );
+  });
+
+  testWidgets('when the top-right cell is empty, the Parked tile slides '
+      'down into it and back up; neither is a Move', (tester) async {
+    final image = await tester.runAsync(
+      () => createTestImage(width: 30, height: 30),
+    );
+    await pumpBoard(tester, start: emptyTopRight(), image: image);
+
+    await tester.tapAt(const Offset(250, 50));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
+
+    // The grid is full now: nothing else can move.
+    await tester.tapAt(const Offset(50, 150));
+    await tester.pumpAndSettle();
+    expect(stuck, 1);
+
+    // The slot is empty now: a tap there does nothing.
+    await tester.tapAt(const Offset(250, 50));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
+
+    await tester.tapAt(const Offset(250, 150));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
+
+    await tester.dragFrom(const Offset(250, 50), const Offset(0, 90));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
+    await tester.dragFrom(const Offset(250, 150), const Offset(0, -90));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
+    expect(moves, 0);
+
+    await tester.tapAt(const Offset(50, 150));
+    await tester.pumpAndSettle();
+    expect(moves, 2);
+  });
+
+  testWidgets('an Undo while the Parked tile is down sends it back up', (
+    tester,
+  ) async {
+    final image = await tester.runAsync(
+      () => createTestImage(width: 30, height: 30),
+    );
+    await pumpBoard(tester, start: emptyTopRight(), image: image);
+    await tester.tapAt(const Offset(250, 50));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
+
+    // Undo the last Slide: the tiles at cells 0 and 1 shift back right.
+    rebuild(() => board.slide(0));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
+  });
 
   testWidgets('on a win the Parked tile waits for the last Slide, then '
       'slides into the top-right cell', (tester) async {
@@ -128,10 +234,9 @@ void main() {
     expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
   });
 
-  testWidgets('a tap or drag on the Parked tile bumps it and moves nothing', (
-    tester,
-  ) async {
-    await pumpBoard(tester);
+  testWidgets('a tap or drag on the Parked tile, while the top-right cell is '
+      'taken, bumps it and moves nothing', (tester) async {
+    await pumpBoard(tester, start: oneSlideFromSolved());
     await tester.tapAt(const Offset(250, 50));
     await tester.pumpAndSettle();
     expect(stuck, 1);

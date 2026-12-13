@@ -151,9 +151,9 @@ The Parking slot holds the Parked tile, the picture's top-right piece, like the 
 - At every board size the Parking slot overlaps neither the embossed "PUZZLE" label, nor the key-ring loop, nor the preview picture. It keeps the shell's padding from the top edge and stays clear of the half of the loop that shows through the Transparent shell. The 3x3 slot is the tallest, and it sets one shell height for every size: 1.36 times the width, loop included.
 - The key-ring loop stays at the top right, above the slot.
 - The label is 7% of the shell width in size. It sits beside the preview, level with the preview's center, in the space the 3x3 slot leaves, so it stays in the same place at every size.
-- The Parked tile is drawn like any tile: plastic edges, the same offset of up to 1 px, and its corner number when Tile numbers is on. It is not interactive. A tap or drag on it bumps 4 px and gives the stuck vibration, like a tile out of line.
+- The Parked tile is drawn like any tile: plastic edges, the same offset of up to 1 px, and its corner number when Tile numbers is on. While the top-right cell is empty, a tap or drag on it slides it down into that cell (`slide`), and another slides it back up. Neither is a Move, and while it is down no other tile moves. Otherwise a tap or drag on it bumps 4 px and gives the stuck vibration, like a tile out of line.
 - The win sequence: the Parked tile slides from the slot into the top-right cell (`slide`), then the gaps close (`winClose`). With reduced motion the Parked tile is in place at once.
-- Home and Results show the solved toy: the full picture and an empty Parking slot.
+- Home shows the unfinished Game on the Continue card as it was left: its board size, its tiles and its picture, with the Parked tile wherever it waits. Without one, Home shows the toy at rest: a 4x4 board with the full picture, the Parked tile home, the gaps open and the Parking slot empty. Results shows the solved picture and an empty Parking slot.
 
 ## 6. Typography
 

@@ -14,6 +14,7 @@ import '../board/board_view.dart';
 import '../daily/daily_screen.dart';
 import '../game/game_controller.dart';
 import '../game/new_game_dialog.dart';
+import '../photo_import/photo_store.dart';
 import '../shell/toy_shell.dart';
 import 'desk_scene.dart';
 
@@ -22,11 +23,15 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.picture,
+    required this.photoStore,
     required this.save,
     required this.now,
   });
 
   final Future<ui.Image> picture;
+
+  /// Gives the picture of an unfinished Game on a Photo.
+  final PhotoStore photoStore;
   final SaveService save;
   final DateTime Function() now;
 
@@ -64,26 +69,10 @@ class HomeScreen extends StatelessWidget {
                             alignment: const Alignment(0, 0.8),
                             child: SizedBox(
                               width: _toyWidth,
-                              child: ListenableBuilder(
-                                listenable: save,
-                                builder: (context, _) => FutureBuilder(
-                                  future: picture,
-                                  builder: (context, snapshot) => ToyShell(
-                                    color: save.settings.shellColor,
-                                    size: 4,
-                                    scratches: save.settings.scratches,
-                                    preview: RawImage(
-                                      image: snapshot.data,
-                                      fit: BoxFit.cover,
-                                    ),
-                                    board: BoardView(
-                                      board: BoardState.solved(4),
-                                      solved: true,
-                                      image: snapshot.data,
-                                      onSlide: (_) => 0,
-                                    ),
-                                  ),
-                                ),
+                              child: _HomeToy(
+                                save: save,
+                                picture: picture,
+                                photoStore: photoStore,
                               ),
                             ),
                           ),
@@ -204,6 +193,66 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The toy on the desk: the unfinished Game as it was left, on its picture,
+/// or a solved 4x4 board when there is none.
+class _HomeToy extends StatefulWidget {
+  const _HomeToy({
+    required this.save,
+    required this.picture,
+    required this.photoStore,
+  });
+
+  final SaveService save;
+  final Future<ui.Image> picture;
+  final PhotoStore photoStore;
+
+  @override
+  State<_HomeToy> createState() => _HomeToyState();
+}
+
+class _HomeToyState extends State<_HomeToy> {
+  String? _photoId;
+  Future<ui.Image>? _photo;
+
+  /// Reads a Photo once, not on every rebuild.
+  Future<ui.Image> _pictureFor(String? photoId) {
+    if (photoId == null) return widget.picture;
+    if (photoId != _photoId) {
+      _photoId = photoId;
+      _photo = widget.photoStore.read(photoId);
+    }
+    return _photo!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final save = widget.save;
+    return ListenableBuilder(
+      listenable: save,
+      builder: (context, _) {
+        final unfinished = save.latestUnfinished;
+        final game = unfinished?.game;
+        final board = game?.board ?? BoardState.solved(4);
+        return FutureBuilder(
+          future: _pictureFor(unfinished?.photoId),
+          builder: (context, snapshot) => ToyShell(
+            color: save.settings.shellColor,
+            size: board.size,
+            scratches: save.settings.scratches,
+            preview: RawImage(image: snapshot.data, fit: BoxFit.cover),
+            board: BoardView(
+              board: board,
+              image: snapshot.data,
+              jitterSeed: game?.seed ?? 0,
+              onSlide: (_) => 0,
+            ),
+          ),
+        );
+      },
     );
   }
 }
