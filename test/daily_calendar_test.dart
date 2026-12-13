@@ -9,6 +9,7 @@ import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/daily/daily_calendar.dart';
 
 import 'fake_file_store.dart';
+import 'fake_photo_store.dart';
 
 void main() {
   // Solved on Nov 20, Dec 10 and Dec 13. The Streak reset after Nov 20, so
@@ -51,6 +52,7 @@ void main() {
         router: buildRouter(
           picture: Completer<ui.Image>().future,
           save: save,
+          photoStore: FakePhotoStore(),
           now: () => today,
         ),
       ),
