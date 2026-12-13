@@ -65,7 +65,7 @@ void main() {
       throwsFormatException,
     );
     expect(
-      () => Game.fromJson({...json, 'shuffleVersion': 2}),
+      () => Game.fromJson({...json, 'shuffleVersion': 1}),
       throwsFormatException,
     );
   });
@@ -73,10 +73,10 @@ void main() {
   test('the Game is solved once every tile is home', () {
     final game = Game.fromJson({
       ...newGame().toJson(),
-      'tiles': [0, 1, 2, 3, 4, 5, 6, 8, 7],
+      'tiles': [0, 2, 1, 3, 4, 5, 6, 7, 8],
     });
     expect(game.isSolved, isFalse);
-    game.slide(8);
+    game.slide(2);
     expect(game.isSolved, isTrue);
   });
 }

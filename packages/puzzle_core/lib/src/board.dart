@@ -1,12 +1,13 @@
 /// An N×N board with one empty space.
 ///
 /// Cells are indexed row by row from the top-left. Tile `i` belongs at cell
-/// `i`; the value [blank] marks the empty space, which belongs at the last cell.
+/// `i`; the value [blank] marks the empty space, which belongs at the top-right
+/// cell, `size - 1`. Its tile waits in the Parking slot (docs/adr/0002).
 class BoardState {
   BoardState.solved(this.size)
     : assert(size >= 2),
       _tiles = List.generate(size * size, (i) => i),
-      _blankIndex = size * size - 1;
+      _blankIndex = size - 1;
 
   /// Builds a board from saved [tiles]. Throws [FormatException] unless
   /// [tiles] holds every value from 0 to size² - 1 exactly once.
@@ -18,7 +19,7 @@ class BoardState {
     if (tiles.any((t) => t < 0 || t >= count)) {
       throw const FormatException('Invalid board');
     }
-    return BoardState._(size, List.of(tiles), tiles.indexOf(count - 1));
+    return BoardState._(size, List.of(tiles), tiles.indexOf(size - 1));
   }
 
   BoardState._(this.size, this._tiles, this._blankIndex);
@@ -28,7 +29,7 @@ class BoardState {
   int _blankIndex;
 
   /// The value that marks the empty space.
-  int get blank => size * size - 1;
+  int get blank => size - 1;
 
   /// The cell that is empty now.
   int get blankIndex => _blankIndex;

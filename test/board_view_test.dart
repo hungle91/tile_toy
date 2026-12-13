@@ -42,10 +42,10 @@ void main() {
     tester,
   ) async {
     await pumpBoard(tester);
-    await tester.tapAt(const Offset(50, 250));
+    await tester.tapAt(const Offset(50, 50));
     await tester.pumpAndSettle();
     expect(moves, 2);
-    expect(board.tiles, [0, 1, 2, 3, 4, 5, 8, 6, 7]);
+    expect(board.tiles, [2, 0, 1, 3, 4, 5, 6, 7, 8]);
     expect(stuck, 0);
   });
 
@@ -53,7 +53,7 @@ void main() {
     tester,
   ) async {
     await pumpBoard(tester);
-    await tester.tapAt(const Offset(50, 50));
+    await tester.tapAt(const Offset(50, 250));
     await tester.pumpAndSettle();
     expect(moves, 0);
     expect(stuck, 1);
@@ -64,19 +64,19 @@ void main() {
     tester,
   ) async {
     await pumpBoard(tester);
-    // Cell 5 is above the empty space. Drag it down slowly, 30 px of travel
+    // Cell 5 is below the empty space. Drag it up slowly, 30 px of travel
     // after the touch slop: not enough.
     var gesture = await tester.startGesture(const Offset(250, 150));
-    await gesture.moveBy(const Offset(0, 25));
-    await gesture.moveBy(const Offset(0, 30));
+    await gesture.moveBy(const Offset(0, -25));
+    await gesture.moveBy(const Offset(0, -30));
     await tester.pump(const Duration(seconds: 1));
     await gesture.up();
     await tester.pumpAndSettle();
     expect(moves, 0);
 
     gesture = await tester.startGesture(const Offset(250, 150));
-    await gesture.moveBy(const Offset(0, 25));
-    await gesture.moveBy(const Offset(0, 70));
+    await gesture.moveBy(const Offset(0, -25));
+    await gesture.moveBy(const Offset(0, -70));
     await tester.pump(const Duration(seconds: 1));
     await gesture.up();
     await tester.pumpAndSettle();
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('a drag away from the empty space does nothing', (tester) async {
     await pumpBoard(tester);
-    await tester.dragFrom(const Offset(250, 150), const Offset(0, -90));
+    await tester.dragFrom(const Offset(250, 150), const Offset(0, 90));
     await tester.pumpAndSettle();
     expect(moves, 0);
   });
@@ -102,7 +102,7 @@ void main() {
         ),
       ),
     );
-    await tester.tapAt(const Offset(50, 250));
+    await tester.tapAt(const Offset(50, 50));
     await tester.pumpAndSettle();
   });
 
