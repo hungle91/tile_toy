@@ -1,0 +1,242 @@
+[
+  {
+    "id": "journey_2_01",
+    "imageId": "journey_21",
+    "size": 4,
+    "seed": 2818538374,
+    "shuffleMoves": 40,
+    "par": 38
+  },
+  {
+    "id": "journey_2_02",
+    "imageId": "journey_22",
+    "size": 4,
+    "seed": 2801760755,
+    "shuffleMoves": 46,
+    "par": 38
+  },
+  {
+    "id": "journey_2_03",
+    "imageId": "journey_23",
+    "size": 4,
+    "seed": 2784983136,
+    "shuffleMoves": 51,
+    "par": 23
+  },
+  {
+    "id": "journey_2_04",
+    "imageId": "journey_24",
+    "size": 4,
+    "seed": 2902426469,
+    "shuffleMoves": 57,
+    "par": 35
+  },
+  {
+    "id": "journey_2_05",
+    "imageId": "journey_25",
+    "size": 4,
+    "seed": 2885648850,
+    "shuffleMoves": 62,
+    "par": 46
+  },
+  {
+    "id": "journey_2_06",
+    "imageId": "journey_26",
+    "size": 4,
+    "seed": 2868871232,
+    "shuffleMoves": 68,
+    "par": 32
+  },
+  {
+    "id": "journey_2_07",
+    "imageId": "journey_27",
+    "size": 4,
+    "seed": 2852093612,
+    "shuffleMoves": 73,
+    "par": 37
+  },
+  {
+    "id": "journey_2_08",
+    "imageId": "journey_28",
+    "size": 4,
+    "seed": 2969536945,
+    "shuffleMoves": 79,
+    "par": 41
+  },
+  {
+    "id": "journey_2_09",
+    "imageId": "journey_29",
+    "size": 4,
+    "seed": 2952759326,
+    "shuffleMoves": 84,
+    "par": 46
+  },
+  {
+    "id": "journey_2_10",
+    "imageId": "journey_30",
+    "size": 4,
+    "seed": 758103938,
+    "shuffleMoves": 90,
+    "par": 42
+  },
+  {
+    "id": "journey_2_11",
+    "imageId": "journey_31",
+    "size": 4,
+    "seed": 774881557,
+    "shuffleMoves": 95,
+    "par": 45
+  },
+  {
+    "id": "journey_2_12",
+    "imageId": "journey_32",
+    "size": 4,
+    "seed": 724548700,
+    "shuffleMoves": 101,
+    "par": 43
+  },
+  {
+    "id": "journey_2_13",
+    "imageId": "journey_33",
+    "size": 4,
+    "seed": 741326319,
+    "shuffleMoves": 106,
+    "par": 40
+  },
+  {
+    "id": "journey_2_14",
+    "imageId": "journey_34",
+    "size": 4,
+    "seed": 690993462,
+    "shuffleMoves": 112,
+    "par": 48
+  },
+  {
+    "id": "journey_2_15",
+    "imageId": "journey_35",
+    "size": 4,
+    "seed": 707771081,
+    "shuffleMoves": 117,
+    "par": 47
+  },
+  {
+    "id": "journey_2_16",
+    "imageId": "journey_36",
+    "size": 4,
+    "seed": 657438224,
+    "shuffleMoves": 123,
+    "par": 55
+  },
+  {
+    "id": "journey_2_17",
+    "imageId": "journey_37",
+    "size": 4,
+    "seed": 674215843,
+    "shuffleMoves": 128,
+    "par": 48
+  },
+  {
+    "id": "journey_2_18",
+    "imageId": "journey_38",
+    "size": 4,
+    "seed": 892324890,
+    "shuffleMoves": 134,
+    "par": 54
+  },
+  {
+    "id": "journey_2_19",
+    "imageId": "journey_39",
+    "size": 4,
+    "seed": 909102509,
+    "shuffleMoves": 139,
+    "par": 51
+  },
+  {
+    "id": "journey_2_20",
+    "imageId": "journey_40",
+    "size": 4,
+    "seed": 2804723193,
+    "shuffleMoves": 145,
+    "par": 45
+  },
+  {
+    "id": "journey_2_21",
+    "imageId": "journey_01",
+    "size": 4,
+    "seed": 2787945574,
+    "shuffleMoves": 150,
+    "par": 46
+  },
+  {
+    "id": "journey_2_22",
+    "imageId": "journey_02",
+    "size": 4,
+    "seed": 2771167955,
+    "shuffleMoves": 156,
+    "par": 54
+  },
+  {
+    "id": "journey_2_23",
+    "imageId": "journey_03",
+    "size": 4,
+    "seed": 2754390336,
+    "shuffleMoves": 161,
+    "par": 53
+  },
+  {
+    "id": "journey_2_24",
+    "imageId": "journey_04",
+    "size": 4,
+    "seed": 2871833669,
+    "shuffleMoves": 167,
+    "par": 55
+  },
+  {
+    "id": "journey_2_25",
+    "imageId": "journey_05",
+    "size": 4,
+    "seed": 2855056050,
+    "shuffleMoves": 172,
+    "par": 52
+  },
+  {
+    "id": "journey_2_26",
+    "imageId": "journey_06",
+    "size": 4,
+    "seed": 2838278431,
+    "shuffleMoves": 178,
+    "par": 58
+  },
+  {
+    "id": "journey_2_27",
+    "imageId": "journey_07",
+    "size": 4,
+    "seed": 2821500812,
+    "shuffleMoves": 183,
+    "par": 53
+  },
+  {
+    "id": "journey_2_28",
+    "imageId": "journey_08",
+    "size": 4,
+    "seed": 2938944145,
+    "shuffleMoves": 189,
+    "par": 51
+  },
+  {
+    "id": "journey_2_29",
+    "imageId": "journey_09",
+    "size": 4,
+    "seed": 2922166526,
+    "shuffleMoves": 194,
+    "par": 46
+  },
+  {
+    "id": "journey_2_30",
+    "imageId": "journey_10",
+    "size": 4,
+    "seed": 2703910384,
+    "shuffleMoves": 200,
+    "par": 50
+  }
+]

@@ -1,14 +1,51 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'board.dart';
 
 /// A shortest solution of [board], counted in Moves: the cell to Slide at
 /// each Move, always one tile at a time. Null when the board cannot be solved.
 ///
-/// A* with Manhattan distance. Only for boards up to 3x3; larger ones have
-/// too many states to search this way.
-List<int>? solveOptimal(BoardState board) {
-  if (board.size > 3) {
-    throw ArgumentError('solveOptimal handles boards up to 3x3');
+/// Throws [TimeoutException] when the search takes longer than [timeLimit],
+/// so a solution is never partial. Without a limit the hardest 4x4 boards
+/// take minutes.
+///
+/// Boards up to 3x3 use A* with Manhattan distance. 4x4 uses IDA* with
+/// Manhattan distance plus linear conflict. Larger boards have too many
+/// states to search this way.
+List<int>? solveOptimal(BoardState board, {Duration? timeLimit}) {
+  if (board.size > 4) {
+    throw ArgumentError('solveOptimal handles boards up to 4x4');
   }
+  if (!_isSolvable(board)) return null;
+  final clock = Stopwatch()..start();
+  void checkTime() {
+    if (timeLimit != null && clock.elapsed >= timeLimit) {
+      throw TimeoutException('No solution within the time limit', timeLimit);
+    }
+  }
+
+  return board.size < 4
+      ? _aStar(board, checkTime)
+      : _IdaStar(board, checkTime).solve();
+}
+
+/// Every Move swaps the empty space with one tile and takes it one cell
+/// nearer to or farther from its home. So the number of pairs out of order
+/// plus that distance stays even on every board the solved one can reach,
+/// and those are half of all boards.
+bool _isSolvable(BoardState board) {
+  final cells = board.size * board.size;
+  var parity = board.blankIndex ~/ board.size + board.blankIndex % board.size;
+  for (var i = 0; i < cells; i++) {
+    for (var j = i + 1; j < cells; j++) {
+      if (board[i] > board[j]) parity++;
+    }
+  }
+  return parity.isEven;
+}
+
+List<int> _aStar(BoardState board, void Function() checkTime) {
   String keyOf(BoardState b) => b.tiles.join();
 
   final startKey = keyOf(board);
@@ -19,12 +56,10 @@ List<int>? solveOptimal(BoardState board) {
   final open = <int, List<BoardState>>{
     board.manhattanDistance: [board],
   };
-  var pending = 1;
-  for (var estimate = board.manhattanDistance; pending > 0; estimate++) {
+  for (var estimate = board.manhattanDistance; ; estimate++) {
     final bucket = open[estimate];
     while (bucket != null && bucket.isNotEmpty) {
       final current = bucket.removeLast();
-      pending--;
       final key = keyOf(current);
       final moves = cost[key]!;
       if (moves + current.manhattanDistance != estimate) continue;
@@ -35,6 +70,7 @@ List<int>? solveOptimal(BoardState board) {
         }
         return solution.reversed.toList();
       }
+      checkTime();
       for (var cell = 0; cell < current.size * current.size; cell++) {
         if (current.slideLength(cell) != 1) continue;
         final next = current.copy()..slide(cell);
@@ -44,9 +80,151 @@ List<int>? solveOptimal(BoardState board) {
         cost[nextKey] = moves + 1;
         cameFrom[nextKey] = (key, cell);
         (open[moves + 1 + next.manhattanDistance] ??= []).add(next);
-        pending++;
       }
     }
   }
-  return null;
+}
+
+/// IDA*: depth-first searches under a rising bound on Moves so far +
+/// estimate, so memory stays small however many boards are visited.
+class _IdaStar {
+  _IdaStar(this.board, this.checkTime)
+    : size = board.size,
+      cells = board.size * board.size,
+      blank = board.blank,
+      tiles = Uint8List.fromList(board.tiles),
+      neighbors = _neighbors(board.size),
+      homeInLine = _homeInLine(board.size),
+      conflicts = _conflicts(board.size);
+
+  final BoardState board;
+  final void Function() checkTime;
+  final int size;
+  final int cells;
+  final int blank;
+  final Uint8List tiles;
+  final List<Uint8List> neighbors;
+
+  /// Per line (rows, then columns) and tile: the tile's home position in that
+  /// line, or [size] when the tile belongs elsewhere or is the empty space.
+  final Uint8List homeInLine;
+
+  /// Linear conflict of a line, keyed by the [homeInLine] of its cells as
+  /// digits in base size + 1.
+  final Uint8List conflicts;
+
+  final solution = <int>[];
+  var bound = 0;
+  var nextBound = 0;
+  var visited = 0;
+
+  List<int> solve() {
+    var estimate = board.manhattanDistance;
+    for (var line = 0; line < 2 * size; line++) {
+      estimate += conflict(line);
+    }
+    nextBound = estimate;
+    do {
+      bound = nextBound;
+      nextBound = 1 << 30;
+    } while (!search(0, estimate, board.blankIndex, -1));
+    return solution.reversed.toList();
+  }
+
+  /// Whether the board with [empty] as its empty space, reached in [moves]
+  /// Moves from the cell [previous], can be solved within [bound].
+  bool search(int moves, int estimate, int empty, int previous) {
+    if (moves + estimate > bound) {
+      if (moves + estimate < nextBound) nextBound = moves + estimate;
+      return false;
+    }
+    if (estimate == 0) return true;
+    if ((visited++ & 0xFFF) == 0) checkTime();
+    for (final cell in neighbors[empty]) {
+      if (cell == previous) continue;
+      final tile = tiles[cell];
+      final vertical = (cell - empty).abs() == size;
+      final home = vertical ? tile ~/ size : tile % size;
+      final from = vertical ? cell ~/ size : cell % size;
+      final to = vertical ? empty ~/ size : empty % size;
+      var next = estimate + (to - home).abs() - (from - home).abs();
+      // Only the tile's home row or column can gain or lose a conflict, and
+      // only when the tile enters or leaves it.
+      final line = vertical ? home : size + home;
+      final crossesHome = home == from || home == to;
+      if (crossesHome) next -= conflict(line);
+      tiles[empty] = tile;
+      tiles[cell] = blank;
+      if (crossesHome) next += conflict(line);
+      final found = search(moves + 1, next, cell, empty);
+      tiles[cell] = tile;
+      tiles[empty] = blank;
+      if (found) {
+        solution.add(cell);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  int conflict(int line) {
+    final step = line < size ? 1 : size;
+    var cell = line < size ? line * size : line - size;
+    var key = 0;
+    for (var i = 0; i < size; i++, cell += step) {
+      key = key * (size + 1) + homeInLine[line * cells + tiles[cell]];
+    }
+    return conflicts[key];
+  }
+
+  static List<Uint8List> _neighbors(int size) => [
+    for (var cell = 0; cell < size * size; cell++)
+      Uint8List.fromList([
+        if (cell >= size) cell - size,
+        if (cell < size * (size - 1)) cell + size,
+        if (cell % size > 0) cell - 1,
+        if (cell % size < size - 1) cell + 1,
+      ]),
+  ];
+
+  static Uint8List _homeInLine(int size) {
+    final cells = size * size;
+    final homes = Uint8List(2 * size * cells)
+      ..fillRange(0, 2 * size * cells, size);
+    for (var tile = 0; tile < cells - 1; tile++) {
+      homes[(tile ~/ size) * cells + tile] = tile % size;
+      homes[(size + tile % size) * cells + tile] = tile ~/ size;
+    }
+    return homes;
+  }
+
+  /// Two Moves for every tile that has to leave its home line to let another
+  /// pass: all the line's own tiles but the most that are already in order.
+  static Uint8List _conflicts(int size) {
+    var keys = 1;
+    for (var i = 0; i < size; i++) {
+      keys *= size + 1;
+    }
+    final conflicts = Uint8List(keys);
+    for (var key = 0; key < keys; key++) {
+      // For each of the line's own tiles, read from the last cell back to
+      // the first: how many tiles from it onward are in order with it.
+      final homes = <int>[];
+      final inOrder = <int>[];
+      var most = 0;
+      for (var rest = key, i = 0; i < size; i++, rest ~/= size + 1) {
+        final home = rest % (size + 1);
+        if (home == size) continue;
+        var count = 1;
+        for (var j = 0; j < homes.length; j++) {
+          if (homes[j] > home && inOrder[j] >= count) count = inOrder[j] + 1;
+        }
+        homes.add(home);
+        inOrder.add(count);
+        if (count > most) most = count;
+      }
+      conflicts[key] = 2 * (homes.length - most);
+    }
+    return conflicts;
+  }
 }
