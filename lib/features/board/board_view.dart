@@ -343,7 +343,7 @@ class _BoardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size canvasSize) {
     final cell = canvasSize.width / size;
-    final blank = size * size - 1;
+    final blank = size - 1;
     final picture = image;
 
     for (var index = 0; index < tiles.length; index++) {

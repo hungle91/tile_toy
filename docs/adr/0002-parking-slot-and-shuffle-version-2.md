@@ -10,12 +10,13 @@ This changes where the Shuffle starts, so it changes every Puzzle. The Shuffle b
 
 - **A board of N²+1 cells with the slot as a cell**: rejected because it adds rules (a cell only one tile can reach, a legal Move that is never useful) and gives the same play.
 - **Keep version 1 next to version 2**: rejected because nothing shipped, so version 1 would be dead code with golden vectors nobody can reach.
-- **Change `_isSolvable`, IDA* and the row-by-row solver to rest at the top-right**: rejected because the three of them assume the empty space rests at the last cell in several places. We flip the board instead.
+- **Flip the board top to bottom around the solvers and keep their code**: rejected during #53. `BoardState` marks the empty space by the value `size - 1`, so a flipped board would mark the wrong tile as empty; the solvers would need their own board type. Their assumptions turned out to sit in three places, which we changed instead.
 
 ## Consequences
 
-- Both public solvers flip the board top to bottom, solve it, and map each cell of the solution back. The flip is `f(cell) = (size - 1 - cell ~/ size) * size + cell % size`. It sends cell `size - 1` to the last cell and is its own inverse, so the flipped board is `[for c in cells: f(tiles[f(c)])]`.
-- The row-by-row solver then fills the bottom row and the left column first. The anti-frustration tip follows it.
+- The solvers aim at the top-right empty space directly: `_isSolvable` measures the empty space's distance from the top-right cell, IDA*'s linear conflict skips `board.blank`, and the row-by-row solver leaves the 3x3 corner around the top-right cell for the optimal solver.
+- The row-by-row solver therefore fills the bottom row and the left column first. The anti-frustration tip follows it.
+- Tests that pin boards written for the empty space at the last cell mirror them top to bottom with `f(cell) = (size - 1 - cell ~/ size) * size + cell % size`, as `[for c in cells: f(tiles[f(c)])]`. The mirror keeps optimal lengths.
 - The parity of a solvable board is measured from the top-right corner.
 - Every Journey Level's seed and Par change, and every Daily Puzzle changes. The Level files are regenerated.
 - Two Blanks (1.2) needs a redesign before 1.1 design work starts, because two empty spaces do not map onto one Parking slot.

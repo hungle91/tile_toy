@@ -3,11 +3,11 @@ import 'dart:math' show min;
 import 'board.dart';
 import 'random.dart';
 
-/// Version of the frozen Shuffle algorithm. See docs/adr/0001.
+/// Version of the frozen Shuffle algorithm. See docs/adr/0001 and 0002.
 ///
 /// Any change to the generator, to how a Move is picked or to the reseed rule
 /// needs a new version here, and the old one must keep working.
-const int shuffleVersion = 1;
+const int shuffleVersion = 2;
 
 /// The starting board of a Puzzle: [shuffleMoves] random legal Moves from the
 /// solved board, never undoing the previous Move.

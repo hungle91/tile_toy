@@ -150,8 +150,11 @@ void main() {
         reason: '${level['id']}',
       );
     }
-    // Both happen: short Shuffles beat the solver, long ones do not.
-    expect(stage3.first['par'], stage3.first['shuffleMoves']);
+    // Both happen: some short Shuffles beat the solver, long ones do not.
+    expect(
+      stage3.any((level) => level['par'] == level['shuffleMoves']),
+      isTrue,
+    );
     expect(stage3.last['par'], lessThan(stage3.last['shuffleMoves'] as int));
   });
 

@@ -37,11 +37,20 @@ Map<String, int> optimalLengths(int size, {int? maxDepth}) {
 BoardState boardFromKey(int size, String key) =>
     BoardState.fromTiles(size, key.split(',').map(int.parse).toList());
 
+/// Mirrors a board given with the empty space resting at the last cell top to
+/// bottom, so it rests at the top-right cell. Optimal lengths do not change.
+BoardState flipped(int size, List<int> tiles) {
+  int flip(int cell) => (size - 1 - cell ~/ size) * size + cell % size;
+  return BoardState.fromTiles(size, [
+    for (var cell = 0; cell < size * size; cell++) flip(tiles[flip(cell)]),
+  ]);
+}
+
 /// A board from Korf's 1985 list of 15-puzzle instances. His solved board has
-/// the empty space first; half a turn gives the solved board used here.
+/// the empty space first; half a turn rests it at the last cell.
 BoardState korfBoard(String tiles) {
   final korf = tiles.split(' ').map(int.parse).toList();
-  return BoardState.fromTiles(4, [
+  return flipped(4, [
     for (var cell = 0; cell < 16; cell++) 15 - korf[15 - cell],
   ]);
 }
@@ -94,7 +103,7 @@ void main() {
       [7, 5, 6, 1, 4, 3, 2, 8, 0],
       [5, 3, 6, 7, 4, 8, 2, 1, 0],
     ]) {
-      expect(solveOptimal(BoardState.fromTiles(3, tiles)), hasLength(31));
+      expect(solveOptimal(flipped(3, tiles)), hasLength(31));
     }
   });
 
@@ -126,7 +135,7 @@ void main() {
     for (final solvable in [
       BoardState.solved(3),
       BoardState.solved(4),
-      // The empty space is not in the bottom row.
+      // The empty space is not in the top row.
       korfBoard('14 13 15 7 11 12 9 5 6 0 2 1 4 8 10 3'),
     ]) {
       final board = withTwoTilesSwapped(solvable);
@@ -145,7 +154,7 @@ void main() {
 
   test('with no time at all, every unsolved board times out', () {
     for (final size in [3, 4]) {
-      final board = BoardState.solved(size)..slide(size * size - 2);
+      final board = BoardState.solved(size)..slide(size - 2);
       expect(
         () => solveOptimal(board, timeLimit: Duration.zero),
         throwsA(isA<TimeoutException>()),
@@ -187,9 +196,9 @@ void main() {
   });
 
   test('up to 3x3 the row-by-row solver gives a shortest solution', () {
-    expect(solveRowByRow(BoardState.solved(2)..slide(2)), [3]);
+    expect(solveRowByRow(BoardState.solved(2)..slide(3)), [1]);
     expect(
-      solveRowByRow(BoardState.fromTiles(3, [7, 5, 6, 1, 4, 3, 2, 8, 0])),
+      solveRowByRow(flipped(3, [7, 5, 6, 1, 4, 3, 2, 8, 0])),
       hasLength(31),
     );
   });

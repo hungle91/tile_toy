@@ -12,10 +12,10 @@ GameController controllerFor(Game game) =>
 
 Game shuffled() => Game.start(size: 3, seed: 7, shuffleMoves: 40);
 
-/// Two Moves from solved: the empty space is at the bottom-left.
+/// Two Moves from solved: the empty space is at the top-left.
 Game almostSolved() => Game.fromJson({
   ...shuffled().toJson(),
-  'tiles': [0, 1, 2, 3, 4, 5, 8, 6, 7],
+  'tiles': [2, 0, 1, 3, 4, 5, 6, 7, 8],
 });
 
 /// A legal Slide that is not the one at [next], the hinted cell by default.
