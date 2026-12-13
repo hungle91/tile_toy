@@ -20,7 +20,7 @@ class RaisedButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final RaisedButtonVariant variant;
-  final IconData? icon;
+  final Widget? icon;
 
   @override
   State<RaisedButton> createState() => _RaisedButtonState();
@@ -106,7 +106,10 @@ class _RaisedButtonState extends State<RaisedButton> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (widget.icon != null) ...[
-                          Icon(widget.icon, color: on),
+                          IconTheme(
+                            data: IconThemeData(color: on, size: AppSize.icon),
+                            child: widget.icon!,
+                          ),
                           const SizedBox(width: AppSpace.s2),
                         ],
                         Flexible(

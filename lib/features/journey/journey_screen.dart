@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/star_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/new_game_dialog.dart';
@@ -195,11 +196,7 @@ class LevelTile extends StatelessWidget {
                           child: RawImage(image: image, fit: BoxFit.cover),
                         ),
                         if (locked)
-                          const Icon(
-                            Icons.lock_rounded,
-                            size: AppSize.iconArtSmall,
-                            color: AppColors.text,
-                          )
+                          const ArtIcon(Art.lock, size: AppSize.iconArtSmall)
                         else
                           Align(
                             alignment: AlignmentDirectional.topStart,

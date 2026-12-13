@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import 'art_icon.dart';
 
 /// Three stars, [stars] of them earned. [label] says the count in words, so
 /// color is not the only signal.
@@ -69,17 +70,12 @@ class _StarRowState extends State<StarRow> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget _star(Color face, Color edge) => Stack(
-    alignment: Alignment.center,
-    children: [
-      Icon(Icons.star_rounded, size: widget.size, color: edge),
-      Icon(Icons.star_rounded, size: widget.size * 0.76, color: face),
-    ],
-  );
+  Widget _star({Color? tint}) =>
+      ArtIcon(Art.star, size: widget.size, tint: tint);
 
   @override
   Widget build(BuildContext context) {
-    final earned = _star(AppColors.star, AppColors.starEdge);
+    final earned = _star();
     return Semantics(
       label: widget.label,
       excludeSemantics: true,
@@ -89,7 +85,7 @@ class _StarRowState extends State<StarRow> with SingleTickerProviderStateMixin {
           for (var i = 0; i < _count; i++)
             Stack(
               children: [
-                _star(AppColors.starEmpty, AppColors.starEmpty),
+                _star(tint: AppColors.starEmpty),
                 if (i < widget.stars)
                   if (!widget.animate)
                     earned

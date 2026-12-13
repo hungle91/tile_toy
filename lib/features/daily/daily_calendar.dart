@@ -6,6 +6,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../l10n/app_localizations.dart';
 import 'calendar_days.dart';
 import 'daily_image.dart';
@@ -186,9 +187,7 @@ class _DayCell extends StatelessWidget {
               const FractionallySizedBox(
                 widthFactor: 0.6,
                 heightFactor: 0.6,
-                child: FittedBox(
-                  child: Icon(Icons.ac_unit_rounded, color: AppColors.onChip),
-                ),
+                child: FittedBox(child: ArtIcon(Art.streakFreeze, size: 64)),
               ),
             Center(child: number),
           ],

@@ -9,6 +9,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
@@ -294,13 +295,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             );
             final undo = RaisedButton(
               label: l10n.undo,
-              icon: Icons.undo_rounded,
+              icon: const ArtIcon(Art.undo, size: AppSize.iconArtSmall),
               onPressed: _controller.canUndo ? _controller.undo : null,
             );
             final hintsLeft = widget.save.hintsLeft;
             final hint = RaisedButton(
               label: l10n.hint(hintsLeft),
-              icon: Icons.lightbulb_rounded,
+              icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
               onPressed: hintsLeft > 0 && _controller.canHint
                   ? _startHint
                   : null,

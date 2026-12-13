@@ -141,7 +141,7 @@ class PhotoScreen extends StatelessWidget {
                 ),
                 RaisedButton(
                   label: l10n.removePhoto,
-                  icon: Icons.delete_rounded,
+                  icon: const Icon(Icons.delete_rounded),
                   onPressed: () => _remove(context),
                 ),
               ],

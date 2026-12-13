@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 
-typedef AppTab = ({IconData icon, String label});
+typedef AppTab = ({Widget icon, String label});
 
 /// The tab bar of rounded tiles. Horizontal at the bottom of the screen, or
 /// vertical as a rail on the left of a tablet in landscape.
@@ -96,11 +96,7 @@ class _TabTile extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  tab.icon,
-                  size: AppSize.iconArtSmall,
-                  color: selected ? AppColors.text : AppColors.textMuted,
-                ),
+                tab.icon,
                 Text(
                   tab.label,
                   maxLines: 1,

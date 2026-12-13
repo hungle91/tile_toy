@@ -60,7 +60,7 @@ class AppIconButton extends StatelessWidget {
 class AppChip extends StatelessWidget {
   const AppChip({super.key, required this.icon, required this.label});
 
-  final IconData icon;
+  final Widget icon;
   final String label;
 
   @override
@@ -76,7 +76,13 @@ class AppChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpace.s1,
         children: [
-          Icon(icon, size: AppSize.chipIcon, color: AppColors.onChip),
+          IconTheme(
+            data: const IconThemeData(
+              size: AppSize.chipIcon,
+              color: AppColors.onChip,
+            ),
+            child: icon,
+          ),
           Text(label, style: AppText.label.copyWith(color: AppColors.onChip)),
         ],
       ),

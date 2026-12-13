@@ -7,6 +7,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/game_controller.dart';
@@ -57,7 +58,7 @@ class DailyScreen extends StatelessWidget {
                           children: [
                             _StreakChip(save: save),
                             AppChip(
-                              icon: Icons.ac_unit_rounded,
+                              icon: const ArtIcon(Art.streakFreeze),
                               label: l10n.streakFreezes(save.streakFreezes),
                             ),
                           ],
@@ -194,7 +195,7 @@ class _StreakChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppChip(
-    icon: Icons.local_fire_department_rounded,
+    icon: const ArtIcon(Art.streak),
     label: AppLocalizations.of(context)!.streakDays(save.streak),
   );
 }

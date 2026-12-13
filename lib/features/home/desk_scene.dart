@@ -1,48 +1,38 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// The corner of a wooden study desk behind the toy on Home.
-///
-/// A flat stand-in drawn in code until the illustrated scene of issue E6-4
-/// exists. Its colors belong to the illustration, so they are not tokens.
+import '../../app/theme/tokens.dart';
+
+/// The corner of a wooden study desk behind the toy on Home. It fades into
+/// the page color at the bottom, where the cards begin.
 class DeskScene extends StatelessWidget {
   const DeskScene({super.key});
 
-  static const _wall = Color(0xFFEADCC2);
-  static const _wood = Color(0xFFC99B6A);
-  static const _woodEdge = Color(0xFFA9794B);
-  static const _glass = Color(0xFFDCEFF5);
-
-  /// How much of the height the desk top takes.
-  static const _deskFraction = 0.28;
+  /// How much of the height, from the bottom, the fade covers.
+  static const _fadeFraction = 0.3;
 
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
-        const Positioned.fill(child: ColoredBox(color: _wall)),
-        // A window, low enough to clear the status bar.
-        Positioned(
-          left: 24,
-          top: 56,
-          child: Container(
-            width: 96,
-            height: 120,
-            decoration: BoxDecoration(
-              color: _glass,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _wood, width: 6),
-            ),
-          ),
+        Image.asset(
+          'assets/images/home_scene.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          excludeFromSemantics: true,
         ),
         const Align(
           alignment: Alignment.bottomCenter,
           child: FractionallySizedBox(
+            heightFactor: _fadeFraction,
             widthFactor: 1,
-            heightFactor: _deskFraction,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: _wood,
-                border: Border(top: BorderSide(color: _woodEdge, width: 6)),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00F4EBD6), AppColors.page],
+                ),
               ),
             ),
           ),

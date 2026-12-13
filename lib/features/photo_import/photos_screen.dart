@@ -127,7 +127,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
                           const SizedBox(height: AppSpace.s4),
                           RaisedButton(
                             label: l10n.addPhoto,
-                            icon: Icons.add_photo_alternate_rounded,
+                            icon: const Icon(Icons.add_photo_alternate_rounded),
                             variant: RaisedButtonVariant.primary,
                             onPressed: _busy || full ? null : _add,
                           ),

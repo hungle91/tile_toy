@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/app_tab_bar.dart';
+import '../core/widgets/art_icon.dart';
 import '../l10n/app_localizations.dart';
 import 'theme/tokens.dart';
 
@@ -19,18 +20,32 @@ class TabScaffold extends StatelessWidget {
     final rail =
         size.width >= AppLayout.railMinWidth && size.width > size.height;
 
-    // The illustrated tab icons of issue E6-4 are not made yet.
     final bar = AppTabBar(
       axis: rail ? Axis.vertical : Axis.horizontal,
       currentIndex: shell.currentIndex,
       onSelected: (index) =>
           shell.goBranch(index, initialLocation: index == shell.currentIndex),
       tabs: [
-        (icon: Icons.home_rounded, label: l10n.tabHome),
-        (icon: Icons.map_rounded, label: l10n.tabJourney),
-        (icon: Icons.calendar_month_rounded, label: l10n.tabDaily),
-        (icon: Icons.photo_library_rounded, label: l10n.tabPhotos),
-        (icon: Icons.inventory_2_rounded, label: l10n.tabToyBox),
+        (
+          icon: const ArtIcon(Art.home, size: AppSize.iconArtSmall),
+          label: l10n.tabHome,
+        ),
+        (
+          icon: const ArtIcon(Art.journey, size: AppSize.iconArtSmall),
+          label: l10n.tabJourney,
+        ),
+        (
+          icon: const ArtIcon(Art.daily, size: AppSize.iconArtSmall),
+          label: l10n.tabDaily,
+        ),
+        (
+          icon: const ArtIcon(Art.photos, size: AppSize.iconArtSmall),
+          label: l10n.tabPhotos,
+        ),
+        (
+          icon: const ArtIcon(Art.toybox, size: AppSize.iconArtSmall),
+          label: l10n.tabToyBox,
+        ),
       ],
     );
 
