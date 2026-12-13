@@ -56,6 +56,34 @@ class AppIconButton extends StatelessWidget {
   }
 }
 
+/// A small pill that states a short status. Not tappable.
+class AppChip extends StatelessWidget {
+  const AppChip({super.key, required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: AppSize.chip),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
+      decoration: const ShapeDecoration(
+        color: AppColors.chip,
+        shape: StadiumBorder(),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpace.s1,
+        children: [
+          Icon(icon, size: AppSize.chipIcon, color: AppColors.onChip),
+          Text(label, style: AppText.label.copyWith(color: AppColors.onChip)),
+        ],
+      ),
+    );
+  }
+}
+
 /// A card pill with a small icon and a number, for Moves and time.
 class Counter extends StatelessWidget {
   const Counter({

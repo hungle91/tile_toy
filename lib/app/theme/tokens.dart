@@ -141,6 +141,7 @@ abstract final class AppSize {
   static const tabBar = 72.0;
   static const progress = 12.0;
   static const chip = 24.0;
+  static const chipIcon = 16.0;
 }
 
 abstract final class AppBorder {

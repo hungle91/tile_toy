@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
@@ -10,9 +11,9 @@ import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/game_controller.dart';
 
-/// The Daily tab: Play today's Puzzle, the countdown to the next one and,
-/// once solved, today's result.
-class DailyScreen extends StatefulWidget {
+/// The Daily tab: the Streak, Play today's Puzzle, the countdown to the next
+/// one and, once solved, today's result.
+class DailyScreen extends StatelessWidget {
   const DailyScreen({super.key, required this.save, required this.now});
 
   final SaveService save;
@@ -21,10 +22,166 @@ class DailyScreen extends StatefulWidget {
   final DateTime Function() now;
 
   @override
-  State<DailyScreen> createState() => _DailyScreenState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpace.s4),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppLayout.contentMaxWidth,
+            ),
+            child: _Today(
+              save: save,
+              now: now,
+              builder: (context, today, record, countdown) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpace.s4,
+                children: [
+                  Text(l10n.dailyTitle, style: AppText.title),
+                  Wrap(
+                    spacing: AppSpace.s2,
+                    runSpacing: AppSpace.s2,
+                    children: [
+                      _StreakChip(save: save),
+                      AppChip(
+                        icon: Icons.ac_unit_rounded,
+                        label: l10n.streakFreezes(save.streakFreezes),
+                      ),
+                    ],
+                  ),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpace.s3,
+                      children: [
+                        if (record != null) ...[
+                          Text(l10n.dailySolved, style: AppText.heading),
+                          Row(
+                            spacing: AppSpace.s2,
+                            children: [
+                              Counter(
+                                icon: Icons.swipe_rounded,
+                                label: l10n.moves,
+                                value: '${record.moves}',
+                              ),
+                              Counter(
+                                icon: Icons.timer_rounded,
+                                label: l10n.time,
+                                value: formatElapsed(record.time),
+                              ),
+                            ],
+                          ),
+                          Text(l10n.dailyFirstSolve, style: AppText.caption),
+                        ],
+                        RaisedButton(
+                          label: record == null ? l10n.play : l10n.replay,
+                          variant: RaisedButtonVariant.primary,
+                          onPressed: () => context.push('/daily/$today'),
+                        ),
+                        Text(
+                          countdown,
+                          style: AppText.caption,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _DailyScreenState extends State<DailyScreen> {
+/// The Daily card on Home: the Streak, the countdown and Play, or today's
+/// result once the Daily Puzzle is solved.
+class DailyCard extends StatelessWidget {
+  const DailyCard({super.key, required this.save, required this.now});
+
+  final SaveService save;
+  final DateTime Function() now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppCard(
+      child: _Today(
+        save: save,
+        now: now,
+        builder: (context, today, record, countdown) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: AppSpace.s2,
+              children: [
+                Expanded(child: Text(l10n.dailyTitle, style: AppText.heading)),
+                _StreakChip(save: save),
+              ],
+            ),
+            const SizedBox(height: AppSpace.s1),
+            if (record != null)
+              Text(
+                l10n.dailyResult(record.moves, formatElapsed(record.time)),
+                style: AppText.caption,
+              ),
+            Text(countdown, style: AppText.caption),
+            const SizedBox(height: AppSpace.s4),
+            if (record == null)
+              RaisedButton(
+                label: l10n.play,
+                onPressed: () => context.push('/daily/$today'),
+              )
+            else
+              RaisedButton(
+                label: l10n.seeResult,
+                onPressed: () => context.go('/daily'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StreakChip extends StatelessWidget {
+  const _StreakChip({required this.save});
+
+  final SaveService save;
+
+  @override
+  Widget build(BuildContext context) => AppChip(
+    icon: Icons.local_fire_department_rounded,
+    label: AppLocalizations.of(context)!.streakDays(save.streak),
+  );
+}
+
+/// Builds with today's date, its Daily record and the countdown to the next
+/// Daily Puzzle. Rebuilds every second and when the save changes, so the
+/// date moves on at midnight.
+class _Today extends StatefulWidget {
+  const _Today({required this.save, required this.now, required this.builder});
+
+  final SaveService save;
+  final DateTime Function() now;
+  final Widget Function(
+    BuildContext context,
+    String today,
+    DailyRecord? record,
+    String countdown,
+  )
+  builder;
+
+  @override
+  State<_Today> createState() => _TodayState();
+}
+
+class _TodayState extends State<_Today> {
   late final Timer _tick;
 
   @override
@@ -40,79 +197,21 @@ class _DailyScreenState extends State<DailyScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final now = widget.now();
-    final today = dateKey(now);
-    final untilNext = DateTime(
-      now.year,
-      now.month,
-      now.day + 1,
-    ).difference(now);
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpace.s4),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppLayout.contentMaxWidth,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpace.s4,
-              children: [
-                Text(l10n.dailyTitle, style: AppText.title),
-                AppCard(
-                  child: ListenableBuilder(
-                    listenable: widget.save,
-                    builder: (context, _) {
-                      final record = widget.save.dailyRecord(today);
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpace.s3,
-                        children: [
-                          if (record != null) ...[
-                            Text(l10n.dailySolved, style: AppText.heading),
-                            Row(
-                              spacing: AppSpace.s2,
-                              children: [
-                                Counter(
-                                  icon: Icons.swipe_rounded,
-                                  label: l10n.moves,
-                                  value: '${record.moves}',
-                                ),
-                                Counter(
-                                  icon: Icons.timer_rounded,
-                                  label: l10n.time,
-                                  value: formatElapsed(record.time),
-                                ),
-                              ],
-                            ),
-                            Text(l10n.dailyFirstSolve, style: AppText.caption),
-                          ],
-                          RaisedButton(
-                            label: record == null ? l10n.play : l10n.replay,
-                            variant: RaisedButtonVariant.primary,
-                            onPressed: () => context.push('/daily/$today'),
-                          ),
-                          Text(
-                            l10n.nextPuzzleIn(formatCountdown(untilNext)),
-                            style: AppText.caption,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.save,
+    builder: (context, _) {
+      final now = widget.now();
+      final today = dateKey(now);
+      final next = DateTime(now.year, now.month, now.day + 1);
+      return widget.builder(
+        context,
+        today,
+        widget.save.dailyRecord(today),
+        AppLocalizations.of(context)!
+            .nextPuzzleIn(formatCountdown(next.difference(now))),
+      );
+    },
+  );
 }
 
 /// Time left as hh:mm:ss.

@@ -167,7 +167,7 @@ Rules:
 - **Spacing** uses a 4 px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48. Card padding is 16; the gap between cards is 16; screen margin is 16.
 - **Radius**: thumbnails 16, tab tiles 20, cards 24, sheets 28, buttons and chips fully round.
 - **Depth**: a card has a 1 px `outline` border and one shadow (0, 4, blur 12, `shadow`). A button has no shadow; its 4 px bottom edge gives it height. Nothing else casts a shadow.
-- **Sizes**: button 48 high plus the edge, small button 40, illustrated icon 40 (28 inline), Material icon 24, tab bar 72, progress bar 12, chip 24.
+- **Sizes**: button 48 high plus the edge, small button 40, illustrated icon 40 (28 inline), Material icon 24, tab bar 72, progress bar 12, chip 24 with a 16 icon.
 
 ## 8. Navigation and layout
 

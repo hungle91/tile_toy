@@ -50,6 +50,10 @@ void main() {
     await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
     await save.saveGame(Mode.quickPlay, playedGame(seed: 2));
     expect(files.log, [
+      // The first launch saves the date the Streak is checked from.
+      'write save.json.tmp',
+      'rename save.json.tmp save.json',
+      'write save.json.bak',
       'write save.json.tmp',
       'rename save.json.tmp save.json',
       'write save.json.bak',
@@ -310,5 +314,121 @@ void main() {
     expect(nextDay.unfinished(Mode.daily), isNull);
     expect(nextDay.dailyDate, isNull);
     expect(nextDay.latestUnfinished, isNull);
+  });
+
+  test('solving day after day builds a Streak; a freeze covers a missed '
+      'day and is saved; without one the Streak is 0', () async {
+    final files = FakeFileStore();
+    // A Sunday.
+    var now = DateTime(2026, 12, 13, 9);
+    Future<void> solveToday(SaveService save) => save.recordDaily(
+      dateKey(now),
+      moves: 80,
+      time: const Duration(seconds: 90),
+    );
+
+    var save = await FileSaveService.load(files, now: () => now);
+    expect((save.streak, save.streakFreezes), (0, 0));
+    await solveToday(save);
+    expect(save.streak, 1);
+
+    // Monday adds a freeze; the app stays open into it.
+    now = DateTime(2026, 12, 14, 9);
+    expect((save.streak, save.streakFreezes), (1, 1));
+
+    // Monday was missed: opened again on Tuesday, the freeze covered it.
+    now = DateTime(2026, 12, 15, 9);
+    save = await FileSaveService.load(files, now: () => now);
+    expect((save.streak, save.streakFreezes), (2, 0));
+    await solveToday(save);
+    expect(save.streak, 3);
+    final data = jsonDecode(
+      jsonDecode(files.files['save.json']!)['data'] as String,
+    ) as Map<String, dynamic>;
+    expect(data['streak'], {
+      'freezes': 0,
+      'frozen': ['2026-12-14'],
+      'checked': '2026-12-15',
+    });
+
+    // Wednesday was missed with no freeze left.
+    now = DateTime(2026, 12, 17, 9);
+    save = await FileSaveService.load(files, now: () => now);
+    expect((save.streak, save.streakFreezes), (0, 0));
+    expect(save.longestStreak, 3);
+  });
+
+  test(
+    'a Daily Game solved past midnight is not frozen as a missed day',
+    () async {
+      var now = DateTime(2026, 12, 13, 9);
+      final save = await FileSaveService.load(FakeFileStore(), now: () => now);
+      await save.recordDaily('2026-12-13', moves: 1, time: Duration.zero);
+      now = DateTime(2026, 12, 14, 23, 59);
+      await save.saveGame(Mode.daily, playedGame(), date: '2026-12-14');
+
+      now = DateTime(2026, 12, 15, 0, 5);
+      expect((save.streak, save.streakFreezes), (1, 1));
+      await save.recordDaily('2026-12-14', moves: 1, time: Duration.zero);
+      await save.clearGame(Mode.daily);
+      expect((save.streak, save.streakFreezes), (2, 1));
+    },
+  );
+
+  test('moving the clock backward keeps the Streak data', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 15, 9);
+    var save = await FileSaveService.load(files, now: () => now);
+    await save.recordDaily('2026-12-15', moves: 1, time: Duration.zero);
+
+    now = DateTime(2026, 12, 1, 9);
+    save = await FileSaveService.load(files, now: () => now);
+    expect((save.streak, save.streakFreezes), (0, 0));
+    await save.recordDaily('2026-12-01', moves: 1, time: Duration.zero);
+    expect(save.streak, 1);
+
+    now = DateTime(2026, 12, 15, 9);
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.streak, 1);
+    expect(save.dailyRecord('2026-12-15'), isNotNull);
+    expect(save.dailyRecord('2026-12-01'), isNotNull);
+  });
+
+  test('the first launch marks its date, so the next Monday adds a freeze '
+      'even when nothing else was saved', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 13, 9);
+    expect(
+      (await FileSaveService.load(files, now: () => now)).streakFreezes,
+      0,
+    );
+    now = DateTime(2026, 12, 14, 9);
+    expect(
+      (await FileSaveService.load(files, now: () => now)).streakFreezes,
+      1,
+    );
+  });
+
+  test('a save with a damaged Streak still loads', () async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files);
+    await save.saveGame(Mode.quickPlay, playedGame());
+    final file = jsonDecode(files.files['save.json']!) as Map<String, dynamic>;
+    final data = jsonDecode(file['data'] as String) as Map<String, dynamic>;
+    data['streak'] = {
+      'freezes': 9,
+      'frozen': [1, '2026-12-01'],
+      'checked': 'never',
+    };
+    final text = jsonEncode(data);
+    files.files['save.json'] = jsonEncode({
+      'version': 1,
+      'checksum': fnv1a32(text),
+      'data': text,
+    });
+
+    final restored = await FileSaveService.load(files);
+    expect(restored.unfinished(Mode.quickPlay), isNotNull);
+    expect(restored.streakFreezes, 2);
   });
 }

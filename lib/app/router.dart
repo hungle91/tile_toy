@@ -55,7 +55,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/',
                 builder: (context, state) =>
-                    HomeScreen(picture: picture, save: save),
+                    HomeScreen(picture: picture, save: save, now: now),
                 // Inside the Home tab, so the tab bar or rail stays.
                 routes: [
                   GoRoute(

@@ -127,6 +127,8 @@ void main() {
     await leaveThroughPauseMenu(tester);
     expect(find.text('3x3 · 1 Move · 0:00'), findsOneWidget);
 
+    // The Continue card pushed Quick play below the fold.
+    await tester.ensureVisible(find.text('4x4'));
     await tester.tap(find.text('4x4'));
     await tester.pumpAndSettle();
     expect(find.text('Start a new Game?'), findsOneWidget);
@@ -631,6 +633,60 @@ void main() {
     now = DateTime(2026, 12, 15, 10);
     await pumpApp(tester, files: files, now: () => now);
     expect(find.text('Continue'), findsNothing);
+  });
+
+  testWidgets('the Daily card on Home plays today\'s Puzzle and shows the '
+      'Streak; the Daily tab shows the Streak and the freezes', (tester) async {
+    // A Monday.
+    final now = DateTime(2026, 12, 14, 10);
+    final picture = await testPicture(tester);
+    await pumpApp(tester, now: () => now, picture: picture);
+    expect(find.text('0-day Streak'), findsOneWidget);
+    expect(find.text('Next Puzzle in 14:00:00'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(RaisedButton, 'Play'));
+    await tester.pumpAndSettle();
+    expect(boardView(tester).board.tiles, startDailyGame(now).board.tiles);
+    await solve(tester);
+    await tester.tap(find.text('Back to Daily'));
+    await tester.pumpAndSettle();
+    expect(find.text('1-day Streak'), findsOneWidget);
+    expect(find.text('Freezes: 0'), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('1-day Streak'), findsOneWidget);
+    expect(find.widgetWithText(RaisedButton, 'Play'), findsNothing);
+    await tester.tap(find.text('See result'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solved today'), findsOneWidget);
+  });
+
+  testWidgets('a Daily Game solved past midnight extends the Streak without '
+      'using a freeze', (tester) async {
+    final files = FakeFileStore();
+    // A Sunday.
+    var now = DateTime(2026, 12, 13, 10);
+    final picture = await testPicture(tester);
+    await pumpApp(tester, files: files, now: () => now, picture: picture);
+    await openDaily(tester);
+    await playDaily(tester, 'Play');
+    await solve(tester);
+
+    now = DateTime(2026, 12, 14, 23, 59);
+    await pumpApp(tester, files: files, now: () => now, picture: picture);
+    await openDaily(tester);
+    expect(find.text('1-day Streak'), findsOneWidget);
+    expect(find.text('Freezes: 1'), findsOneWidget);
+    await playDaily(tester, 'Play');
+    await slideOnce(tester);
+
+    now = DateTime(2026, 12, 15, 0, 1);
+    await solve(tester);
+    await tester.tap(find.text('Back to Daily'));
+    await tester.pumpAndSettle();
+    expect(find.text('2-day Streak'), findsOneWidget);
+    expect(find.text('Freezes: 1'), findsOneWidget);
   });
 
   test('formatElapsed shows minutes and two-digit seconds', () {

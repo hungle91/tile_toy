@@ -57,14 +57,32 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameController _controller = GameController(
     widget.game,
     solveHint: widget.solveHint,
-    onChanged: (game) => game.isSolved
-        ? widget.save.clearGame(widget.mode)
-        : widget.save.saveGame(
-            widget.mode,
-            game,
-            levelId: widget.level?.id,
-            date: widget.dailyDate,
-          ),
+    onChanged: (game) {
+      if (!game.isSolved) {
+        widget.save.saveGame(
+          widget.mode,
+          game,
+          levelId: widget.level?.id,
+          date: widget.dailyDate,
+        );
+        return;
+      }
+      // Recorded before the Game is cleared: while it is unfinished, the
+      // date of a Daily Game cannot count as a missed day.
+      if (widget.level case final level?) {
+        widget.save.recordLevel(
+          level.id,
+          stars: level.starsFor(game.moves),
+          moves: game.moves,
+          time: game.elapsed,
+        );
+      }
+      // The Game counts for the date of its Puzzle, even past midnight.
+      if (widget.dailyDate case final date?) {
+        widget.save.recordDaily(date, moves: game.moves, time: game.elapsed);
+      }
+      widget.save.clearGame(widget.mode);
+    },
   );
   ui.Image? _image;
   bool _previewHeld = false;
@@ -107,22 +125,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!_recorded) {
       _recorded = true;
       _haptic(HapticFeedback.heavyImpact);
-      if (level != null) {
-        widget.save.recordLevel(
-          level.id,
-          stars: stars!,
-          moves: _controller.moves,
-          time: _controller.elapsed,
-        );
-      }
-      // The Game counts for the date of its Puzzle, even past midnight.
-      if (widget.dailyDate case final date?) {
-        widget.save.recordDaily(
-          date,
-          moves: _controller.moves,
-          time: _controller.elapsed,
-        );
-      }
     }
     // Results shows the picture, so it waits for it.
     final image = _image;
@@ -325,7 +327,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           children: [
                             Row(
                               spacing: AppSpace.s2,
-                              children: [moves, time, const Spacer(), pause],
+                              children: [
+                                // Scaled down when many Moves or a long
+                                // time do not fit a narrow phone.
+                                Expanded(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Row(
+                                      spacing: AppSpace.s2,
+                                      children: [moves, time],
+                                    ),
+                                  ),
+                                ),
+                                pause,
+                              ],
                             ),
                             Expanded(child: toy),
                             Row(

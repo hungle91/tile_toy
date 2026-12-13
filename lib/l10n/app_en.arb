@@ -41,6 +41,27 @@
     }
   },
   "backToDaily": "Back to Daily",
+  "seeResult": "See result",
+  "dailyResult": "{moves, plural, =1{1 Move} other{{moves} Moves}} · {time}",
+  "@dailyResult": {
+    "placeholders": {
+      "moves": {"type": "int"},
+      "time": {"type": "String"}
+    }
+  },
+  "streakDays": "{count}-day Streak",
+  "@streakDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "streakFreezes": "Freezes: {count}",
+  "@streakFreezes": {
+    "description": "The Streak freezes the player holds.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "stageTitle": "Stage {stage} · {size}x{size}",
   "@stageTitle": {
     "placeholders": {

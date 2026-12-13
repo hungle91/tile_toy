@@ -10,6 +10,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
+import '../daily/daily_screen.dart';
 import '../game/game_controller.dart';
 import '../game/new_game_dialog.dart';
 import '../shell/shell_color.dart';
@@ -18,10 +19,16 @@ import 'desk_scene.dart';
 
 /// Home: the toy on the desk on top, then a scrolling list of cards.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.picture, required this.save});
+  const HomeScreen({
+    super.key,
+    required this.picture,
+    required this.save,
+    required this.now,
+  });
 
   final Future<ui.Image> picture;
   final SaveService save;
+  final DateTime Function() now;
 
   static const _sceneHeight = 320.0;
   static const _toyWidth = 150.0;
@@ -100,8 +107,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          // The card list. Daily and Journey cards join it as those features
-          // are built.
+          // The card list. The Journey card joins it when it is built.
           SafeArea(
             top: false,
             bottom: false,
@@ -157,6 +163,7 @@ class HomeScreen extends StatelessWidget {
                         );
                       },
                     ),
+                    DailyCard(save: save, now: now),
                     AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

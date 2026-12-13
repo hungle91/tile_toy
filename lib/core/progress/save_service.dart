@@ -23,9 +23,6 @@ typedef UnfinishedGame = ({
 /// The first solve of a Daily Puzzle.
 typedef DailyRecord = ({int moves, Duration time});
 
-/// The calendar date of [time] as yyyy-MM-dd.
-String dateKey(DateTime time) => time.toIso8601String().substring(0, 10);
-
 /// The best results on a solved Level, each kept on its own.
 typedef LevelRecord = ({int stars, int moves, Duration time});
 
@@ -76,6 +73,15 @@ abstract interface class SaveService implements Listenable {
     required Duration time,
   });
 
+  /// The Streak today: the dates in a row whose Daily Puzzle was solved or
+  /// covered by a Streak freeze.
+  int get streak;
+
+  int get longestStreak;
+
+  /// Streak freezes held today.
+  int get streakFreezes;
+
   /// Hints left in today's allowance.
   int get hintsLeft;
 
@@ -92,6 +98,7 @@ typedef _SaveData = ({
   _HintsUsed? hints,
   Map<String, LevelRecord> levels,
   Map<String, DailyRecord> daily,
+  StreakState streak,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -102,7 +109,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _settings = data.settings,
       _hints = data.hints,
       _levels = data.levels,
-      _daily = data.daily;
+      _daily = data.daily,
+      _streak = data.streak;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -122,7 +130,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     if (data?.inProgress[Mode.daily.name]?['date'] != dateKey(now())) {
       data?.inProgress.remove(Mode.daily.name);
     }
-    return FileSaveService._(
+    final save = FileSaveService._(
       files,
       data ??
           (
@@ -131,10 +139,14 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             hints: null,
             levels: {},
             daily: {},
+            streak: noStreak,
           ),
       main == null ? null : text,
       now,
     );
+    // The first run marks today, so the next Monday adds a Streak freeze.
+    if (save._streak.checked == null) await save._changed();
+    return save;
   }
 
   final FileStore _files;
@@ -147,6 +159,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   _HintsUsed? _hints;
   final Map<String, LevelRecord> _levels;
   final Map<String, DailyRecord> _daily;
+
+  /// The Streak as last saved; [_streakToday] brings it up to today.
+  StreakState _streak;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -241,6 +256,27 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  StreakState get _streakToday => advanceStreak(
+    _streak,
+    solved: _daily.keys.toSet(),
+    today: _now(),
+    playing: dailyDate,
+  );
+
+  Set<String> get _covered => {..._daily.keys, ..._streakToday.frozen};
+
+  // An unfinished Daily Game of an earlier date may still be solved, so
+  // the Streak stands as of that date.
+  @override
+  int get streak =>
+      currentStreak(_covered, DateTime.tryParse(dailyDate ?? '') ?? _now());
+
+  @override
+  int get longestStreak => longestRun(_covered);
+
+  @override
+  int get streakFreezes => _streakToday.freezes;
+
   String get _today => dateKey(_now());
 
   int get _hintsUsedToday => switch (_hints) {
@@ -262,6 +298,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   }
 
   Future<void> _changed() {
+    _streak = _streakToday;
     notifyListeners();
     final data = jsonEncode({
       'inProgress': _inProgress,
@@ -279,6 +316,11 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       'daily': {
         for (final MapEntry(:key, :value) in _daily.entries)
           key: {'moves': value.moves, 'timeMs': value.time.inMilliseconds},
+      },
+      'streak': {
+        'freezes': _streak.freezes,
+        'frozen': _streak.frozen.toList(),
+        'checked': _streak.checked,
       },
     });
     final text = jsonEncode({
@@ -357,6 +399,19 @@ class FileSaveService extends ChangeNotifier implements SaveService {
                 'timeMs': final int timeMs,
               })
                 key: (moves: moves, time: Duration(milliseconds: timeMs)),
+        },
+        streak: switch (decoded['streak']) {
+          {
+            'freezes': final int freezes,
+            'frozen': final List<dynamic> frozen,
+            'checked': final String? checked,
+          } =>
+            (
+              freezes: freezes.clamp(0, maxStreakFreezes),
+              frozen: frozen.whereType<String>().toSet(),
+              checked: checked,
+            ),
+          _ => noStreak,
         },
       );
     } on FormatException {
