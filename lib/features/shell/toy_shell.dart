@@ -177,7 +177,9 @@ class _ShellPainter extends CustomPainter {
       final paint = Paint()
         ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.004
-        ..color = color.highlight.withValues(alpha: ToyTokens.shellScratchOpacity);
+        ..color = color.highlight.withValues(
+          alpha: ToyTokens.shellScratchOpacity,
+        );
       for (final (x1, y1, x2, y2) in _scratches) {
         canvas.drawLine(
           Offset(x1 * w, g.body.top + y1 * w),
