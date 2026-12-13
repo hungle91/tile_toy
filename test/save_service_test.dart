@@ -435,6 +435,80 @@ void main() {
     expect(restored.streakFreezes, 2);
   });
 
+  group('an unfinished Game that cannot be read', () {
+    Future<void> rewriteGames(
+      FakeFileStore files,
+      void Function(Map<String, dynamic> games) change,
+    ) async {
+      final file =
+          jsonDecode(files.files['save.json']!) as Map<String, dynamic>;
+      final data = jsonDecode(file['data'] as String) as Map<String, dynamic>;
+      change(data['inProgress'] as Map<String, dynamic>);
+      final text = jsonEncode(data);
+      files.files['save.json'] = jsonEncode({
+        'version': FileSaveService.version,
+        'checksum': fnv1a32(text),
+        'data': text,
+      });
+    }
+
+    Future<FakeFileStore> savedProgress() async {
+      final files = FakeFileStore();
+      final now = DateTime(2026, 12, 13, 9);
+      final save = await FileSaveService.load(files, now: () => now);
+      await save.recordLevel(
+        'journey_1_01',
+        stars: 3,
+        moves: 30,
+        time: const Duration(seconds: 40),
+      );
+      await save.recordDaily('2026-12-13', moves: 80, time: Duration.zero);
+      await save.unlockShell(ShellColor.pink);
+      await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
+      await save.saveGame(
+        Mode.journey,
+        playedGame(seed: 2),
+        levelId: 'journey_1_03',
+      );
+      return files;
+    }
+
+    test('is left out and the rest of the save loads', () async {
+      final files = await savedProgress();
+      await rewriteGames(
+        files,
+        (games) =>
+            (games['quickPlay'] as Map<String, dynamic>)['shuffleVersion'] = 99,
+      );
+
+      final restored = await FileSaveService.load(
+        files,
+        now: () => DateTime(2026, 12, 13, 9),
+      );
+      expect(restored.unfinished(Mode.quickPlay), isNull);
+      expect(restored.unfinished(Mode.journey)!.seed, 2);
+      expect(restored.latestUnfinished!.mode, Mode.journey);
+      expect(restored.journeyLevelId, 'journey_1_03');
+      expect(restored.levelRecord('journey_1_01')!.stars, 3);
+      expect(restored.solvedDates, {'2026-12-13'});
+      expect(restored.streak, 1);
+      expect(restored.unlockedShells, {ShellColor.yellow, ShellColor.pink});
+    });
+
+    test('is left out when its entry is not even a Game', () async {
+      final files = await savedProgress();
+      await rewriteGames(files, (games) => games['quickPlay'] = 'broken');
+
+      final restored = await FileSaveService.load(
+        files,
+        now: () => DateTime(2026, 12, 13, 9),
+      );
+      expect(restored.unfinished(Mode.quickPlay), isNull);
+      expect(restored.unfinished(Mode.journey)!.seed, 2);
+      expect(restored.levelRecord('journey_1_01')!.stars, 3);
+    });
+  });
+
   test('My Collection lists the newest Photo first and keeps its records '
       'per board size after a relaunch', () async {
     final files = FakeFileStore();

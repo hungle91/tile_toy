@@ -598,8 +598,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       return (
         inProgress: {
           for (final MapEntry(:key, :value) in games.entries)
-            if (Mode.values.asNameMap().containsKey(key))
-              key: _checked(value as Map<String, dynamic>),
+            if (Mode.values.asNameMap().containsKey(key) && _readable(value))
+              key: value as Map<String, dynamic>,
         },
         settings: unlocked.contains(settings.shellColor)
             ? settings
@@ -673,11 +673,20 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     }
   }
 
-  static Map<String, dynamic> _checked(Map<String, dynamic> game) {
-    Game.fromJson(game);
-    game['levelId'] as String?;
-    game['date'] as String?;
-    game['photoId'] as String?;
-    return game;
+  /// Whether [game] loads. One that does not is dropped on its own, so the
+  /// rest of the save survives, for example after the Shuffle version changes.
+  static bool _readable(Object? game) {
+    try {
+      final json = game as Map<String, dynamic>;
+      Game.fromJson(json);
+      json['levelId'] as String?;
+      json['date'] as String?;
+      json['photoId'] as String?;
+      return true;
+    } on FormatException {
+      return false;
+    } on TypeError {
+      return false;
+    }
   }
 }
