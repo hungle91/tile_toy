@@ -103,4 +103,21 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('a seed the Shuffle does not keep gives the board of the next seed', () {
+    List<int> tiles(int seed) =>
+        shuffle(size: 3, seed: seed, shuffleMoves: 15).tiles;
+    bool keeps(int seed) =>
+        shuffleKeepsSeed(size: 3, seed: seed, shuffleMoves: 15);
+
+    final dropped = [
+      for (var seed = 0; seed < 2000; seed++)
+        if (!keeps(seed)) seed,
+    ];
+    expect(dropped, isNotEmpty);
+    expect(dropped.length, lessThan(2000));
+    for (final seed in dropped) {
+      expect(tiles(seed), tiles(seed + 1), reason: 'seed $seed');
+    }
+  });
 }

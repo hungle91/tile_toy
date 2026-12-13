@@ -23,16 +23,25 @@ BoardState shuffle({
   if (size < 2 || shuffleMoves < 1) {
     throw ArgumentError('size must be >= 2 and shuffleMoves >= 1');
   }
-  final minDistance = min(shuffleMoves ~/ 4, size * size);
   var currentSeed = seed & 0xFFFFFFFF;
   while (true) {
     final board = _walk(size, currentSeed, shuffleMoves);
-    if (!board.isSolved && board.manhattanDistance >= minDistance) {
-      return board;
-    }
+    if (_isFarEnough(board, shuffleMoves)) return board;
     currentSeed = (currentSeed + 1) & 0xFFFFFFFF;
   }
 }
+
+/// Whether the Shuffle keeps [seed]: its first walk passes the minimum
+/// distance check, so no reseed happens.
+bool shuffleKeepsSeed({
+  required int size,
+  required int seed,
+  required int shuffleMoves,
+}) => _isFarEnough(_walk(size, seed & 0xFFFFFFFF, shuffleMoves), shuffleMoves);
+
+bool _isFarEnough(BoardState board, int shuffleMoves) =>
+    !board.isSolved &&
+    board.manhattanDistance >= min(shuffleMoves ~/ 4, board.size * board.size);
 
 BoardState _walk(int size, int seed, int shuffleMoves) {
   final random = Mulberry32(seed);

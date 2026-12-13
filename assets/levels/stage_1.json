@@ -1,0 +1,162 @@
+[
+  {
+    "id": "journey_1_01",
+    "imageId": "journey_01",
+    "size": 3,
+    "seed": 701765975,
+    "shuffleMoves": 15,
+    "par": 15
+  },
+  {
+    "id": "journey_1_02",
+    "imageId": "journey_02",
+    "size": 3,
+    "seed": 718543594,
+    "shuffleMoves": 17,
+    "par": 17
+  },
+  {
+    "id": "journey_1_03",
+    "imageId": "journey_03",
+    "size": 3,
+    "seed": 735321214,
+    "shuffleMoves": 20,
+    "par": 14
+  },
+  {
+    "id": "journey_1_04",
+    "imageId": "journey_04",
+    "size": 3,
+    "seed": 617877880,
+    "shuffleMoves": 22,
+    "par": 22
+  },
+  {
+    "id": "journey_1_05",
+    "imageId": "journey_05",
+    "size": 3,
+    "seed": 634655499,
+    "shuffleMoves": 24,
+    "par": 18
+  },
+  {
+    "id": "journey_1_06",
+    "imageId": "journey_06",
+    "size": 3,
+    "seed": 651433118,
+    "shuffleMoves": 27,
+    "par": 21
+  },
+  {
+    "id": "journey_1_07",
+    "imageId": "journey_07",
+    "size": 3,
+    "seed": 668210737,
+    "shuffleMoves": 29,
+    "par": 17
+  },
+  {
+    "id": "journey_1_08",
+    "imageId": "journey_08",
+    "size": 3,
+    "seed": 550767404,
+    "shuffleMoves": 32,
+    "par": 20
+  },
+  {
+    "id": "journey_1_09",
+    "imageId": "journey_09",
+    "size": 3,
+    "seed": 567545023,
+    "shuffleMoves": 34,
+    "par": 18
+  },
+  {
+    "id": "journey_1_10",
+    "imageId": "journey_10",
+    "size": 3,
+    "seed": 1071906085,
+    "shuffleMoves": 36,
+    "par": 24
+  },
+  {
+    "id": "journey_1_11",
+    "imageId": "journey_11",
+    "size": 3,
+    "seed": 1055128466,
+    "shuffleMoves": 39,
+    "par": 19
+  },
+  {
+    "id": "journey_1_12",
+    "imageId": "journey_12",
+    "size": 3,
+    "seed": 1038350847,
+    "shuffleMoves": 41,
+    "par": 19
+  },
+  {
+    "id": "journey_1_13",
+    "imageId": "journey_13",
+    "size": 3,
+    "seed": 1021573228,
+    "shuffleMoves": 43,
+    "par": 15
+  },
+  {
+    "id": "journey_1_14",
+    "imageId": "journey_14",
+    "size": 3,
+    "seed": 1004795610,
+    "shuffleMoves": 46,
+    "par": 22
+  },
+  {
+    "id": "journey_1_15",
+    "imageId": "journey_15",
+    "size": 3,
+    "seed": 988017990,
+    "shuffleMoves": 48,
+    "par": 18
+  },
+  {
+    "id": "journey_1_16",
+    "imageId": "journey_16",
+    "size": 3,
+    "seed": 971240371,
+    "shuffleMoves": 51,
+    "par": 27
+  },
+  {
+    "id": "journey_1_17",
+    "imageId": "journey_17",
+    "size": 3,
+    "seed": 954462752,
+    "shuffleMoves": 53,
+    "par": 19
+  },
+  {
+    "id": "journey_1_18",
+    "imageId": "journey_18",
+    "size": 3,
+    "seed": 1206127037,
+    "shuffleMoves": 55,
+    "par": 21
+  },
+  {
+    "id": "journey_1_19",
+    "imageId": "journey_19",
+    "size": 3,
+    "seed": 1189349418,
+    "shuffleMoves": 58,
+    "par": 28
+  },
+  {
+    "id": "journey_1_20",
+    "imageId": "journey_20",
+    "size": 3,
+    "seed": 1172718894,
+    "shuffleMoves": 60,
+    "par": 20
+  }
+]

@@ -7,3 +7,4 @@ export 'src/board.dart';
 export 'src/game.dart';
 export 'src/random.dart';
 export 'src/shuffle.dart';
+export 'src/solver.dart';
