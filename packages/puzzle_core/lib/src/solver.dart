@@ -34,8 +34,9 @@ List<int>? solveOptimal(BoardState board, {Duration? timeLimit}) {
 /// to Slide at each Move, always one tile at a time. Null when the board
 /// cannot be solved.
 ///
-/// Fills the top row, then the left column, of the square still unsolved,
-/// until a 3x3 corner is left for [solveOptimal]. Each tile takes the fewest
+/// Fills the bottom row, then the left column, of the square still unsolved,
+/// until the 3x3 corner around the empty space's home, top-right, is left for
+/// [solveOptimal]. Each tile takes the fewest
 /// Moves that bring it home past the tiles already placed; the last two of a
 /// line go in together, as neither fits alone.
 ///
@@ -48,12 +49,13 @@ List<int>? solveRowByRow(BoardState board) {
 }
 
 /// Every Move swaps the empty space with one tile and takes it one cell
-/// nearer to or farther from its home. So the number of pairs out of order
-/// plus that distance stays even on every board the solved one can reach,
-/// and those are half of all boards.
+/// nearer to or farther from its home, the top-right cell. So the number of
+/// pairs out of order plus that distance stays even on every board the solved
+/// one can reach, and those are half of all boards.
 bool _isSolvable(BoardState board) {
-  final cells = board.size * board.size;
-  var parity = board.blankIndex ~/ board.size + board.blankIndex % board.size;
+  final size = board.size;
+  final cells = size * size;
+  var parity = board.blankIndex ~/ size + size - 1 - board.blankIndex % size;
   for (var i = 0; i < cells; i++) {
     for (var j = i + 1; j < cells; j++) {
       if (board[i] > board[j]) parity++;
@@ -111,7 +113,7 @@ class _IdaStar {
       blank = board.blank,
       tiles = Uint8List.fromList(board.tiles),
       neighbors = _neighbors(board.size),
-      homeInLine = _homeInLine(board.size),
+      homeInLine = _homeInLine(board.size, board.blank),
       conflicts = _conflicts(board.size);
 
   final BoardState board;
@@ -194,11 +196,12 @@ class _IdaStar {
     return conflicts[key];
   }
 
-  static Uint8List _homeInLine(int size) {
+  static Uint8List _homeInLine(int size, int blank) {
     final cells = size * size;
     final homes = Uint8List(2 * size * cells)
       ..fillRange(0, 2 * size * cells, size);
-    for (var tile = 0; tile < cells - 1; tile++) {
+    for (var tile = 0; tile < cells; tile++) {
+      if (tile == blank) continue;
       homes[(tile ~/ size) * cells + tile] = tile % size;
       homes[(size + tile % size) * cells + tile] = tile ~/ size;
     }
@@ -252,19 +255,20 @@ class _RowByRow {
 
   List<int> solve() {
     for (var first = 0; first < size - 3; first++) {
-      fill([for (var col = first; col < size; col++) first * size + col]);
-      fill([for (var row = first + 1; row < size; row++) row * size + first]);
+      final bottom = size - 1 - first;
+      fill([for (var col = first; col < size; col++) bottom * size + col]);
+      fill([for (var row = bottom - 1; row >= 0; row--) row * size + first]);
     }
     final offset = size - 3;
     final corner = BoardState.fromTiles(3, [
-      for (var row = offset; row < size; row++)
+      for (var row = 0; row < 3; row++)
         for (var col = offset; col < size; col++)
-          (board[row * size + col] ~/ size - offset) * 3 +
+          board[row * size + col] ~/ size * 3 +
               board[row * size + col] % size -
               offset,
     ]);
     for (final cell in solveOptimal(corner)!) {
-      solution.add((cell ~/ 3 + offset) * size + cell % 3 + offset);
+      solution.add(cell ~/ 3 * size + cell % 3 + offset);
     }
     return solution;
   }
