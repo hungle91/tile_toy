@@ -36,6 +36,7 @@ The app is built with Flutter for phones and tablets, for players aged 13 and up
 | Code structure | Game core is a pure Dart package puzzle\_core; the Flutter app is organized by feature |
 | State management | No package: ChangeNotifier/ValueNotifier with constructor injection from a composition root. Xocami's existing apps share no single standard |
 | Languages | Vietnamese, English (flutter\_localizations, ARB files) |
+| Look and feel | Defined in `docs/design/design-system.md` and `docs/design/tokens.json`, which win over this spec on visual matters; cozy casual style, font Baloo 2 (bundled) |
 | Local storage | JSON file on device (path\_provider), with version, checksum and a `.bak` copy of the last good save |
 | Ads | AdMob only, via google\_mobile\_ads (built-in UMP for consent); no mediation |
 | In-app purchase | in\_app\_purchase |
@@ -108,7 +109,8 @@ The plastic shell is the app's main differentiator, so every board sits inside t
 
 - Glossy plastic body, thick rim, rounded corners, a plastic key-ring loop in the top-right corner and an embossed "PUZZLE" label.
 - The preview picture is a small red-bordered square in the top-left corner, just like the real toy.
-- Tiles are white plastic with beveled edges, small gaps between tiles and a glossy highlight. Each tile is offset randomly by about 1 px to look like the real thing.
+- Tiles are plastic with the image covering the whole face, a light top edge, a dark bottom edge and a 3 px gap. Each tile is offset randomly by about 1 px to look like the real thing.
+- Exact colors, derived shades and drawing rules are in `docs/design/design-system.md`.
 - Light scratches on the shell are optional, on by default.
 - The shell is drawn with CustomPainter (or a PNG with centerSlice) so it scales correctly on every screen ratio and tablet. A fragment shader for the plastic sheen is deferred to 1.1.
 
@@ -150,6 +152,7 @@ The Full Version unlocks only the Transparent shell; every other color is earned
 - Image sources: generated with ChatGPT, plus free images whose license allows commercial use and modification (for example CC0). Read each image site's terms carefully, since some forbid using images as the main content of a product. Each album keeps one consistent style; AI art and photos are never mixed in the same album.
 - No third-party cartoon characters, mascots or logos.
 - Record the source and license of every image in the project's credits file.
+- The interface also needs one illustrated scene and 12 illustrated icons, listed in the design system. They follow the same rules and go in the same credits file.
 
 ## Game modes
 
@@ -321,7 +324,7 @@ Free with ads, plus a one-time Full Version purchase. No virtual currency, nothi
 
 ## Screens and UI flow
 
-Home opens three modes in 1.0, and all of them lead into the same game screen and Results screen. Challenge joins them in 1.1.
+A five-tile tab bar (Home, Journey, Daily, Photos, Toy Box) opens the three modes of 1.0, and all of them lead into the same game screen and Results screen. Challenge joins them in 1.1.
 
 ```mermaid
 flowchart TD
@@ -339,23 +342,23 @@ flowchart TD
     Results -- Back to Home --> Home
 ```
 
-From Results, Next depends on the mode: Journey opens the next level, or the level map at the end of a stage; Daily Puzzle has no Next and offers a button back to the calendar; My Photos offers Play again with a new seed. Toy Box, Shop and Settings open from Home; Achievements joins them in 1.1.
+From Results, Next depends on the mode: Journey opens the next level, or the level map at the end of a stage; Daily Puzzle has no Next and offers a button back to the calendar; My Photos offers Play again with a new seed. Toy Box is a tab; Shop and Settings are icons at the top of Home; Achievements joins them in 1.1.
 
 | Screen | Main content |
 | --- | --- |
-| Home | The toy resting on a wooden table; a large Continue button for an unfinished game; mode cards; the Daily Puzzle card shows the streak and countdown; entry points to secondary screens |
+| Home | The toy resting on an illustrated wooden study desk; Shop and Settings icons on top; a Continue card for an unfinished game; a Daily card with the streak and countdown; a Journey progress card; the tab bar |
 | Level map | Stages by size; each level shows a thumbnail and its stars; locked levels show a padlock |
 | Daily Puzzle | Monthly calendar, current streak, streak freezes left, Play today's puzzle button |
 | My Photos | Collection grid, Add photo button, square crop screen, size and shell color selection |
 | Challenge (1.1) | Five cards: Beat the Clock, Marathon, Memory, Rotate, Two Blanks; locked cards show their unlock condition; each style has its own level list or records |
-| Game screen | The plastic shell fills most of the screen; top: moves, time, pause; bottom: Undo, Hint |
+| Game screen | The plastic shell fills most of the screen; top: moves, time, pause; bottom: Undo, Hint; the tab bar is hidden |
 | Results | Completed picture, stars, moves, time, new records; Next (per mode), Retry, Share, Home buttons |
 | Toy Box | Themed albums, completion rates, unlocked shell colors |
 | Achievements (1.1) | List of achievements with progress for each |
 | Shop | Full Version, Restore Purchases |
 | Settings | Sound, haptics, tile numbers, shell scratches, language, ad consent, credits; music and notifications are added in 1.1 |
 
-Phones are locked to portrait. Tablets rotate freely from 1.0: in landscape, the board sits on the left at full screen height, and a right-hand column holds the preview, moves, time and buttons; list screens use grids with more columns. Rotating mid-game never loses state or stops the clock.
+Phones are locked to portrait. Tablets rotate freely from 1.0: in landscape, the board sits on the left at full screen height, and a right-hand column holds the preview, moves, time and buttons; list screens use grids with more columns, and the tab bar becomes a rail on the left. Rotating mid-game never loses state or stops the clock.
 
 ## Technical architecture
 
@@ -375,7 +378,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 | features/shell | Plastic shell with CustomPainter, shell colors, preview, win effect | features/board |
 | features/journey, daily, my\_photos; challenge and variants in 1.1 | Game modes; LevelRepository reads level JSON files from assets | features/board, core/progress |
 | features/photo\_import | Pick and take photos, square crop screen, compression, file storage | image\_picker, image |
-| app | Router (go\_router), theme, l10n, Home, Settings, Shop | everything |
+| app | Router (go\_router), theme typed by hand from `docs/design/tokens.json`, tab bar, l10n, Home, Settings, Shop | everything |
 | tool/ | Dart CLI to generate levels (seed, par), import images, export JSON | puzzle\_core |
 
 **Technical requirements**
@@ -386,6 +389,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 - OS backup (Android Auto Backup, iCloud) covers the save file only. User photos are excluded, which on iOS needs a few lines of Swift to mark the photo folder. After a restore, photos whose file is missing are dropped from the collection.
 - The solver always runs in an isolate, never on the UI thread.
 - 60 fps on a mid-range Android phone with 4 GB RAM.
+- Material 3 widgets are themed from the design tokens; only the raised button, the card and the tab bar are custom widgets. Text scaling is capped at 1.3×.
 
 **Data stored on device (SaveData)**
 
@@ -450,7 +454,7 @@ Version 1.0 runs fully offline with 3x3 to 5x5; 1.1 adds the offline retention f
 
 ## Suggested epics and issues
 
-Version 1.0 has 12 epics and 38 issues, 1.1 adds 6 and 1.2 adds 7; each issue fits one 2–3 hour session. Claude Code uses this table as the skeleton, writes acceptance criteria for each issue from the matching sections above, and may split or merge issues where that works better.
+Version 1.0 has 12 epics and 40 issues, 1.1 adds 6 and 1.2 adds 7; each issue fits one 2–3 hour session. Claude Code uses this table as the skeleton, writes acceptance criteria for each issue from the matching sections above, and may split or merge issues where that works better.
 
 Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, E5 Plastic shell, E6 Journey, E7 My Photos, E8 Daily Puzzle, E9 Retention, E10 Monetization, E11 Infrastructure, E12 Release, E13 Version 1.2.
 
@@ -471,13 +475,14 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E4-2 | Tap, swipe and finger-drag input with snapping; feedback for invalid taps | 1.0 | E4-1 |
 | E4-3 | Slide animation and win effect | 1.0 | E4-2 |
 | E4-4 | Complete game screen: top bar (moves, time), undo, hint, pause, Results screen | 1.0 | E4-3, E2-4 |
-| E5-1 | Plastic shell with CustomPainter, 6 colors, key-ring loop, embossed label, scratches | 1.0 | E4-1 |
+| E5-1 | Plastic shell with CustomPainter per the design system: 6 colors with derived shades, key-ring loop, embossed label, scratches | 1.0 | E4-1 |
 | E5-2 | Corner preview: press and hold to enlarge | 1.0 | E5-1 |
 | E5-3 | Low-latency AudioService (flutter\_soloud) and sound set (random variants) | 1.0 | E4-3 |
 | E5-4 | HapticService using HapticFeedback, on/off | 1.0 | E4-3 |
 | E6-1 | Level JSON format and Dart command-line tool to generate seed and par | 1.0 | E2-3, E3-1, E3-2, E3-3 |
 | E6-2 | Level map screen: stages, stars, unlocks | 1.0 | E6-1, E11-1 |
 | E6-3 | Content: 40 Journey images, 30 Daily images, 80 levels, license credits | 1.0 | E6-1 |
+| E6-4 | Interface art: 1 illustrated scene and 12 illustrated icons, with license credits | 1.0 | — |
 | E7-1 | Pick and take photos with image\_picker | 1.0 | E1-1 |
 | E7-2 | Square crop screen, size and shell color selection; compress and save the photo | 1.0 | E7-1 |
 | E7-3 | My Collection: per-photo records, deleting photos, free-version limit | 1.0 | E7-2, E10-2 |
@@ -497,7 +502,8 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E11-1 | SaveService: JSON, version, checksum, atomic writes, `.bak` fallback, OS backup rules, migrations | 1.0 | E2-4 |
 | E11-2 | vi/en localization with ARB files for every string | 1.0 | E1-1 |
 | E11-3 | Firebase Analytics, Crashlytics and the events in the analytics table | 1.0 | E1-1 |
-| E11-4 | Home, navigation with go\_router, Settings screen | 1.0 | E11-2 |
+| E11-4 | Home, tab bar navigation with go\_router, Settings screen | 1.0 | E11-2, E11-5 |
+| E11-5 | Theme and base widgets from the design tokens: Baloo 2, color roles, raised button, card, tab bar | 1.0 | E1-1 |
 | E12-1 | Bilingual store listing named "Tile Toy: Sliding Puzzle" (Vietnamese: "Tile Toy: Xếp Hình Tuổi Thơ"), screenshots showing off the shell, icon, privacy policy | 1.0 | E5-1 |
 | E12-2 | Internal testing and Google Play closed testing | 1.0 | E1-3 |
 | E13-1 | Firebase backend (Blaze plan, budget alerts), anonymous sign-in, submitDaily verified in Cloud Functions (puzzle\_core ported to TypeScript), daily leaderboard and Weekly Marathon | 1.2 | E8-1 |
@@ -525,6 +531,7 @@ Version 1.0 ships only when every criterion below is met.
 - [ ] User photos never leave the device (verified with a network log) and are excluded from OS backups.
 - [ ] No third-party imagery; every image has its source and license in the credits file.
 - [ ] 100% of displayed strings exist in both Vietnamese and English.
+- [ ] Text contrast is at least 4.5:1 and every control is at least 48 px, as the design system requires.
 - [ ] Ads never appear during a game and follow the frequency rules in Monetization.
 - [ ] Buy the Full Version, uninstall, reinstall, restore purchases: all entitlements come back.
 
