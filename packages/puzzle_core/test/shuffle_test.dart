@@ -75,6 +75,7 @@ void main() {
   });
 
   test('a seed the Shuffle does not keep gives the board of the next seed', () {
+    // 20 Moves, as no 3x3 seed below 2000 is dropped at 15 in version 2.
     List<int> tiles(int seed) =>
         shuffle(size: 3, seed: seed, shuffleMoves: 20).tiles;
     bool keeps(int seed) =>
