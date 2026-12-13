@@ -1,6 +1,6 @@
 # Tile Toy: Sliding Puzzle
 
-A sliding tile game styled as the plastic 15-puzzle toy, for Android and iOS.
+A sliding tile game styled as the plastic sliding tile toy, for Android and iOS.
 
 - Product spec: [docs/tile-toy-spec.md](docs/tile-toy-spec.md)
 - Design system: [docs/design/design-system.md](docs/design/design-system.md), values in [docs/design/tokens.json](docs/design/tokens.json), and a downloaded visual preview in [docs/design/Tile Toy design system/](docs/design/Tile%20Toy%20design%20system/README.md)

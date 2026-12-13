@@ -4,7 +4,7 @@ Dec 12, 2026 · @Lê Viết Hùng
 
 ## Overview
 
-Tile Toy: Sliding Puzzle (package id com.xocami.tiletoy) is a sliding tile game (15-puzzle) for Android and iOS, modeled on the 16-piece plastic toy from childhood and published under the Xocami studio. Version 1.0 rests on four pillars: the plastic toy shell, turning your own photos into puzzles, a daily puzzle, and levels that grow with the number of tiles.
+Tile Toy: Sliding Puzzle (package id com.xocami.tiletoy) is a sliding tile game for Android and iOS, modeled on the 16-piece plastic toy from childhood and published under the Xocami studio. Version 1.0 rests on four pillars: the plastic toy shell, turning your own photos into puzzles, a daily puzzle, and levels that grow with the number of tiles.
 
 Domain terms such as slide, move, shuffle, puzzle, level and game are used as defined in `GLOSSARY.md`.
 
@@ -60,9 +60,11 @@ The player slides tiles into the empty space until the picture is whole again. E
 
 **Board**
 
-- N×N board with N from 3 to 5 in 1.0; 6 is added in 1.2.
-- One empty space, in the bottom-right corner when solved.
-- Goal state: tile i is at position i, the empty space at the last position.
+- N×N board with N from 3 to 5 in 1.0; 6 is added in 1.2. The picture is whole: N² pieces, none missing.
+- A **Parking slot** sits outside the grid, directly above the top-right cell. While the player solves the Puzzle, the picture's top-right piece (the **Parked tile**) waits there. It never leaves the slot during play, and it cannot be moved or dragged.
+- One empty space, resting at the top-right cell when solved.
+- Goal state: tile i is at position i for every cell except the top-right one, which is the empty space. The Parked tile completes the picture there.
+- A Puzzle starts with the Parked tile already in the slot. The player never pushes it up.
 
 **Controls**
 
@@ -70,7 +72,7 @@ The player slides tiles into the empty space until the picture is whole again. E
 - Tap a tile in the same row or column as the empty space to slide that line.
 - Drag with a finger: the line follows the finger; released past halfway it snaps into place, otherwise it springs back.
 - A swipe is a fast drag that starts on a tile: it completes the slide by velocity. There is no board-wide swipe.
-- Tap a tile not in line with the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted.
+- Tap a tile not in line with the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted. A tap or drag on the Parked tile does the same.
 - The board state updates as soon as an input is accepted and the animation follows, so a new input is never blocked while tiles are still sliding.
 
 **Shuffling**
@@ -78,7 +80,7 @@ The player slides tiles into the empty space until the picture is whole again. E
 1. Start from the goal state.
 2. Make k random legal moves (k = `shuffleMoves`; each move shifts one tile one cell) with a deterministic seeded PRNG, never immediately undoing the previous move.
 3. If the result equals the goal state, or its Manhattan distance from the goal state is below `min(shuffleMoves ÷ 4, N²)`, reshuffle with seed + 1.
-4. The same seed and the same k must produce the same puzzle on every device and every app version. The algorithm is frozen and carries a `shuffleVersion`; see `docs/adr/0001-32-bit-prng-and-frozen-shuffle.md`.
+4. The same seed and the same k must produce the same puzzle on every device and every app version. The algorithm is frozen and carries a `shuffleVersion`; see `docs/adr/0001-32-bit-prng-and-frozen-shuffle.md` and `docs/adr/0002-parking-slot-and-shuffle-version-2.md`. The current version is 2.
 
 The level tool picks seeds that pass step 3 first time, so Journey never reseeds at runtime; only Daily Puzzle and My Photos do.
 
@@ -96,7 +98,7 @@ The level tool picks seeds that pass step 3 first time, so Journey never reseeds
 
 **End of a game**
 
-- When every tile is in place: a "snap" sound, the gaps between tiles close, the full picture appears, then the Results screen.
+- When every grid tile is in place, the Parked tile slides from the slot into the top-right cell on its own. This is not a Move: it does not change the move count, Par, Undo or the Hint. Then a "snap" sound, the gaps between tiles close, the full picture appears, then the Results screen. With reduced motion the Parked tile is in place at once.
 - An unfinished game is saved automatically after every slide and restored correctly after the app is killed.
 - Each mode keeps one unfinished game. Continue on Home opens the most recent one, and starting a new game in a mode that already has one asks for confirmation first.
 - Pause menu: Resume, Restart, Home.
@@ -107,7 +109,8 @@ The plastic shell is the app's main differentiator, so every board sits inside t
 
 **Visuals**
 
-- Glossy plastic body, thick rim, rounded corners, a plastic key-ring loop in the top-right corner and an embossed "PUZZLE" label.
+- Glossy plastic body, thick rim, rounded corners, a plastic key-ring loop and an embossed "PUZZLE" label, both placed clear of the Parking slot.
+- The Parking slot is a recess in the well, one tile wide and one tile tall, above the last column. It joins the well like on the real toy and holds the Parked tile. Its size follows the board size.
 - The preview picture is a small red-bordered square in the top-left corner, just like the real toy.
 - Tiles are plastic with the image covering the whole face, a light top edge, a dark bottom edge and a 3 px gap. Each tile is offset randomly by about 1 px to look like the real thing.
 - Exact colors, derived shades and drawing rules are in `docs/design/design-system.md`.
@@ -219,7 +222,7 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 | Marathon | Solve puzzles back to back, each solve adds time | 3x3, 4x4 | Finish 10 Journey levels | 1.1 |
 | Memory | See the picture for a few seconds, then the tiles flip face down | 3x3, 4x4 | Finish 20 Journey levels | 1.1 |
 | Rotate | Tiles are both misplaced and rotated; slide and rotate them back | 3x3, 4x4 | Finish the 4x4 stage | 1.2 |
-| Two Blanks | Large board with two empty spaces, relaxed play | 5x5, 6x6 | Finish the 4x4 stage | 1.2 |
+| Two Blanks | Large board with two empty spaces, relaxed play. Needs a redesign before 1.1 design work starts: two empty spaces do not map onto one Parking slot. | 5x5, 6x6 | Finish the 4x4 stage | 1.2 |
 
 **Shared rules for Beat the Clock and Marathon**
 
@@ -228,7 +231,7 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 - Last 10 seconds: the clock turns red, the ticking speeds up, and there is a light vibration every second (if haptics are on).
 - Pausing is allowed, but the board is covered while paused to prevent peeking. Going to the background pauses automatically.
 - Undo still works. Each hint costs 10 seconds.
-- Time's up: tiles freeze, "Time's up!" appears with the number of tiles in place, plus a Retry button.
+- Time's up: tiles freeze, "Time's up!" appears with the number of grid tiles in place (the Parked tile is not counted), plus a Retry button.
 
 **Beat the Clock**
 
@@ -247,9 +250,9 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 
 **Memory**
 
-- At the start, the shuffled board is shown face up for 5 seconds (3x3) or 8 seconds (4x4), then every tile flips face down, showing only white plastic. The corner preview is hidden.
-- Each game has 3 "peeks": tap the button and the whole board flips face up for 1 second, then back down.
-- Normal: a tile flips face up and stays up once it reaches its correct spot. Hard: no feedback; tiles flip up only when the puzzle is solved.
+- At the start, the shuffled board is shown face up for 5 seconds (3x3) or 8 seconds (4x4), then every tile flips face down, showing only white plastic. The Parked tile is face up with the rest and flips down with them. The corner preview is hidden.
+- Each game has 3 "peeks": tap the button and the whole board, Parking slot included, flips face up for 1 second, then back down.
+- Normal: a grid tile flips face up and stays up once it reaches its correct spot. Hard: no feedback; tiles flip up only when the puzzle is solved. In both, the Parked tile flips face up when it slides home on the win.
 - 20 levels (10 at 3x3, 10 at 4x4). Stars by peeks left: 3 peeks left = 3 stars, 1–2 left = 2 stars, none left = 1 star.
 - Board logic is unchanged; only how tiles are displayed differs.
 
@@ -257,13 +260,15 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 
 - Each tile has an orientation of 0°, 90°, 180° or 270°. Goal: every tile in place and at 0°.
 - Press and hold a tile for 0.3 seconds to rotate it 90° clockwise. No double-tap, because waiting to tell it apart from a single tap would add lag to sliding.
-- Tiles can be rotated anywhere on the board. Each rotation counts as 1 move.
+- Tiles can be rotated anywhere on the board. Each rotation counts as 1 move. The Parked tile is always at 0° and cannot be rotated.
 - Shuffle: normal sliding random walk, then rotate some tiles at random from the seed.
 - Par = sliding par + the minimum total rotations. Hints point to wrongly rotated tiles first, then to sliding moves.
 - Only use images with a clear orientation; avoid symmetrical images where players can't tell which way is up.
 - 20 levels (10 at 3x3, 10 at 4x4).
 
 **Two Blanks**
+
+> Needs a redesign before 1.1 design work starts: two empty spaces do not map onto one Parking slot. The rules below predate the slot.
 
 - 5x5 or 6x6 board with two empty spaces; the goal has the last two spaces on the right of the bottom row empty.
 - Tap a tile in line with an empty space: the line slides toward the nearer empty space. Swipe: the line slides toward the empty space in the swipe direction.
@@ -292,7 +297,7 @@ The app keeps players through three loops: daily, they return for the daily puzz
 | Shareable result image | After a win, generate an image with the plastic shell, the solved picture, time, moves and the Xocami logo; share via the OS share sheet | Organic promotion without a backend | 1.0 |
 | Personal records | Best time and best moves per size; a progress chart across solves is added in 1.1 | Seeing yourself get faster | 1.0 |
 | Gentle reminders | Notify about a new daily puzzle and a streak at risk; opt-in, at most 1 notification per day | Brings players back without nagging | 1.1 |
-| Anti-frustration tips | First time entering 5x5 shows the tip "solve the top row and left column first"; stuck for more than 3 minutes suggests the Hint button | Fewer drop-offs at the 4x4 to 5x5 jump | 1.0 |
+| Anti-frustration tips | First time entering 5x5 shows the tip "solve the bottom row and left column first"; stuck for more than 3 minutes suggests the Hint button | Fewer drop-offs at the 4x4 to 5x5 jump | 1.0 |
 | "One more game" rhythm | The Results screen has a prominent Next button; no ads during the first 3 games of each session | Longer sessions | 1.0 |
 | Photo challenge links | See My Photos | Spreads among family and friends | 1.2 |
 | Daily leaderboard | Ranked by time, then by moves | Light competition | 1.2 |
@@ -366,7 +371,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
-| puzzle\_core/board | BoardState (one empty space and no rotation in 1.0; two empty spaces and per-tile rotation arrive with Rotate and Two Blanks in 1.2), Slide (shift a whole line), IsSolved, move counting, undo | None |
+| puzzle\_core/board | BoardState (an N×N board with one empty space resting at the top-right cell when solved, and no rotation in 1.0; the Parking slot is display only, not board state; two empty spaces and per-tile rotation arrive with Rotate and Two Blanks in 1.2), Slide (shift a whole line), IsSolved, move counting, undo | None |
 | puzzle\_core/random | Deterministic PRNG (Mulberry32, 32-bit operations only) and seed hashing (FNV-1a 32-bit); not dart:math Random, whose sequence is not guaranteed to stay the same across SDK versions | None |
 | puzzle\_core/shuffle | Seeded random-walk shuffle by move count, minimum distance check; frozen and versioned with `shuffleVersion`, pinned by golden-vector tests | board, random |
 | puzzle\_core/solver | Optimal A\* for 3x3; IDA\* with Manhattan + linear conflict for 4x4, with timeout; row-by-row/column solver for 5x5 and up | board |
@@ -514,7 +519,7 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E13-4 | Download daily images from a CDN | 1.2 | E8-1 |
 | E13-5 | Special shell packs and seasonal events | 1.2 | E10-2 |
 | E13-6 | Challenge – Rotate: per-tile orientation in BoardState, press-and-hold to rotate, shuffling with rotation, par and hints, 20 levels | 1.2 | E9-7, E3-4 |
-| E13-7 | Challenge – Two Blanks: BoardState with 2 empty spaces, slide-toward-nearer-blank rule, row/column hints, 20 levels at 5x5–6x6 | 1.2 | E9-7, E3-3, E13-3 |
+| E13-7 | Challenge – Two Blanks (needs a redesign before 1.1 design work starts, see the Challenge section): BoardState with 2 empty spaces, slide-toward-nearer-blank rule, row/column hints, 20 levels at 5x5–6x6 | 1.2 | E9-7, E3-3, E13-3 |
 
 Suggested order: E1 → E2 → E4 → E5 to get a playable game with the real plastic shell early, then E3, E11, E6, E8, E7, E9, E10, E12.
 

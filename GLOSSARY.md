@@ -1,6 +1,6 @@
 # Tile Toy
 
-A sliding tile puzzle app styled as the plastic 15-puzzle toy. This glossary fixes the words used for the board, for what the player does on it, and for the units the app counts.
+A sliding tile puzzle app styled as the plastic sliding tile toy. This glossary fixes the words used for the board, for what the player does on it, and for the units the app counts.
 
 ## Language
 
@@ -13,6 +13,14 @@ _Avoid_: Move (as an action), swipe, step
 **Move**:
 One tile shifting one cell. It is the only unit for the move counter, for Par and for Shuffle length, so a Slide of three tiles is three Moves.
 _Avoid_: Step, turn
+
+**Parking slot**:
+The cell outside the grid, directly above the top-right cell, where the Parked tile waits. It is display only, not part of the board state.
+_Avoid_: Free cell, spare cell, hole
+
+**Parked tile**:
+The picture's top-right piece while it waits in the Parking slot. A Puzzle starts with it already parked. When every other tile is home it slides into the top-right cell on its own. That is not a Move, so it changes no Move count, Par or Undo.
+_Avoid_: Missing tile, spare tile
 
 **Shuffle**:
 The seeded random walk of Moves that turns the solved board into the starting board of a Puzzle.

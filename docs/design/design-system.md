@@ -1,7 +1,7 @@
 # Design system — Tile Toy
 
 Written 2026-12-13. Values live in [tokens.json](tokens.json); this file says how to use them.
-Visual preview: a downloaded copy of the page reviewed on 2026-12-13 is in [Tile Toy design system/](Tile%20Toy%20design%20system/README.md). It was built from the tokens and is not edited on its own. Open any `components/<Name>/preview.html` there in a browser; the fonts come from Google Fonts, so it needs a connection.
+Visual preview: a downloaded copy of the page reviewed on 2026-12-13 is in [Tile Toy design system/](Tile%20Toy%20design%20system/README.md). It was built from the tokens and is not edited on its own. Open any `components/<Name>/preview.html` there in a browser; the fonts come from Google Fonts, so it needs a connection. The preview predates the Parking slot (section 5.4), so its shell has no slot.
 Related: [../tile-toy-spec.md](../tile-toy-spec.md) (product spec), [../../GLOSSARY.md](../../GLOSSARY.md) (domain terms).
 
 Scope: tokens, components and rules for the toy and the interface of version 1.0, plus the layout of three sample screens (Home, Game, Results). Not included: app icon, store images, sound, haptics.
@@ -128,7 +128,7 @@ Drawing rules:
 
 - Body: the base color, corner radius 10% of the shell width, a rim line in `rim`.
 - One soft highlight band in `highlight` near the top-left corner. No second light source.
-- The embossed "PUZZLE" label and the key-ring loop use `rim` and `highlight` only.
+- The embossed "PUZZLE" label and the key-ring loop use `rim` and `highlight` only. They sit clear of the Parking slot (section 5.4).
 - Optional scratches stay, at low opacity, as the spec describes.
 
 ### 5.2 Tiles
@@ -142,6 +142,16 @@ Drawing rules:
 ### 5.3 Preview
 
 A small square in the shell's top-left corner with a 3 px `#E5533D` frame. The frame color is decorative: on the Yellow shell it reaches only 2.4:1, and nothing depends on it.
+
+### 5.4 The Parking slot
+
+The Parking slot holds the Parked tile, the picture's top-right piece, like the real toy. These rules fix what it looks like; the exact label and loop positions and any new geometry tokens are settled in the shell issue and then added to `tokens.json` and `tokens.dart` together.
+
+- The Parking slot is a recess one tile wide and one tile tall (cell = well side ÷ board size), directly above the last column. It joins the well and uses the `well` color, so it follows 3x3, 4x4 and 5x5.
+- At every board size the Parking slot overlaps neither the embossed "PUZZLE" label, nor the key-ring loop, nor the preview picture, and it keeps the shell's padding from the top edge. The shell grows taller if it has to.
+- The Parked tile is drawn like any tile: plastic edges, the same offset of up to 1 px, and its corner number when Tile numbers is on. It is not interactive. A tap or drag on it bumps 4 px and gives the stuck vibration, like a tile out of line.
+- The win sequence: the Parked tile slides from the slot into the top-right cell (`slide`), then the gaps close (`winClose`). With reduced motion the Parked tile is in place at once.
+- Home and Results show the solved toy: the full picture and an empty Parking slot.
 
 ## 6. Typography
 

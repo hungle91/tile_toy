@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Tile Toy: a sliding tile puzzle (the plastic 15-puzzle toy) in Flutter, for Android and iOS.
+Tile Toy: a sliding tile puzzle (the plastic sliding tile toy) in Flutter, for Android and iOS.
 
 ## Rules
 
@@ -41,7 +41,7 @@ Two packages:
 
 ## Rules that are easy to break
 
-- **The Shuffle is frozen** ([ADR 0001](docs/adr/0001-32-bit-prng-and-frozen-shuffle.md)). Any change to the PRNG, seed hash, move picking or reseed rule changes every shipped Puzzle. It needs a new `shuffleVersion` while old versions keep working. If a golden vector in `packages/puzzle_core/test/shuffle_test.dart` fails, read the ADR before touching anything. Never use `dart:math` `Random` for puzzle generation.
+- **The Shuffle is frozen** ([ADR 0001](docs/adr/0001-32-bit-prng-and-frozen-shuffle.md), amended by [ADR 0002](docs/adr/0002-parking-slot-and-shuffle-version-2.md): version 2 is current, and version 1 was retired before any release). Any change to the PRNG, seed hash, move picking or reseed rule changes every shipped Puzzle. From the first release on, it needs a new `shuffleVersion` while old versions keep working. If a golden vector in `packages/puzzle_core/test/shuffle_test.dart` fails, read the ADR before touching anything. Never use `dart:math` `Random` for puzzle generation.
 - **Imports**: app code imports `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`. `app.dart` deliberately lists `AppLocalizations.delegate` + `GlobalMaterialLocalizations.delegates` instead of `AppLocalizations.localizationsDelegates`.
 - **Design tokens**: `lib/app/theme/tokens.dart` is typed by hand from `docs/design/tokens.json`; no generator. Change a value in both. Widgets read `role`/`toy`/scale tokens, never `primitive`. Text scaling is capped (`AppLayout.textScaleMax`); phones lock to portrait, tablets rotate.
 - **Vocabulary**: name things with the terms in [GLOSSARY.md](GLOSSARY.md) (Puzzle, Move, Slide, Shuffle, Level, Daily Puzzle, ...), in code, tests and issues.

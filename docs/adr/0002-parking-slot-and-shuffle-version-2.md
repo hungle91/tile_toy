@@ -1,0 +1,21 @@
+# Parking slot, an empty space at the top-right, and Shuffle version 2
+
+The real toy has a full N×N picture and a parking slot above the top-right cell. The top-right piece waits there while the player solves the rest. Whenever the slot is empty the grid is full, so the only legal action is pushing that piece back up. The piece in the slot is therefore always the picture's top-right piece, and a Puzzle plays like the classic sliding puzzle with one difference: the empty space rests at the top-right cell (index `size - 1`), not the bottom-right one.
+
+We model it that way. `BoardState` stays an N×N board with `blank == size - 1`, and tile `i` still belongs at cell `i`. The Parking slot is display, not board state. A Puzzle starts with the Parked tile in the slot, and when every other tile is home it slides into the corner on its own. That slide is not a Move.
+
+This changes where the Shuffle starts, so it changes every Puzzle. The Shuffle becomes `shuffleVersion` 2. Version 1 is removed, not kept, although [ADR 0001](0001-32-bit-prng-and-frozen-shuffle.md) says old versions must keep working. We accept that once because no Puzzle has reached a player: there is no store release, no tag, and internal testing is still open. From the first release on, ADR 0001's rule applies as written. The golden vectors of version 1 are replaced by those of version 2. A saved Game with another `shuffleVersion` must be dropped on its own without losing the rest of the save, which today's `SaveService` does not do; the parking slot issues deliver that before the version changes.
+
+## Considered Options
+
+- **A board of N²+1 cells with the slot as a cell**: rejected because it adds rules (a cell only one tile can reach, a legal Move that is never useful) and gives the same play.
+- **Keep version 1 next to version 2**: rejected because nothing shipped, so version 1 would be dead code with golden vectors nobody can reach.
+- **Change `_isSolvable`, IDA* and the row-by-row solver to rest at the top-right**: rejected because the three of them assume the empty space rests at the last cell in several places. We flip the board instead.
+
+## Consequences
+
+- Both public solvers flip the board top to bottom, solve it, and map each cell of the solution back. The flip is `f(cell) = (size - 1 - cell ~/ size) * size + cell % size`. It sends cell `size - 1` to the last cell and is its own inverse, so the flipped board is `[for c in cells: f(tiles[f(c)])]`.
+- The row-by-row solver then fills the bottom row and the left column first. The anti-frustration tip follows it.
+- The parity of a solvable board is measured from the top-right corner.
+- Every Journey Level's seed and Par change, and every Daily Puzzle changes. The Level files are regenerated.
+- Two Blanks (1.2) needs a redesign before 1.1 design work starts, because two empty spaces do not map onto one Parking slot.
