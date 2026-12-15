@@ -65,6 +65,21 @@ Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay 
 | `journey_23.webp` | An alpine lake valley in summer with a wooden dock, a rowboat, pine forests, wildflower meadows, a waterfall and tall green mountains with snowy tops reflected in the lake |
 | `journey_24.webp` | A night seascape with a striped lighthouse on a rocky cliff beaming light across the water, a small seaside village with glowing windows, a sailboat on rolling waves, sea rocks with foam, a starry sky with a crescent moon and soft aurora ribbons, glowing jellyfish-like lanterns floating on the water |
 
+### Festivals (`journey_25` to `journey_32`)
+
+Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette with colorful accents, gentle soft lighting, shallow depth of field. Same art style, lighting and level of detail as the reference image. Full-frame scene with distinct details in every part of the image, with no large empty areas. No text, no writing, no logos, no characters from existing media." `journey_25` has no reference image and uses its own prompt, which has the same style text without the sentence about the reference image, and with "No text, no logos" instead of "No text, no writing, no logos". Each of `journey_26` to `journey_32` is `<subject>. <style>`, with `journey_25` as the reference image. The first `journey_26` (a Mid-Autumn street) was dropped because its layout was too close to `journey_31`.
+
+| File | Subject prompt |
+|---|---|
+| `journey_25.webp` | A Vietnamese Lunar New Year (Tet) scene in a cozy home courtyard and living room entrance: blooming yellow apricot blossom branches in a large vase, pink peach blossom branches, a kumquat tree with orange fruits, a tray with banh chung square rice cakes, candied fruits and red envelopes, red paper lanterns, plain red decorations with no writing, a low wooden table with tea, and warm golden sunlight |
+| `journey_26.webp` | A Mid-Autumn Festival picnic on a grassy hilltop at night under a huge glowing full moon, with a woven mat holding a tray of round and square mooncakes, a teapot with cups, pomelos and persimmons, a big star-shaped paper lantern, rabbit-shaped and fish-shaped lanterns, children sitting and holding lanterns, a lion dance head resting on the grass, fireflies, a banyan tree with hanging lanterns and a distant village with warm lights in the valley |
+| `journey_27.webp` | A cozy Christmas living room with a tall decorated fir tree with warm lights and ornaments, wrapped gifts, a stone fireplace with stockings, a plate of gingerbread cookies, a window showing falling snow, a knitted rug and garlands on the walls |
+| `journey_28.webp` | A Halloween neighborhood at dusk with a crooked cute haunted house, carved glowing jack-o-lanterns, a witch hat, candy buckets, friendly cartoon ghosts, bats in a purple and orange sky, spider webs, a graveyard fence and autumn leaves |
+| `journey_29.webp` | A Diwali festival evening with rows of glowing clay oil lamps on steps and windowsills, a colorful rangoli pattern on the ground, marigold flower garlands, plates of Indian sweets, hanging star lanterns and fireworks in a twilight sky over a decorated house |
+| `journey_30.webp` | A Japanese summer festival at night with food stalls selling takoyaki, candy apples and goldfish scooping, rows of red and white paper lanterns, a wooden shrine gate, a taiko drum, children in colorful summer kimono and fireworks blooming in the sky |
+| `journey_31.webp` | A river lantern festival at night in an old riverside town, with floating colorful silk lanterns on the water, small boats with lanterns, old yellow houses with hanging lanterns along the bank, a wooden bridge and a starry sky |
+| `journey_32.webp` | A fairground carnival in the evening with a Ferris wheel, a colorful carousel, striped tents, balloons, cotton candy and popcorn stands, a bumper car area, string lights and confetti under a pink and purple sky |
+
 ## Fonts
 
 Baloo 2, SIL Open Font License 1.1: see `assets/fonts/OFL.txt`.
