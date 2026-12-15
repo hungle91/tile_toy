@@ -88,6 +88,7 @@ flutter:
     - assets/images/
     - assets/images/journey/
     - assets/images/daily/
+    - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
