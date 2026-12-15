@@ -6,10 +6,20 @@ import '../l10n/app_localizations.dart';
 import 'theme/tokens.dart';
 
 /// Tells the player [color] is unlocked. False when the app is not up yet.
-bool showShellToast(GlobalKey<ScaffoldMessengerState> key, ShellColor color) {
+bool showShellToast(GlobalKey<ScaffoldMessengerState> key, ShellColor color) =>
+    _showToast(key, (l10n) => l10n.shellUnlocked(l10n.shellName(color)));
+
+/// Tells the player the Full Version is unlocked. False when the app is not
+/// up yet.
+bool showFullVersionToast(GlobalKey<ScaffoldMessengerState> key) =>
+    _showToast(key, (l10n) => l10n.fullVersionUnlocked);
+
+bool _showToast(
+  GlobalKey<ScaffoldMessengerState> key,
+  String Function(AppLocalizations l10n) text,
+) {
   final messenger = key.currentState;
   if (messenger == null) return false;
-  final l10n = AppLocalizations.of(messenger.context)!;
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
@@ -17,7 +27,7 @@ bool showShellToast(GlobalKey<ScaffoldMessengerState> key, ShellColor color) {
       shape: const StadiumBorder(),
       duration: const Duration(seconds: 3),
       content: Text(
-        l10n.shellUnlocked(l10n.shellName(color)),
+        text(AppLocalizations.of(messenger.context)!),
         style: AppText.label.copyWith(color: AppColors.card),
         textAlign: TextAlign.center,
       ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../core/config.dart';
+import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/game/game_controller.dart';
@@ -19,14 +20,17 @@ import '../features/photo_import/photo_source.dart';
 import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/shop/shop_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'tab_scaffold.dart';
 
-/// Five tabs inside the tab bar, Settings inside the Home tab; the Game
-/// and Results screens outside it, so the bar is hidden while playing.
+/// Five tabs inside the tab bar, Settings and the Shop inside the Home tab;
+/// the Game and Results screens outside it, so the bar is hidden while
+/// playing.
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required SaveService save,
+  required FullVersion fullVersion,
   required PhotoStore photoStore,
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
@@ -125,6 +129,11 @@ GoRouter buildRouter({
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) => SettingsScreen(save: save),
+                  ),
+                  GoRoute(
+                    path: 'shop',
+                    builder: (context, state) =>
+                        ShopScreen(fullVersion: fullVersion),
                   ),
                 ],
               ),

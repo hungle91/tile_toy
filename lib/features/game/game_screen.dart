@@ -288,7 +288,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               value: formatElapsed(_controller.elapsed),
             );
             final pause = AppIconButton(
-              icon: Icons.pause_rounded,
+              icon: const Icon(Icons.pause_rounded),
               label: l10n.pause,
               onPressed: _controller.isSolved ? null : _openPauseMenu,
             );
@@ -299,9 +299,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             );
             final hintsLeft = widget.save.hintsLeft;
             final hint = RaisedButton(
-              label: l10n.hint(hintsLeft),
+              label: hintsLeft == null
+                  ? l10n.hintUnlimited
+                  : l10n.hint(hintsLeft),
               icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
-              onPressed: hintsLeft > 0 && _controller.canHint
+              onPressed: hintsLeft != 0 && _controller.canHint
                   ? _startHint
                   : null,
             );

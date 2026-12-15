@@ -23,6 +23,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 
 import 'fake_file_store.dart';
 import 'fake_photo_store.dart';
+import 'fake_store.dart';
 
 /// Gives [photo], acts as if the player cancelled when it is null, or fails
 /// with [problem].
@@ -79,6 +80,7 @@ void main() {
               ? Completer<ui.Image>().future
               : Future.value(picture),
           save: save,
+          fullVersion: fakeFullVersion(save),
           photoStore: photoStore ?? FakePhotoStore(),
           stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test

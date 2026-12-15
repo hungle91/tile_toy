@@ -4,7 +4,9 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/router.dart';
-import 'app/shell_toast.dart';
+import 'app/toast.dart';
+import 'core/monetization/full_version.dart';
+import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
 import 'features/board/placeholder_image.dart';
@@ -31,6 +33,13 @@ Future<void> main() async {
     stages: stages,
     announce: (color) => showShellToast(messengerKey, color),
   );
+  // Listens before runApp, so a purchase that completes at launch is not
+  // missed.
+  final fullVersion = FullVersion(
+    store: InAppPurchaseStore(),
+    save: save,
+    announce: () => showFullVersionToast(messengerKey),
+  );
   runApp(
     TileToyApp(
       save: save,
@@ -38,12 +47,17 @@ Future<void> main() async {
       router: buildRouter(
         picture: paintPlaceholderImage(),
         save: save,
+        fullVersion: fullVersion,
         photoStore: photoStore,
         stages: stages,
         photos: ImagePickerPhotoSource(),
       ),
     ),
   );
-  // The toast host exists from the first frame on.
-  WidgetsBinding.instance.addPostFrameCallback((_) => watcher.check());
+  // The toast host exists from the first frame on. The store check is not
+  // awaited: the store may be slow or offline.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    watcher.check();
+    fullVersion.launch();
+  });
 }

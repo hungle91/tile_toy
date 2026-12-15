@@ -56,7 +56,7 @@ void main() {
       'Keep a 7-day Streak',
       'Finish Stage 1',
       'Solve 5 different photos of your own',
-      'Finish Stage 2',
+      'Finish Stage 2 or get the Full Version',
     ]) {
       expect(find.text(condition), findsOneWidget, reason: condition);
     }

@@ -377,7 +377,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 | puzzle\_core/solver | Optimal A\* for 3x3; IDA\* with Manhattan + linear conflict for 4x4, with timeout; row-by-row/column solver for 5x5 and up | board |
 | core/progress | SaveService, stars, streaks, unlocks, records; achievements in 1.1 | path\_provider |
 | core/feedback | AudioService, HapticService | flutter\_soloud, HapticFeedback |
-| core/monetization | AdsService, IapService, Entitlement, ad frequency rules | google\_mobile\_ads, in\_app\_purchase |
+| core/monetization | AdsService, Store, FullVersion, ad frequency rules | google\_mobile\_ads, in\_app\_purchase |
 | core/analytics | Analytics and Crashlytics wrapper | firebase\_analytics, firebase\_crashlytics |
 | features/board | BoardWidget, TileWidget; cutting the image into tiles with drawImageRect; tap/swipe/drag gestures; animation; calling the solver in an isolate (Isolate.run) | puzzle\_core |
 | features/shell | Plastic shell with CustomPainter, shell colors, preview, win effect | features/board |

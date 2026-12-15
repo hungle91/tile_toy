@@ -48,6 +48,10 @@
       "left": {"type": "int"}
     }
   },
+  "hintUnlimited": "Hint",
+  "@hintUnlimited": {
+    "description": "The Hint button with the Full Version, which has no daily allowance."
+  },
   "pause": "Pause",
   "paused": "Paused",
   "resume": "Resume",
@@ -148,6 +152,26 @@
   "newGameBody": "Your unfinished Game will be lost.",
   "newGame": "New Game",
   "cancel": "Cancel",
+  "shop": "Shop",
+  "fullVersion": "Full Version",
+  "fullVersionAds": "No interstitial ads",
+  "fullVersionHints": "Unlimited Hints",
+  "fullVersionPhotos": "Unlimited photos of your own",
+  "fullVersionShell": "The Transparent shell",
+  "buy": "Buy",
+  "fullVersionBuy": "Buy · {price}",
+  "@fullVersionBuy": {
+    "description": "The Buy button with the store's localized price.",
+    "placeholders": {"price": {"type": "String"}}
+  },
+  "restorePurchases": "Restore purchases",
+  "fullVersionOwned": "You have the Full Version.",
+  "storeUnavailable": "The store is not available. Check your connection and try again later.",
+  "purchasePending": "Waiting for payment; the Full Version unlocks when it completes.",
+  "fullVersionUnlocked": "Full Version unlocked.",
+  "purchaseFailed": "The purchase did not go through.",
+  "fullVersionRestored": "Full Version restored.",
+  "fullVersionNotFound": "No Full Version found. Check your connection and store account, then try again.",
   "settings": "Settings",
   "back": "Back",
   "sound": "Sound",
@@ -183,7 +207,7 @@
   "shellUnlockGreen": "Finish Stage 1",
   "shellUnlockOrange": "Solve {count} different photos of your own",
   "@shellUnlockOrange": {"placeholders": {"count": {"type": "int"}}},
-  "shellUnlockTransparent": "Finish Stage 2",
+  "shellUnlockTransparent": "Finish Stage 2 or get the Full Version",
   "shellSwatchSelected": "{name}, selected",
   "@shellSwatchSelected": {"placeholders": {"name": {"type": "String"}}},
   "shellSwatchLocked": "{name}, locked: {condition}",

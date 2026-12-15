@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
-import 'package:tile_toy/app/shell_toast.dart';
+import 'package:tile_toy/app/toast.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/journey/level.dart';
 import 'package:tile_toy/features/shell/shell_color.dart';
@@ -14,6 +14,7 @@ import 'package:tile_toy/features/shell/shell_unlock_watcher.dart';
 
 import 'fake_file_store.dart';
 import 'fake_photo_store.dart';
+import 'fake_store.dart';
 
 void main() {
   late final List<Stage> stages;
@@ -63,6 +64,7 @@ void main() {
         router: buildRouter(
           picture: Completer<ui.Image>().future,
           save: save,
+          fullVersion: fakeFullVersion(save),
           photoStore: FakePhotoStore(),
           stages: stages,
         ),

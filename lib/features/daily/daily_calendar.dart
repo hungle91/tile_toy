@@ -56,7 +56,7 @@ class _DailyCalendarState extends State<DailyCalendar> {
           Row(
             children: [
               AppIconButton(
-                icon: Icons.chevron_left_rounded,
+                icon: const Icon(Icons.chevron_left_rounded),
                 label: l10n.calendarPreviousMonth,
                 onPressed: hasMonthBefore(month, start)
                     ? () => setState(() => _month = addMonths(month, -1))
@@ -73,7 +73,7 @@ class _DailyCalendarState extends State<DailyCalendar> {
                 ),
               ),
               AppIconButton(
-                icon: Icons.chevron_right_rounded,
+                icon: const Icon(Icons.chevron_right_rounded),
                 label: l10n.calendarNextMonth,
                 onPressed: hasMonthAfter(month, today)
                     ? () => setState(() => _month = addMonths(month, 1))

@@ -76,3 +76,13 @@ _Avoid_: Tip, help
 **Session**:
 A stretch of app use that ends once the app has stayed in the background for more than 30 minutes.
 _Avoid_: Game, visit
+
+### Purchases
+
+**Full Version**:
+The one-time purchase that removes interstitial ads, lifts the daily limits on Hints and new Photos, and unlocks the Transparent shell. Once granted on the device it is never taken back.
+_Avoid_: Premium, Pro
+
+**Shop**:
+The screen, opened from Home, that sells the Full Version and offers Restore Purchases.
+_Avoid_: Store (the app store itself)

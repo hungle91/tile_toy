@@ -104,19 +104,19 @@ abstract interface class SaveService implements Listenable {
   /// Streak freezes held today.
   int get streakFreezes;
 
-  /// Hints left in today's allowance.
-  int get hintsLeft;
+  /// Hints left in today's allowance, or null when they are unlimited.
+  int? get hintsLeft;
 
-  /// Spends one Hint of today's allowance.
+  /// Spends one Hint of today's allowance. Unlimited Hints are not spent.
   Future<void> useHint();
 
   /// The ids of the Photos in My Collection, newest first. Each names the
   /// Photo's file.
   List<String> get photos;
 
-  /// New Photos My Collection still takes today. The only place the free
-  /// allowance is checked.
-  int get photosLeftToday;
+  /// New Photos My Collection still takes today, or null when it takes any
+  /// number. The only place the free allowance is checked.
+  int? get photosLeftToday;
 
   /// Adds the Photo [id] to My Collection. False, and nothing added, when
   /// today's allowance is spent.
@@ -152,6 +152,12 @@ abstract interface class SaveService implements Listenable {
   Future<void> unlockShell(ShellColor color);
 
   Future<void> markShellAnnounced(ShellColor color);
+
+  /// Whether the player owns the Full Version. Once true, it stays true.
+  bool get fullVersion;
+
+  /// Grants the Full Version and unlocks the Transparent shell with it.
+  Future<void> grantFullVersion();
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
@@ -172,6 +178,7 @@ typedef _SaveData = ({
   Set<String> solvedPhotos,
   Set<ShellColor> unlockedShells,
   Set<ShellColor> unannouncedShells,
+  bool fullVersion,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -188,7 +195,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _photosAdded = data.photosAdded,
       _solvedPhotos = data.solvedPhotos,
       _unlockedShells = data.unlockedShells,
-      _unannouncedShells = data.unannouncedShells;
+      _unannouncedShells = data.unannouncedShells,
+      _fullVersion = data.fullVersion;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -223,6 +231,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             solvedPhotos: {},
             unlockedShells: {},
             unannouncedShells: {},
+            fullVersion: false,
           ),
       main == null ? null : text,
       now,
@@ -254,6 +263,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   /// The unlocked colors besides Yellow.
   final Set<ShellColor> _unlockedShells;
   final Set<ShellColor> _unannouncedShells;
+  bool _fullVersion;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -401,15 +411,17 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     _ => 0,
   };
 
+  /// What is left of a daily [free] allowance, or null with the Full
+  /// Version, which has none.
+  int? _left(int free, int used) =>
+      _fullVersion ? null : (free - used).clamp(0, free);
+
   @override
-  int get hintsLeft => (AppConfig.freeHintsPerDay - _hintsUsedToday).clamp(
-    0,
-    AppConfig.freeHintsPerDay,
-  );
+  int? get hintsLeft => _left(AppConfig.freeHintsPerDay, _hintsUsedToday);
 
   @override
   Future<void> useHint() {
-    if (hintsLeft == 0) return _lastWrite;
+    if (hintsLeft case null || 0) return _lastWrite;
     _hints = (day: _today, used: _hintsUsedToday + 1);
     return _changed();
   }
@@ -423,8 +435,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   };
 
   @override
-  int get photosLeftToday => (AppConfig.freePhotosPerDay - _photosAddedToday)
-      .clamp(0, AppConfig.freePhotosPerDay);
+  int? get photosLeftToday =>
+      _left(AppConfig.freePhotosPerDay, _photosAddedToday);
 
   @override
   Future<bool> addPhoto(String id) async {
@@ -492,6 +504,19 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  bool get fullVersion => _fullVersion;
+
+  @override
+  Future<void> grantFullVersion() {
+    if (_fullVersion) return _lastWrite;
+    _fullVersion = true;
+    if (_unlockedShells.add(ShellColor.transparent)) {
+      _unannouncedShells.add(ShellColor.transparent);
+    }
+    return _changed();
+  }
+
   Future<void> _changed() {
     _streak = _streakToday;
     notifyListeners();
@@ -534,6 +559,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         'unlocked': [for (final color in _unlockedShells) color.name],
         'unannounced': [for (final color in _unannouncedShells) color.name],
       },
+      'fullVersion': _fullVersion,
     });
     final text = jsonEncode({
       'version': version,
@@ -665,6 +691,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         },
         unlockedShells: unlocked,
         unannouncedShells: colors(shells is Map ? shells['unannounced'] : null),
+        // Saves from before the Full Version existed have none.
+        fullVersion: decoded['fullVersion'] == true,
       );
     } on FormatException {
       return null;

@@ -39,4 +39,8 @@ abstract final class AppConfig {
 
   /// The JPEG quality, 1 to 100, a Photo is stored at.
   static const photoJpegQuality = 90;
+
+  /// The Full Version's product id, the same in Play Console and App Store
+  /// Connect.
+  static const fullVersionProductId = 'full_version';
 }

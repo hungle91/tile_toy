@@ -8,6 +8,7 @@ import '../../app/theme/tokens.dart';
 import '../../core/config.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
@@ -83,15 +84,26 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SafeArea(
                   bottom: false,
-                  child: Align(
-                    alignment: AlignmentDirectional.topEnd,
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpace.s4),
-                      child: AppIconButton(
-                        icon: Icons.settings_rounded,
-                        label: l10n.settings,
-                        onPressed: () => context.go('/settings'),
-                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.s4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppIconButton(
+                          icon: const ArtIcon(
+                            Art.shop,
+                            size: AppSize.iconArtSmall,
+                          ),
+                          label: l10n.shop,
+                          onPressed: () => context.go('/shop'),
+                        ),
+                        AppIconButton(
+                          icon: const Icon(Icons.settings_rounded),
+                          label: l10n.settings,
+                          onPressed: () => context.go('/settings'),
+                        ),
+                      ],
                     ),
                   ),
                 ),
