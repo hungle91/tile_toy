@@ -718,6 +718,22 @@ void main() {
     });
   });
 
+  test('the First Game is done for good once finished', () async {
+    final files = FakeFileStore();
+    var save = await FileSaveService.load(files);
+    expect(save.firstGameDone, isFalse);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.finishFirstGame();
+    await save.finishFirstGame();
+    expect(notified, 1);
+    expect(save.firstGameDone, isTrue);
+
+    save = await FileSaveService.load(files);
+    expect(save.firstGameDone, isTrue);
+  });
+
   group('Full Version', () {
     test('is granted for good and unlocks the Transparent shell', () async {
       final files = FakeFileStore();

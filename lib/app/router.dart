@@ -64,6 +64,7 @@ GoRouter buildRouter({
   };
 
   return GoRouter(
+    initialLocation: save.firstGameDone ? '/' : '/first-game',
     routes: [
       // Before the tabs, whose /photos/:id would take these paths.
       GoRoute(
@@ -223,6 +224,17 @@ GoRouter buildRouter({
           save: save,
           picture: picture,
           solveHint: solveHint,
+          feedback: feedback,
+        ),
+      ),
+      GoRoute(
+        path: '/first-game',
+        redirect: (context, state) => save.firstGameDone ? '/' : null,
+        builder: (context, state) => GameScreen(
+          mode: null,
+          game: startFirstGame(),
+          save: save,
+          picture: picture,
           feedback: feedback,
         ),
       ),

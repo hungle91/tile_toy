@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
@@ -27,6 +28,7 @@ class BoardView extends StatefulWidget {
     this.jitterSeed = 0,
     this.tileNumbers = false,
     this.hintCell,
+    this.pointerCell,
     this.semanticLabel,
   });
 
@@ -58,6 +60,11 @@ class BoardView extends StatefulWidget {
   /// The cell of the tile a Hint asks the player to Slide. Its outline
   /// blinks, or stays lit when the device asks for reduced motion.
   final int? hintCell;
+
+  /// The cell the Pointer shows, in the First Game. Its hand taps, and
+  /// moves from cell to cell, unless the device asks for
+  /// reduced motion.
+  final int? pointerCell;
 
   /// What a screen reader calls the grid.
   final String? semanticLabel;
@@ -365,6 +372,23 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     _startTicker();
   }
 
+  Widget _pointer(int cell) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final size = _cell * 0.6;
+    final center = _cellOrigin(cell) + Offset(_cell / 2, _cell / 2);
+    // The fingertip on the middle of the tile; the hand hangs below right.
+    return AnimatedPositioned(
+      key: const ValueKey('pointer'),
+      duration: still ? Duration.zero : AppMotion.slide,
+      curve: AppMotion.slideCurve,
+      left: center.dx - size * 0.4,
+      top: center.dy - size * 0.1,
+      child: IgnorePointer(
+        child: ExcludeSemantics(child: _TapHand(size: size)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -413,6 +437,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
+                if (widget.pointerCell case final cell? when !widget.solved)
+                  _pointer(cell),
                 if (widget.semanticLabel case final label?)
                   Positioned.fill(
                     top: _cell,
@@ -427,6 +453,63 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
           ),
         );
       },
+    );
+  }
+}
+
+/// A tapping hand, its fingertip near the top-left of its box.
+class _TapHand extends StatefulWidget {
+  const _TapHand({required this.size});
+
+  final double size;
+
+  @override
+  State<_TapHand> createState() => _TapHandState();
+}
+
+class _TapHandState extends State<_TapHand>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _tap = AnimationController(
+    vsync: this,
+    duration: AppMotion.pointerTap ~/ 2,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _tap
+        ..stop()
+        ..value = 0;
+    } else if (!_tap.isAnimating) {
+      _tap.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _tap,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          0,
+          widget.size * 0.12 * AppMotion.pointerTapCurve.transform(_tap.value),
+        ),
+        child: child,
+      ),
+      child: Icon(
+        Icons.touch_app_rounded,
+        size: widget.size,
+        color: AppColors.card,
+        shadows: const [Shadow(color: AppColors.scrim, blurRadius: 6)],
+      ),
     );
   }
 }

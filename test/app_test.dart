@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
+import 'package:tile_toy/app/theme/tokens.dart';
 import 'package:tile_toy/core/widgets/app_card.dart';
 import 'package:tile_toy/core/widgets/art_icon.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
@@ -73,11 +74,13 @@ void main() {
     FakeHapticService? haptics,
     // A phone in portrait.
     Size size = const Size(390, 844),
+    bool firstGameDone = true,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final save = await FileSaveService.load(files ?? FakeFileStore(), now: now);
+    if (firstGameDone) await save.finishFirstGame();
     await tester.pumpWidget(
       TileToyApp(
         // A new key each time: a new launch of the app.
@@ -101,7 +104,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The hand of the First Game taps forever, so it never settles.
+    firstGameDone ? await tester.pumpAndSettle() : await tester.pump();
   }
 
   BoardView boardView(WidgetTester tester) =>
@@ -624,6 +628,109 @@ void main() {
     await tester.pumpAndSettle();
     expect(audio.calls, ['stuck', 'clack', 'click']);
     expect(haptics.calls, ['medium', 'medium', 'light']);
+  });
+
+  group('First Game', () {
+    Matrix4 handTransform(WidgetTester tester) => tester
+        .widget<Transform>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.touch_app_rounded),
+                matching: find.byType(Transform),
+              )
+              .first,
+        )
+        .transform;
+
+    testWidgets(
+      'the first launch opens it, with the Pointer on an optimal Slide, '
+      'a tip, no Hint and no way Home',
+      (tester) async {
+        final files = FakeFileStore();
+        await pumpApp(tester, files: files, firstGameDone: false);
+        final save = await FileSaveService.load(files);
+
+        expect(find.text('Toy Box'), findsNothing);
+        final view = boardView(tester);
+        expect(view.board.tiles, startFirstGame().board.tiles);
+        expect(view.pointerCell, solveOptimal(view.board)!.first);
+        expect(find.byIcon(Icons.touch_app_rounded), findsOneWidget);
+        expect(
+          find.text('Tap the tile the hand points at to slide it.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Hint'), findsNothing);
+
+        await tester.tap(find.byTooltip('Pause'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Resume'), findsOneWidget);
+        expect(find.text('Home'), findsNothing);
+        await tester.tap(find.text('Resume'));
+        await tester.pump(const Duration(seconds: 1));
+
+        view.onSlide(view.pointerCell!);
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          find.text('Tap the tile the hand points at to slide it.'),
+          findsNothing,
+        );
+        // Nothing is kept: an app kill starts it over.
+        expect(save.latestUnfinished, isNull);
+        expect((await FileSaveService.load(files)).latestUnfinished, isNull);
+      },
+    );
+
+    testWidgets('winning it leads Home only, and it never shows again', (
+      tester,
+    ) async {
+      final files = FakeFileStore();
+      await pumpApp(
+        tester,
+        files: files,
+        picture: await testPicture(tester),
+        firstGameDone: false,
+      );
+      for (var n = 0; n < 6; n++) {
+        final view = boardView(tester);
+        view.onSlide(view.pointerCell!);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(boardView(tester).board.isSolved, isTrue);
+      expect((await FileSaveService.load(files)).firstGameDone, isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Solved!'), findsOneWidget);
+      expect(find.text('Play again'), findsNothing);
+      expect(find.byType(StarRow), findsNothing);
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Toy Box'), findsOneWidget);
+
+      await pumpApp(tester, files: files, firstGameDone: false);
+      expect(find.byType(BoardView), findsOneWidget);
+      expect(find.text('Toy Box'), findsOneWidget);
+      expect(find.byIcon(Icons.touch_app_rounded), findsNothing);
+    });
+
+    testWidgets('the Pointer taps, and stands still with reduced motion', (
+      tester,
+    ) async {
+      await pumpApp(tester, firstGameDone: false);
+      final before = handTransform(tester).clone();
+      await tester.pump(AppMotion.pointerTap ~/ 4);
+      expect(handTransform(tester), isNot(before));
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pump();
+      final still = handTransform(tester).clone();
+      await tester.pump(AppMotion.pointerTap ~/ 4);
+      expect(handTransform(tester), still);
+    });
   });
 
   testWidgets('winning snaps once the Parked tile is home', (tester) async {

@@ -229,4 +229,47 @@ void main() {
       },
     );
   }
+
+  group('First Game', () {
+    test('the First Game needs exactly 6 Moves', () {
+      final game = startFirstGame();
+      expect(game.size, 3);
+      expect(game.shuffleMoves, 6);
+      expect(solveOptimal(game.board)!.length, 6);
+    });
+
+    test('the Pointer walks an optimal solution to the win', () {
+      final controller = GameController(startFirstGame(), firstGame: true);
+      for (var left = 6; left > 0; left--) {
+        final cell = controller.pointerCell!;
+        expect(controller.board.slideLength(cell), 1);
+        final next = controller.board.copy()..slide(cell);
+        expect(solveOptimal(next)!.length, left - 1);
+        controller.slide(cell);
+      }
+      expect(controller.isSolved, isTrue);
+      expect(controller.pointerCell, isNull);
+      controller.dispose();
+    });
+
+    test('the Pointer follows the player off the path, on Undo and on '
+        'restart', () {
+      final controller = GameController(startFirstGame(), firstGame: true);
+      final first = controller.pointerCell!;
+      controller.slide(otherSlide(controller, next: first));
+      expect(controller.pointerCell, solveOptimal(controller.board)!.first);
+      controller.undo();
+      expect(controller.pointerCell, first);
+      controller.slide(first);
+      controller.restart();
+      expect(controller.pointerCell, first);
+      controller.dispose();
+    });
+
+    test('a Game that is not the First Game has no Pointer', () {
+      final controller = controllerFor(startFirstGame());
+      expect(controller.pointerCell, isNull);
+      controller.dispose();
+    });
+  });
 }

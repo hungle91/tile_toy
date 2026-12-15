@@ -78,6 +78,10 @@
   "@hintUnlimited": {
     "description": "The Hint button with the Full Version, which has no daily allowance."
   },
+  "firstGameTip": "Tap the tile the hand points at to slide it.",
+  "@firstGameTip": {
+    "description": "The tip bubble of the First Game, until the first Slide."
+  },
   "pause": "Pause",
   "paused": "Paused",
   "resume": "Resume",
