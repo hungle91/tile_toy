@@ -50,6 +50,21 @@ Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay 
 | `journey_15.webp` | A picnic scene with a wicker basket, crusty bread, cheese, bunches of grapes, a jar of jam, a thermos, apples and a checkered blanket on green grass with a few flowers |
 | `journey_16.webp` | A cozy bakery shelf with golden croissants, baguettes, round bread loaves, cinnamon rolls, a pie with lattice crust, wheat stalks in a vase and a small chalk-free wooden shelf background |
 
+### Landscapes (`journey_17` to `journey_24`)
+
+Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette with colorful accents, gentle soft lighting, shallow depth of field. Same art style, lighting and level of detail as the reference image. Full-frame scene with distinct details in every part of the image, with no large empty areas. No text, no logos, no characters from existing media." `journey_17` has no reference image and uses its own prompt, which has the same style text without the sentence about the reference image and without the "with no large empty areas" clause. Each of `journey_18` to `journey_24` is `<subject>. <style>`, with `journey_17` as the reference image. The first `journey_24` (a camping scene) was dropped because its layout was too close to `journey_23`.
+
+| File | Subject prompt |
+|---|---|
+| `journey_17.webp` | A snowy mountain village landscape with small wooden cabins with glowing windows, pine trees covered in snow, a frozen lake with skaters footprints, a winding path, a stone bridge and snow-capped peaks under a soft pink and golden dawn sky |
+| `journey_18.webp` | A tropical beach landscape with palm trees, turquoise water, wooden boats, rocks, tide pools, shells, a small beach hut with a hammock and a sunny sky with puffy clouds |
+| `journey_19.webp` | A desert canyon landscape at sunset with red rock mesas and arches, tall cacti, a winding dry riverbed, desert flowers, scattered boulders and an orange and purple sky |
+| `journey_20.webp` | A Japanese garden landscape in spring with blooming cherry blossom trees, a red pagoda, a pond with koi fish and lily pads, a stone arched bridge, lanterns and falling petals |
+| `journey_21.webp` | Terraced rice fields on green hills with morning mist, small stilt houses with thatched roofs, a river, bamboo groves, rows of young rice plants and distant layered mountains |
+| `journey_22.webp` | A lavender field countryside with rolling purple hills, a stone farmhouse, a row of tall cypress trees, a winding dirt road, sunflowers, hay bales and a bright blue sky |
+| `journey_23.webp` | An alpine lake valley in summer with a wooden dock, a rowboat, pine forests, wildflower meadows, a waterfall and tall green mountains with snowy tops reflected in the lake |
+| `journey_24.webp` | A night seascape with a striped lighthouse on a rocky cliff beaming light across the water, a small seaside village with glowing windows, a sailboat on rolling waves, sea rocks with foam, a starry sky with a crescent moon and soft aurora ribbons, glowing jellyfish-like lanterns floating on the water |
+
 ## Fonts
 
 Baloo 2, SIL Open Font License 1.1: see `assets/fonts/OFL.txt`.
