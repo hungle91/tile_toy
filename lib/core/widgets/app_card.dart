@@ -24,8 +24,8 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// A 48 px round card-colored button with a Material rounded icon.
-/// [label] is what screen readers announce.
+/// A 48 px round card-colored button with a Material rounded icon, or an
+/// illustrated one. [label] is what screen readers announce.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
     super.key,
@@ -34,7 +34,7 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final VoidCallback? onPressed;
 
@@ -43,7 +43,7 @@ class AppIconButton extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: label,
-      icon: Icon(icon),
+      icon: icon,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(AppSize.touchMin),
         backgroundColor: AppColors.card,

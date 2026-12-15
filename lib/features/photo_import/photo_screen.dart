@@ -75,7 +75,7 @@ class PhotoScreen extends StatelessWidget {
                   spacing: AppSpace.s3,
                   children: [
                     AppIconButton(
-                      icon: Icons.arrow_back_rounded,
+                      icon: const Icon(Icons.arrow_back_rounded),
                       label: l10n.back,
                       onPressed: () => context.go('/photos'),
                     ),

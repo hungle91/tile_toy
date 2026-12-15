@@ -717,4 +717,78 @@ void main() {
       expect(save.solvedPhotoIds, {'a'});
     });
   });
+
+  group('Full Version', () {
+    test('is granted for good and unlocks the Transparent shell', () async {
+      final files = FakeFileStore();
+      var save = await FileSaveService.load(files);
+      expect(save.fullVersion, isFalse);
+
+      var notified = 0;
+      save.addListener(() => notified++);
+      await save.grantFullVersion();
+      expect(notified, 1);
+      expect(save.fullVersion, isTrue);
+      expect(save.unlockedShells, contains(ShellColor.transparent));
+      expect(save.unannouncedShells, {ShellColor.transparent});
+
+      await save.grantFullVersion();
+      expect(notified, 1);
+
+      save = await FileSaveService.load(files);
+      expect(save.fullVersion, isTrue);
+      expect(save.unlockedShells, contains(ShellColor.transparent));
+    });
+
+    test('a save written before the Full Version existed loads without '
+        'it', () async {
+      final files = FakeFileStore();
+      final old = await FileSaveService.load(files);
+      await old.saveGame(Mode.quickPlay, playedGame());
+      await old.grantFullVersion();
+      final file =
+          jsonDecode(files.files['save.json']!) as Map<String, dynamic>;
+      final data = jsonDecode(file['data'] as String) as Map<String, dynamic>
+        ..remove('fullVersion');
+      final text = jsonEncode(data);
+      files.files['save.json'] = jsonEncode({
+        'version': 1,
+        'checksum': fnv1a32(text),
+        'data': text,
+      });
+
+      final restored = await FileSaveService.load(files);
+      expect(restored.fullVersion, isFalse);
+      expect(restored.unfinished(Mode.quickPlay), isNotNull);
+    });
+
+    test('Hints are unlimited and never spent', () async {
+      final files = FakeFileStore();
+      final save = await FileSaveService.load(files);
+      await save.useHint();
+      await save.grantFullVersion();
+      expect(save.hintsLeft, isNull);
+
+      var notified = 0;
+      save.addListener(() => notified++);
+      for (var i = 0; i < 5; i++) {
+        await save.useHint();
+      }
+      expect(notified, 0);
+      expect(save.hintsLeft, isNull);
+      expect((await FileSaveService.load(files)).hintsLeft, isNull);
+    });
+
+    test('My Collection takes any number of new Photos a day', () async {
+      final save = await FileSaveService.load(FakeFileStore());
+      expect(await save.addPhoto('a'), isTrue);
+      await save.grantFullVersion();
+      expect(save.photosLeftToday, isNull);
+      expect(await save.addPhoto('b'), isTrue);
+      expect(await save.addPhoto('c'), isTrue);
+      expect(await save.addPhoto('c'), isFalse);
+      expect(save.photos, ['c', 'b', 'a']);
+      expect(save.photosLeftToday, isNull);
+    });
+  });
 }

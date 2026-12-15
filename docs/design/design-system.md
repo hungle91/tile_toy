@@ -194,7 +194,7 @@ Rules:
 | Component | Anatomy | Rules |
 |---|---|---|
 | Button | Pill face, 4 px bottom edge, label in `body` at 700 | Variants: primary, secondary, danger, disabled. Pressed: the face moves down 4 px and the edge disappears. One primary per screen. |
-| Icon button | 48 px round `card` face with a Material rounded icon | Back, close, settings, pause, share. Always has a text label for screen readers. |
+| Icon button | 48 px round `card` face with a Material rounded icon, or the illustrated Shop icon | Back, close, settings, pause, share, shop. Always has a text label for screen readers. |
 | Card | `card` fill, `outline` border, radius 24, shadow, padding 16 | Title in `heading`. Never nested inside another card. |
 | Chip | Pill, `chip` fill, text in `label` | Short status only, such as "3-day streak". Not tappable. |
 | Progress bar | 12 px pill track with a `progress` fill | Always followed by a number. |
