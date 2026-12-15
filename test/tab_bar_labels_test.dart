@@ -11,6 +11,7 @@ import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/widgets/app_tab_bar.dart';
 
 import 'fake_file_store.dart';
+import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_store.dart';
 
@@ -39,6 +40,7 @@ void main() {
           save: save,
           router: buildRouter(
             picture: Completer<ui.Image>().future,
+            images: FakeImages(),
             save: save,
             fullVersion: fakeFullVersion(save),
             photoStore: FakePhotoStore(),

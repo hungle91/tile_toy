@@ -22,6 +22,7 @@ import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import 'fake_file_store.dart';
+import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_store.dart';
 
@@ -63,6 +64,7 @@ void main() {
     List<Stage>? journey,
     PhotoSource? photos,
     FakePhotoStore? photoStore,
+    FakeImages? images,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
@@ -79,6 +81,7 @@ void main() {
           picture: picture == null
               ? Completer<ui.Image>().future
               : Future.value(picture),
+          images: images ?? FakeImages(picture),
           save: save,
           fullVersion: fakeFullVersion(save),
           photoStore: photoStore ?? FakePhotoStore(),
@@ -710,6 +713,26 @@ void main() {
     await tester.tap(find.widgetWithText(RaisedButton, label));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a Level and the Daily Puzzle ask for their own picture', (
+    tester,
+  ) async {
+    final images = FakeImages();
+    // 2026-12-14 is the 12th day of the Daily pool.
+    final now = DateTime(2026, 12, 14, 10);
+    await pumpApp(tester, now: () => now, images: images);
+    await openJourney(tester);
+    expect(images.thumbIds, contains(stage1.first.imageId));
+    await openLevel(tester, 1);
+    expect(images.fullIds, [stage1.first.imageId]);
+    await leaveThroughPauseMenu(tester);
+
+    images.fullIds.clear();
+    await openDaily(tester);
+    expect(images.thumbIds, isNot(contains('daily_12')));
+    await playDaily(tester, 'Play');
+    expect(images.fullIds, ['daily_12']);
+  });
 
   testWidgets('the Daily tab plays today\'s Puzzle, then shows the first '
       'solve; a replay is not scored', (tester) async {

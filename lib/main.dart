@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/router.dart';
 import 'app/toast.dart';
+import 'core/images/puzzle_images.dart';
 import 'core/monetization/full_version.dart';
 import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
@@ -46,6 +47,7 @@ Future<void> main() async {
       messengerKey: messengerKey,
       router: buildRouter(
         picture: paintPlaceholderImage(),
+        images: PuzzleImages(rootBundle.load),
         save: save,
         fullVersion: fullVersion,
         photoStore: photoStore,

@@ -138,6 +138,10 @@ Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay 
 | `daily_29.webp` | A school classroom with wooden desks, a blackboard with no writing and colorful chalk drawings, a globe, shelves of books, art on the walls, a teacher's desk with an apple, a window with a tree and backpacks |
 | `daily_30.webp` | A fishing harbor at dawn with colorful fishing boats, nets, stacked crates, a small fish market, a lighthouse, wooden docks, seagulls, rope coils, barrels and a pink and orange sky over calm water |
 
+## Size of the pictures
+
+The 70 Journey and Daily images stay at their 1024x1024 size, with no 2x or 3x variants: a 5x5 board shows each tile from about 205 px of source, enough for a tablet. They add 14.7 MB (14.0 MiB) to the app: 8.2 MB for the 40 Journey images and 6.5 MB for the 30 Daily images.
+
 ## Fonts
 
 Baloo 2, SIL Open Font License 1.1: see `assets/fonts/OFL.txt`.

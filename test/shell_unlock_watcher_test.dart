@@ -13,6 +13,7 @@ import 'package:tile_toy/features/shell/shell_color.dart';
 import 'package:tile_toy/features/shell/shell_unlock_watcher.dart';
 
 import 'fake_file_store.dart';
+import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_store.dart';
 
@@ -63,6 +64,7 @@ void main() {
         messengerKey: key,
         router: buildRouter(
           picture: Completer<ui.Image>().future,
+          images: FakeImages(),
           save: save,
           fullVersion: fakeFullVersion(save),
           photoStore: FakePhotoStore(),

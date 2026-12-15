@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/images/puzzle_images.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
@@ -12,13 +13,20 @@ import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../game/game_controller.dart';
 import 'daily_calendar.dart';
+import 'daily_image.dart';
 
 /// The Daily tab: the Streak, Play today's Puzzle, the countdown to the next
 /// one and, once solved, today's result.
 class DailyScreen extends StatelessWidget {
-  const DailyScreen({super.key, required this.save, required this.now});
+  const DailyScreen({
+    super.key,
+    required this.save,
+    required this.now,
+    required this.images,
+  });
 
   final SaveService save;
+  final PuzzleImages images;
 
   /// The device's clock; the Daily Puzzle changes at its midnight.
   final DateTime Function() now;
@@ -110,6 +118,7 @@ class DailyScreen extends StatelessWidget {
                         child: DailyCalendar(
                           save: save,
                           today: DateTime.parse(today),
+                          imageFor: (date) => images.thumb(dailyImageId(date)),
                         ),
                       ),
                     );

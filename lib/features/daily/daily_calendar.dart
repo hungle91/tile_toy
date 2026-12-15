@@ -9,7 +9,6 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
 import '../../l10n/app_localizations.dart';
 import 'calendar_days.dart';
-import 'daily_image.dart';
 
 /// The month grid of the Daily tab, for looking only: solved dates carry
 /// their picture, frozen dates the freeze icon, and today a ring.
@@ -18,7 +17,7 @@ class DailyCalendar extends StatefulWidget {
     super.key,
     required this.save,
     required this.today,
-    this.imageFor = dailyImage,
+    required this.imageFor,
   });
 
   final SaveService save;

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/images/puzzle_images.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/star_row.dart';
@@ -18,14 +19,12 @@ class JourneyScreen extends StatelessWidget {
     super.key,
     required this.stages,
     required this.save,
-    required this.picture,
+    required this.images,
   });
 
   final List<Stage> stages;
   final SaveService save;
-
-  /// The stand-in thumbnail of every Level, until the real images exist.
-  final Future<ui.Image> picture;
+  final PuzzleImages images;
 
   static const _tileMaxWidth = 120.0;
 
@@ -39,12 +38,7 @@ class JourneyScreen extends StatelessWidget {
     context.push('/level/${level.id}');
   }
 
-  List<Widget> _stageSlivers(
-    BuildContext context,
-    int index,
-    ui.Image? image,
-    int stars,
-  ) {
+  List<Widget> _stageSlivers(BuildContext context, int index, int stars) {
     final l10n = AppLocalizations.of(context)!;
     final stage = stages[index];
     final open = isStageOpen(stages, index, save);
@@ -104,7 +98,7 @@ class JourneyScreen extends StatelessWidget {
               number: i + 1,
               stars: save.levelRecord(level.id)?.stars ?? 0,
               locked: !open || !isLevelOpen(stage.levels, i, save),
-              image: image,
+              image: images.thumb(level.imageId),
               onPressed: () => _open(context, level),
             );
           },
@@ -120,25 +114,22 @@ class JourneyScreen extends StatelessWidget {
       bottom: false,
       child: ListenableBuilder(
         listenable: save,
-        builder: (context, _) => FutureBuilder(
-          future: picture,
-          builder: (context, snapshot) {
-            final stars = journeyStars(stages, save);
-            return CustomScrollView(
-              slivers: [
-                if (stages.isEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.all(AppSpace.s4),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(l10n.tabJourney, style: AppText.title),
-                    ),
+        builder: (context, _) {
+          final stars = journeyStars(stages, save);
+          return CustomScrollView(
+            slivers: [
+              if (stages.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.all(AppSpace.s4),
+                  sliver: SliverToBoxAdapter(
+                    child: Text(l10n.tabJourney, style: AppText.title),
                   ),
-                for (var i = 0; i < stages.length; i++)
-                  ..._stageSlivers(context, i, snapshot.data, stars),
-              ],
-            );
-          },
-        ),
+                ),
+              for (var i = 0; i < stages.length; i++)
+                ..._stageSlivers(context, i, stars),
+            ],
+          );
+        },
       ),
     );
   }
@@ -160,7 +151,7 @@ class LevelTile extends StatelessWidget {
   final int stars;
   final bool locked;
   final VoidCallback onPressed;
-  final ui.Image? image;
+  final Future<ui.Image>? image;
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +184,13 @@ class LevelTile extends StatelessWidget {
                         const ColoredBox(color: AppColors.card),
                         Opacity(
                           opacity: locked ? ToyTokens.levelLockedOpacity : 1,
-                          child: RawImage(image: image, fit: BoxFit.cover),
+                          child: FutureBuilder<ui.Image>(
+                            future: image,
+                            builder: (context, snapshot) => RawImage(
+                              image: snapshot.data,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                         if (locked)
                           const ArtIcon(Art.lock, size: AppSize.iconArtSmall)

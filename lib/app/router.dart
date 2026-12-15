@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../core/config.dart';
+import '../core/images/puzzle_images.dart';
 import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
+import '../features/daily/daily_image.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/game/game_controller.dart';
 import '../features/game/game_screen.dart';
@@ -29,6 +31,7 @@ import 'tab_scaffold.dart';
 /// playing.
 GoRouter buildRouter({
   required Future<ui.Image> picture,
+  required PuzzleImages images,
   required SaveService save,
   required FullVersion fullVersion,
   required PhotoStore photoStore,
@@ -144,7 +147,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/journey',
                 builder: (context, state) =>
-                    JourneyScreen(stages: stages, save: save, picture: picture),
+                    JourneyScreen(stages: stages, save: save, images: images),
               ),
             ],
           ),
@@ -152,7 +155,8 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/daily',
-                builder: (context, state) => DailyScreen(save: save, now: now),
+                builder: (context, state) =>
+                    DailyScreen(save: save, now: now, images: images),
               ),
             ],
           ),
@@ -223,7 +227,7 @@ GoRouter buildRouter({
                 ? save.unfinished(Mode.journey)!
                 : level.start(),
             save: save,
-            picture: picture,
+            picture: images.full(level.imageId),
             solveHint: solveHint,
           );
         },
@@ -247,7 +251,7 @@ GoRouter buildRouter({
                 ? save.unfinished(Mode.daily)!
                 : startDailyGame(DateTime.parse(date)),
             save: save,
-            picture: picture,
+            picture: images.full(dailyImageId(date)),
             solveHint: solveHint,
           );
         },
