@@ -127,6 +127,13 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    AppCard(
+                      child: ListTile(
+                        title: Text(l10n.credits),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.go('/settings/credits'),
+                      ),
+                    ),
                   ],
                 );
               },
