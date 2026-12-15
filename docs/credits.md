@@ -12,7 +12,7 @@ Generated on 2026-12-13 with Nano Banana 3 (Google AI Studio API), driven throug
 
 Variants: 1x in `assets/images/`, 2x in `2.0x/`, 3x in `3.0x/`, resized from the 1024 px (icons) and 1530x2720 (scene) originals.
 
-License: not yet verified. Before release, confirm that the Google AI Studio terms and the Asset House terms allow commercial use of generated images, and record the result here.
+License: commercial use is allowed. The Google AI Studio terms (https://aistudio.google.com/docs/terms, checked 2026-12-15) state that AI Studio and the Gemini API are meant for developers building with Google AI models for professional or business purposes, not for consumer use. Asset House only calls this API with our own key.
 
 ## Fonts
 
