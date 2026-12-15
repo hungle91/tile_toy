@@ -35,6 +35,21 @@ Style, album Animals: "soft 3D clay toy illustration, rounded chunky shapes, smo
 | `journey_07.webp` | A cute white rabbit sitting in a flower meadow, with wildflowers, butterflies, a wooden fence, a windmill far away and clouds |
 | `journey_08.webp` | A cute sea turtle swimming over a shallow coral reef, with corals, seaweed, small fish, shells, starfish and sun rays through the water |
 
+### Food (`journey_09` to `journey_16`)
+
+Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette with colorful accents, gentle soft lighting, shallow depth of field. Same art style, lighting and level of detail as the reference image. Full-frame scene with distinct details in every part of the image, props and food filling the whole frame with no large empty areas. No text, no logos, no characters from existing media." `journey_09` has no reference image and uses its own prompt, which has the same style text without the sentence about the reference image and without the "props and food filling" clause. Each of `journey_10` to `journey_16` is `<subject>. <style>`.
+
+| File | Subject prompt |
+|---|---|
+| `journey_09.webp` | A cozy wooden table seen from above at a slight angle, set with a platter of sushi rolls and nigiri, chopsticks, a small bowl of soy sauce, pickled ginger, wasabi, a cup of green tea and a folded cloth napkin |
+| `journey_10.webp` | A rustic pizza with melted cheese, tomato slices and basil leaves on a wooden board, on a red and white checkered tablecloth, with a bowl of olives, a cheese wedge, cherry tomatoes, a small herb pot and a glass of lemonade |
+| `journey_11.webp` | A big bowl of Vietnamese pho with rice noodles, sliced beef, green onions and herbs, on a table with a plate of fresh basil and bean sprouts, lime wedges, red chilies, a bowl of dipping sauce and chopsticks and a spoon |
+| `journey_12.webp` | A tall stack of fluffy pancakes with butter, maple syrup and fresh berries, beside a cup of coffee, a jug of syrup, a bowl of strawberries and blueberries, a sliced banana, a jar of honey and a linen napkin |
+| `journey_13.webp` | A colorful fruit market stall with woven baskets of apples, oranges, strawberries, grapes, pears, watermelon slices and bananas, under a striped awning, with a wooden crate and a hanging scale |
+| `journey_14.webp` | A dessert table with pastel cupcakes, colorful macarons, a slice of layered cake with cream and cherry, a tiered stand, donuts with sprinkles and a teapot with cups |
+| `journey_15.webp` | A picnic scene with a wicker basket, crusty bread, cheese, bunches of grapes, a jar of jam, a thermos, apples and a checkered blanket on green grass with a few flowers |
+| `journey_16.webp` | A cozy bakery shelf with golden croissants, baguettes, round bread loaves, cinnamon rolls, a pie with lattice crust, wheat stalks in a vase and a small chalk-free wooden shelf background |
+
 ## Fonts
 
 Baloo 2, SIL Open Font License 1.1: see `assets/fonts/OFL.txt`.
