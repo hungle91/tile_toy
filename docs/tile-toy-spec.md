@@ -295,7 +295,7 @@ The app keeps players through three loops: daily, they return for the daily puzz
 | Shell color unlocks | See Shell colors | Visible rewards that fit the toy theme | 1.0 |
 | Achievements | 12 achievements, for example: solve 3x3 under 10 seconds; solve 3x3 exactly at par; solve 4x4 without the preview; 30-day streak | Side goals for skilled players | 1.1 |
 | Variants | Move Limit, No Preview, Classic Numbers (numbers 1–15 instead of a picture); unlocked with progress | A change of pace once the main mode feels familiar | 1.1 |
-| Shareable result image | After a win, generate an image with the plastic shell, the solved picture, time, moves and the Xocami logo; share via the OS share sheet | Organic promotion without a backend | 1.0 |
+| Shareable result image | After a win, generate an image with the plastic shell, the solved picture, time, moves and the Tile Toy logo; share via the OS share sheet | Organic promotion without a backend | 1.0 |
 | Personal records | Best time and best moves per size; a progress chart across solves is added in 1.1 | Seeing yourself get faster | 1.0 |
 | Gentle reminders | Notify about a new daily puzzle and a streak at risk; opt-in, at most 1 notification per day | Brings players back without nagging | 1.1 |
 | Anti-frustration tips | First time entering 5x5 shows the tip "solve the bottom row and left column first"; stuck for more than 3 minutes suggests the Hint button | Fewer drop-offs at the 4x4 to 5x5 jump | 1.0 |
