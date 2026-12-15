@@ -50,7 +50,7 @@ void main() {
     tester.platformDispatcher.localesTestValue = [Locale(locale)];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final save = await FileSaveService.load(files);
-    await save.finishGuided();
+    await save.finishFirstGame();
     await before?.call(save);
     final key = GlobalKey<ScaffoldMessengerState>();
     final watcher = ShellUnlockWatcher(

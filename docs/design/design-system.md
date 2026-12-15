@@ -205,7 +205,7 @@ Rules:
 | Calendar day | Round cell with the day number | Solved: that day's thumbnail. Frozen: the freeze icon. Missed: empty `track` circle. Today: `selectedEdge` ring. |
 | Shell swatch | 48 px round swatch in the shell's base color | Selected: `selectedEdge` ring. Locked: lock icon and the unlock condition below. The color name is always shown. |
 | Dialog | `card` sheet, radius 28, over `scrim` | At most two buttons; the primary one on the right. |
-| Tip bubble | Small `card` pill with a tail | Guided first game and anti-frustration tips. One at a time. |
+| Tip bubble | Small `card` pill with a tail | The First Game and anti-frustration tips. One at a time. |
 | Toast | `text` fill pill with `card` text, bottom of the screen | One line, disappears after 3 seconds, never blocks input. |
 
 ## 10. Illustrations and icons
@@ -233,9 +233,9 @@ Rules:
 | `winClose` | 300 ms | easeOutCubic | The gaps between tiles close when the puzzle is solved |
 | `starStagger` | 120 ms | — | Delay between stars appearing on Results |
 | `hintBlink` | 600 ms | — | One blink cycle of a hinted tile |
-| `pointerTap` | 1000 ms | easeInOut | One tap of the hand that points at the next tile in the guided first game |
+| `pointerTap` | 1000 ms | easeInOut | One tap of the hand that points at the next tile in the First Game |
 
-Rules: nothing moves unless the player caused it, except the hint blink and the guided first game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board.
+Rules: nothing moves unless the player caused it, except the hint blink and the First Game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board.
 
 ## 12. Accessibility
 

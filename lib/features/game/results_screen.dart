@@ -24,11 +24,11 @@ class GameResult {
     this.stars,
     this.daily = false,
     this.photoId,
-    this.guided = false,
+    this.firstGame = false,
   });
 
-  /// The guided first Game, which only leads Home.
-  final bool guided;
+  /// the First Game, which only leads Home.
+  final bool firstGame;
 
   final int size;
   final int moves;
@@ -128,7 +128,7 @@ class ResultsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (result.guided)
+                  if (result.firstGame)
                     ...const <Widget>[]
                   else if (result.daily)
                     RaisedButton(
@@ -169,7 +169,7 @@ class ResultsScreen extends StatelessWidget {
                   ],
                   RaisedButton(
                     label: l10n.home,
-                    variant: result.guided
+                    variant: result.firstGame
                         ? RaisedButtonVariant.primary
                         : RaisedButtonVariant.secondary,
                     onPressed: () => context.go('/'),

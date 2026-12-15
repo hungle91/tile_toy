@@ -61,8 +61,8 @@ class BoardView extends StatefulWidget {
   /// blinks, or stays lit when the device asks for reduced motion.
   final int? hintCell;
 
-  /// The cell of the tile a hand points at, in the guided first Game. The
-  /// hand taps, and moves from cell to cell, unless the device asks for
+  /// The cell the Pointer shows, in the First Game. Its hand taps, and
+  /// moves from cell to cell, unless the device asks for
   /// reduced motion.
   final int? pointerCell;
 

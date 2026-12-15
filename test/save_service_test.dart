@@ -718,20 +718,20 @@ void main() {
     });
   });
 
-  test('the guided first Game is done for good once finished', () async {
+  test('the First Game is done for good once finished', () async {
     final files = FakeFileStore();
     var save = await FileSaveService.load(files);
-    expect(save.guidedDone, isFalse);
+    expect(save.firstGameDone, isFalse);
 
     var notified = 0;
     save.addListener(() => notified++);
-    await save.finishGuided();
-    await save.finishGuided();
+    await save.finishFirstGame();
+    await save.finishFirstGame();
     expect(notified, 1);
-    expect(save.guidedDone, isTrue);
+    expect(save.firstGameDone, isTrue);
 
     save = await FileSaveService.load(files);
-    expect(save.guidedDone, isTrue);
+    expect(save.firstGameDone, isTrue);
   });
 
   group('Full Version', () {

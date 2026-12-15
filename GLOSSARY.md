@@ -75,7 +75,19 @@ _Avoid_: Shield, pass
 
 **Hint**:
 A guided run of consecutive Slides suggested by the solver, spent from the player's daily allowance.
-_Avoid_: Tip, help
+_Avoid_: Tip (a line of advice), Pointer (the First Game's free guide), help
+
+**First Game**:
+The 3x3 Game the app opens on its first launch, shuffled 6 Moves, where the Pointer shows every Slide. It is never saved, earns nothing, and is played only once.
+_Avoid_: Tutorial, onboarding, guided game
+
+**Pointer**:
+The hand in the First Game that points at the next Slide of a shortest solution and follows the player when they slide elsewhere. Unlike a Hint it is free and always on.
+_Avoid_: Hint, guide, cursor
+
+**Tip**:
+One line of advice about how to play, shown in a bubble. It never chooses a Slide.
+_Avoid_: Hint, message, help
 
 **Session**:
 A stretch of app use that ends once the app has stayed in the background for more than 30 minutes.

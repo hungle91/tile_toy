@@ -38,7 +38,7 @@ class GameScreen extends StatefulWidget {
     this.solveHint = solveHintInIsolate,
   });
 
-  /// Null for the guided first Game: a hand points at each Slide, and the
+  /// Null for the First Game: the Pointer shows each Slide, and the
   /// Game is never saved and counts for nothing but being done.
   final Mode? mode;
 
@@ -63,15 +63,15 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
-  late final bool _guided = widget.mode == null;
+  late final bool _firstGame = widget.mode == null;
   late final GameController _controller = GameController(
     widget.game,
     solveHint: widget.solveHint,
-    guided: _guided,
+    firstGame: _firstGame,
     onChanged: (game) {
       final mode = widget.mode;
       if (mode == null) {
-        if (game.isSolved) widget.save.finishGuided();
+        if (game.isSolved) widget.save.finishFirstGame();
         return;
       }
       if (!game.isSolved) {
@@ -177,7 +177,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           stars: stars,
           daily: widget.dailyDate != null,
           photoId: widget.photoId,
-          guided: _guided,
+          firstGame: _firstGame,
         ),
       );
     });
@@ -224,8 +224,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   label: l10n.restart,
                   onPressed: () => Navigator.pop(context, _PauseChoice.restart),
                 ),
-              // The guided first Game is played to the end.
-              if (!_guided)
+              // the First Game is played to the end.
+              if (!_firstGame)
                 RaisedButton(
                   label: l10n.home,
                   onPressed: () => Navigator.pop(context, _PauseChoice.home),
@@ -319,8 +319,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               onPressed: _controller.canUndo ? _controller.undo : null,
             );
             final hintsLeft = widget.save.hintsLeft;
-            // The hand already points the way in the guided first Game.
-            final hint = _guided
+            // The Pointer already shows the way in the First Game.
+            final hint = _firstGame
                 ? null
                 : RaisedButton(
                     label: hintsLeft == null
@@ -331,8 +331,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         ? _startHint
                         : null,
                   );
-            final tip = _guided && _controller.moves == 0
-                ? TipBubble(text: l10n.guidedTip)
+            final tip = _firstGame && _controller.moves == 0
+                ? TipBubble(text: l10n.firstGameTip)
                 : null;
 
             return Stack(

@@ -49,7 +49,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final save = await FileSaveService.load(files, now: () => today);
-    await save.finishGuided();
+    await save.finishFirstGame();
     await tester.pumpWidget(
       TileToyApp(
         save: save,

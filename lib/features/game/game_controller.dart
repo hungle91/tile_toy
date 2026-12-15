@@ -13,11 +13,11 @@ Game startGame(int size, {int? seed}) => Game.start(
   shuffleMoves: AppConfig.shuffleMovesBySize[size]!,
 );
 
-/// The guided first Game, the same for every player.
-Game startGuidedGame() => Game.start(
+/// the First Game, the same for every player.
+Game startFirstGame() => Game.start(
   size: 3,
-  seed: AppConfig.guidedSeed,
-  shuffleMoves: AppConfig.guidedShuffleMoves,
+  seed: AppConfig.firstGameSeed,
+  shuffleMoves: AppConfig.firstGameShuffleMoves,
 );
 
 /// Finds a solution of a board for a Hint: the cell to Slide at each Move.
@@ -50,18 +50,18 @@ Future<List<int>?> solveHintInIsolate(BoardState board) =>
 class GameController extends ChangeNotifier {
   /// Runs [game], new or restored. [onChanged] hears every change worth
   /// saving: each Slide, Undo and restart, and the clock stopping.
-  /// A [guided] Game points at the next Slide of a shortest solution.
+  /// The [firstGame] shows a Pointer at the next Slide of a shortest solution.
   GameController(
     Game game, {
     this.onChanged,
     this.solveHint = solveHintInIsolate,
-    this.guided = false,
+    this.firstGame = false,
   }) : _game = game,
        _elapsedBefore = game.elapsed {
     _point();
   }
 
-  final bool guided;
+  final bool firstGame;
 
   final void Function(Game game)? onChanged;
   final HintSolver solveHint;
@@ -94,7 +94,7 @@ class GameController extends ChangeNotifier {
   /// The cell of the tile the running Hint asks the player to Slide.
   int? get hintCell => _hintSlidesLeft > 0 ? _solution.first : null;
 
-  /// The cell of the tile a guided Game asks the player to Slide next.
+  /// The cell the Pointer shows in the First Game: the next Slide.
   int? get pointerCell => _pointerCell;
 
   /// Whether a Hint can start now.
@@ -203,7 +203,7 @@ class GameController extends ChangeNotifier {
 
   // Only for 3x3, where a shortest solution is found at once.
   void _point() {
-    _pointerCell = guided && !isSolved ? solveOptimal(board)?.first : null;
+    _pointerCell = firstGame && !isSolved ? solveOptimal(board)?.first : null;
   }
 
   void _changed() {
