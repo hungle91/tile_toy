@@ -203,6 +203,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   static const _temp = '$_main.tmp';
   static const _backup = '$_main.bak';
 
+  /// The only files the OS backup rules may include.
+  static const backedUpFiles = [_main, _backup];
+
   /// Reads the save, falling back to the `.bak` copy, then to a fresh start.
   /// [now] is the device's clock; the Hint allowance resets on its date.
   static Future<FileSaveService> load(

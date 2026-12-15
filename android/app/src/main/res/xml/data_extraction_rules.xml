@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and newer. Photos stay on the device; the save file is backed up. -->
+<!-- Android 12 and newer. Only the save file and its copy are backed up. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="file" path="photos/" />
+        <include domain="file" path="save.json" />
+        <include domain="file" path="save.json.bak" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="file" path="photos/" />
+        <include domain="file" path="save.json" />
+        <include domain="file" path="save.json.bak" />
     </device-transfer>
 </data-extraction-rules>

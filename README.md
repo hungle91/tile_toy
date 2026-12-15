@@ -37,4 +37,21 @@ flutter test
 cd packages/puzzle_core && dart test
 ```
 
+## Backup
+
+The OS backup holds only `save.json` and `save.json.bak` (progress, settings, Full Version). Photos in My Collection stay on the device, and a restore drops the ones whose file is missing. `flutter test` checks the Android rule files against `FileSaveService.backedUpFiles`; the rest is a manual check on a device.
+
+Android, for both `com.xocami.tiletoy` and `com.xocami.tiletoy.dev`:
+
+```
+adb shell bmgr backupnow <package>
+adb uninstall <package>
+adb install <apk>
+adb shell bmgr restore <package>
+```
+
+Expected: progress and the Full Version come back, My Collection has no Photos.
+
+iOS: add a Photo, launch the app, and check that the `photos` folder in Application Support has `isExcludedFromBackup` set (it is set again at each launch).
+
 The Shuffle is frozen. If a golden vector in `packages/puzzle_core/test/shuffle_test.dart` fails, read [ADR 0001](docs/adr/0001-32-bit-prng-and-frozen-shuffle.md) before changing anything.

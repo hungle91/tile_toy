@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older. Photos stay on the device; the save file is backed up. -->
+<!-- Android 11 and older. Only the save file and its copy are backed up. -->
 <full-backup-content>
-    <exclude domain="file" path="photos/" />
+    <include domain="file" path="save.json" />
+    <include domain="file" path="save.json.bak" />
 </full-backup-content>
