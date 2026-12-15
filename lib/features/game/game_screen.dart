@@ -11,6 +11,7 @@ import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
 import '../../core/widgets/raised_button.dart';
+import '../../core/widgets/tip_bubble.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
 import '../journey/level.dart';
@@ -37,7 +38,9 @@ class GameScreen extends StatefulWidget {
     this.solveHint = solveHintInIsolate,
   });
 
-  final Mode mode;
+  /// Null for the guided first Game: a hand points at each Slide, and the
+  /// Game is never saved and counts for nothing but being done.
+  final Mode? mode;
 
   /// The Game to play, new or restored.
   final Game game;
@@ -60,13 +63,20 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
+  late final bool _guided = widget.mode == null;
   late final GameController _controller = GameController(
     widget.game,
     solveHint: widget.solveHint,
+    guided: _guided,
     onChanged: (game) {
+      final mode = widget.mode;
+      if (mode == null) {
+        if (game.isSolved) widget.save.finishGuided();
+        return;
+      }
       if (!game.isSolved) {
         widget.save.saveGame(
-          widget.mode,
+          mode,
           game,
           levelId: widget.level?.id,
           date: widget.dailyDate,
@@ -96,7 +106,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           time: game.elapsed,
         );
       }
-      widget.save.clearGame(widget.mode);
+      widget.save.clearGame(mode);
     },
   );
   ui.Image? _image;
@@ -167,6 +177,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           stars: stars,
           daily: widget.dailyDate != null,
           photoId: widget.photoId,
+          guided: _guided,
         ),
       );
     });
@@ -213,10 +224,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   label: l10n.restart,
                   onPressed: () => Navigator.pop(context, _PauseChoice.restart),
                 ),
-              RaisedButton(
-                label: l10n.home,
-                onPressed: () => Navigator.pop(context, _PauseChoice.home),
-              ),
+              // The guided first Game is played to the end.
+              if (!_guided)
+                RaisedButton(
+                  label: l10n.home,
+                  onPressed: () => Navigator.pop(context, _PauseChoice.home),
+                ),
             ],
           ),
         ),
@@ -277,6 +290,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     onSlide: _slide,
                     tileNumbers: settings.tileNumbers,
                     hintCell: _controller.hintCell,
+                    pointerCell: _controller.pointerCell,
                     onStuck: widget.feedback.stuck,
                     onBounce: widget.feedback.bounced,
                     semanticLabel: l10n.boardLabel,
@@ -305,15 +319,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               onPressed: _controller.canUndo ? _controller.undo : null,
             );
             final hintsLeft = widget.save.hintsLeft;
-            final hint = RaisedButton(
-              label: hintsLeft == null
-                  ? l10n.hintUnlimited
-                  : l10n.hint(hintsLeft),
-              icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
-              onPressed: hintsLeft != 0 && _controller.canHint
-                  ? _startHint
-                  : null,
-            );
+            // The hand already points the way in the guided first Game.
+            final hint = _guided
+                ? null
+                : RaisedButton(
+                    label: hintsLeft == null
+                        ? l10n.hintUnlimited
+                        : l10n.hint(hintsLeft),
+                    icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
+                    onPressed: hintsLeft != 0 && _controller.canHint
+                        ? _startHint
+                        : null,
+                  );
+            final tip = _guided && _controller.moves == 0
+                ? TipBubble(text: l10n.guidedTip)
+                : null;
 
             return Stack(
               children: [
@@ -335,10 +355,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                     alignment: Alignment.centerRight,
                                     child: pause,
                                   ),
+                                  ?tip,
                                   moves,
                                   time,
                                   undo,
-                                  hint,
+                                  ?hint,
                                 ],
                               ),
                             ),
@@ -365,13 +386,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                 pause,
                               ],
                             ),
+                            ?tip,
                             Expanded(child: toy),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: AppSpace.s3,
                               children: [
                                 Flexible(child: undo),
-                                Flexible(child: hint),
+                                if (hint != null) Flexible(child: hint),
                               ],
                             ),
                           ],

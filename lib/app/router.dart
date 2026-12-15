@@ -64,6 +64,8 @@ GoRouter buildRouter({
   };
 
   return GoRouter(
+    // The first launch goes straight into the guided first Game.
+    initialLocation: save.guidedDone ? '/' : '/guided',
     routes: [
       // Before the tabs, whose /photos/:id would take these paths.
       GoRoute(
@@ -223,6 +225,17 @@ GoRouter buildRouter({
           save: save,
           picture: picture,
           solveHint: solveHint,
+          feedback: feedback,
+        ),
+      ),
+      GoRoute(
+        path: '/guided',
+        redirect: (context, state) => save.guidedDone ? '/' : null,
+        builder: (context, state) => GameScreen(
+          mode: null,
+          game: startGuidedGame(),
+          save: save,
+          picture: picture,
           feedback: feedback,
         ),
       ),

@@ -158,6 +158,12 @@ abstract interface class SaveService implements Listenable {
 
   /// Grants the Full Version and unlocks the Transparent shell with it.
   Future<void> grantFullVersion();
+
+  /// Whether the player has won the guided first Game. Once true, it stays
+  /// true.
+  bool get guidedDone;
+
+  Future<void> finishGuided();
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
@@ -179,6 +185,7 @@ typedef _SaveData = ({
   Set<ShellColor> unlockedShells,
   Set<ShellColor> unannouncedShells,
   bool fullVersion,
+  bool guidedDone,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -196,7 +203,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _solvedPhotos = data.solvedPhotos,
       _unlockedShells = data.unlockedShells,
       _unannouncedShells = data.unannouncedShells,
-      _fullVersion = data.fullVersion;
+      _fullVersion = data.fullVersion,
+      _guidedDone = data.guidedDone;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -235,6 +243,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             unlockedShells: {},
             unannouncedShells: {},
             fullVersion: false,
+            guidedDone: false,
           ),
       main == null ? null : text,
       now,
@@ -267,6 +276,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   final Set<ShellColor> _unlockedShells;
   final Set<ShellColor> _unannouncedShells;
   bool _fullVersion;
+  bool _guidedDone;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -520,6 +530,16 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  bool get guidedDone => _guidedDone;
+
+  @override
+  Future<void> finishGuided() {
+    if (_guidedDone) return _lastWrite;
+    _guidedDone = true;
+    return _changed();
+  }
+
   Future<void> _changed() {
     _streak = _streakToday;
     notifyListeners();
@@ -563,6 +583,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         'unannounced': [for (final color in _unannouncedShells) color.name],
       },
       'fullVersion': _fullVersion,
+      'guidedDone': _guidedDone,
     });
     final text = jsonEncode({
       'version': version,
@@ -696,6 +717,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         unannouncedShells: colors(shells is Map ? shells['unannounced'] : null),
         // Saves from before the Full Version existed have none.
         fullVersion: decoded['fullVersion'] == true,
+        guidedDone: decoded['guidedDone'] == true,
       );
     } on FormatException {
       return null;

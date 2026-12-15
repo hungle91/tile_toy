@@ -233,8 +233,9 @@ Rules:
 | `winClose` | 300 ms | easeOutCubic | The gaps between tiles close when the puzzle is solved |
 | `starStagger` | 120 ms | — | Delay between stars appearing on Results |
 | `hintBlink` | 600 ms | — | One blink cycle of a hinted tile |
+| `pointerTap` | 1000 ms | easeInOut | One tap of the hand that points at the next tile in the guided first game |
 
-Rules: nothing moves unless the player caused it, except the hint blink. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board.
+Rules: nothing moves unless the player caused it, except the hint blink and the guided first game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board.
 
 ## 12. Accessibility
 

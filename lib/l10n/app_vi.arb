@@ -40,6 +40,7 @@
   "undo": "Hoàn tác",
   "hint": "Gợi ý · {left}",
   "hintUnlimited": "Gợi ý",
+  "guidedTip": "Chạm vào ô bàn tay chỉ để trượt nó.",
   "pause": "Tạm dừng",
   "paused": "Đang tạm dừng",
   "resume": "Tiếp tục",

@@ -718,6 +718,22 @@ void main() {
     });
   });
 
+  test('the guided first Game is done for good once finished', () async {
+    final files = FakeFileStore();
+    var save = await FileSaveService.load(files);
+    expect(save.guidedDone, isFalse);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.finishGuided();
+    await save.finishGuided();
+    expect(notified, 1);
+    expect(save.guidedDone, isTrue);
+
+    save = await FileSaveService.load(files);
+    expect(save.guidedDone, isTrue);
+  });
+
   group('Full Version', () {
     test('is granted for good and unlocks the Transparent shell', () async {
       final files = FakeFileStore();

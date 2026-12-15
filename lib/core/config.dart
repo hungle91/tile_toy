@@ -21,6 +21,11 @@ abstract final class AppConfig {
   /// First values, to be tuned by playtesting.
   static const shuffleMovesBySize = {3: 40, 4: 100, 5: 200};
 
+  /// The guided first Game: a 3x3 Puzzle whose seed and Shuffle length give
+  /// a shortest solution of exactly 6 Moves.
+  static const guidedSeed = 1;
+  static const guidedShuffleMoves = 6;
+
   /// The longest side, in pixels, a picked photo is decoded at.
   static const photoDecodeMaxSide = 4096;
 

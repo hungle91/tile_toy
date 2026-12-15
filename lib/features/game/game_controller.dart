@@ -13,6 +13,13 @@ Game startGame(int size, {int? seed}) => Game.start(
   shuffleMoves: AppConfig.shuffleMovesBySize[size]!,
 );
 
+/// The guided first Game, the same for every player.
+Game startGuidedGame() => Game.start(
+  size: 3,
+  seed: AppConfig.guidedSeed,
+  shuffleMoves: AppConfig.guidedShuffleMoves,
+);
+
 /// Finds a solution of a board for a Hint: the cell to Slide at each Move.
 typedef HintSolver = Future<List<int>?> Function(BoardState board);
 
@@ -43,12 +50,18 @@ Future<List<int>?> solveHintInIsolate(BoardState board) =>
 class GameController extends ChangeNotifier {
   /// Runs [game], new or restored. [onChanged] hears every change worth
   /// saving: each Slide, Undo and restart, and the clock stopping.
+  /// A [guided] Game points at the next Slide of a shortest solution.
   GameController(
     Game game, {
     this.onChanged,
     this.solveHint = solveHintInIsolate,
+    this.guided = false,
   }) : _game = game,
-       _elapsedBefore = game.elapsed;
+       _elapsedBefore = game.elapsed {
+    _point();
+  }
+
+  final bool guided;
 
   final void Function(Game game)? onChanged;
   final HintSolver solveHint;
@@ -69,6 +82,7 @@ class GameController extends ChangeNotifier {
   int _guided = 0;
   bool _solving = false;
   bool _disposed = false;
+  int? _pointerCell;
 
   Game get game => _game;
   BoardState get board => _game.board;
@@ -79,6 +93,9 @@ class GameController extends ChangeNotifier {
 
   /// The cell of the tile the running Hint asks the player to Slide.
   int? get hintCell => _guided > 0 ? _solution.first : null;
+
+  /// The cell of the tile a guided Game asks the player to Slide next.
+  int? get pointerCell => _pointerCell;
 
   /// Whether a Hint can start now.
   bool get canHint => !isSolved && _guided == 0 && !_solving;
@@ -184,7 +201,13 @@ class GameController extends ChangeNotifier {
     _guided = 0;
   }
 
+  // Only for 3x3, where a shortest solution is found at once.
+  void _point() {
+    _pointerCell = guided && !isSolved ? solveOptimal(board)?.first : null;
+  }
+
   void _changed() {
+    _point();
     if (isSolved) _stopClock();
     _game.elapsed = elapsed;
     onChanged?.call(_game);
