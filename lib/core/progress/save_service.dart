@@ -164,6 +164,12 @@ abstract interface class SaveService implements Listenable {
   bool get firstGameDone;
 
   Future<void> finishFirstGame();
+
+  /// Whether the tip for the first 5x5 has been shown. Once true, it stays
+  /// true.
+  bool get fiveByFiveTipSeen;
+
+  Future<void> markFiveByFiveTipSeen();
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
@@ -186,6 +192,7 @@ typedef _SaveData = ({
   Set<ShellColor> unannouncedShells,
   bool fullVersion,
   bool firstGameDone,
+  bool fiveByFiveTipSeen,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -204,7 +211,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _unlockedShells = data.unlockedShells,
       _unannouncedShells = data.unannouncedShells,
       _fullVersion = data.fullVersion,
-      _firstGameDone = data.firstGameDone;
+      _firstGameDone = data.firstGameDone,
+      _fiveByFiveTipSeen = data.fiveByFiveTipSeen;
 
   static const version = 1;
   static const _main = 'save.json';
@@ -244,6 +252,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             unannouncedShells: {},
             fullVersion: false,
             firstGameDone: false,
+            fiveByFiveTipSeen: false,
           ),
       main == null ? null : text,
       now,
@@ -277,6 +286,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   final Set<ShellColor> _unannouncedShells;
   bool _fullVersion;
   bool _firstGameDone;
+  bool _fiveByFiveTipSeen;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -540,6 +550,16 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  bool get fiveByFiveTipSeen => _fiveByFiveTipSeen;
+
+  @override
+  Future<void> markFiveByFiveTipSeen() {
+    if (_fiveByFiveTipSeen) return _lastWrite;
+    _fiveByFiveTipSeen = true;
+    return _changed();
+  }
+
   Future<void> _changed() {
     _streak = _streakToday;
     notifyListeners();
@@ -584,6 +604,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       },
       'fullVersion': _fullVersion,
       'firstGameDone': _firstGameDone,
+      'fiveByFiveTipSeen': _fiveByFiveTipSeen,
     });
     final text = jsonEncode({
       'version': version,
@@ -718,6 +739,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         // Saves from before the Full Version existed have none.
         fullVersion: decoded['fullVersion'] == true,
         firstGameDone: decoded['firstGameDone'] == true,
+        fiveByFiveTipSeen: decoded['fiveByFiveTipSeen'] == true,
       );
     } on FormatException {
       return null;

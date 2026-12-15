@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/config.dart';
 import '../../core/feedback/game_feedback.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
@@ -36,6 +37,7 @@ class GameScreen extends StatefulWidget {
     this.photoId,
     required this.feedback,
     this.solveHint = solveHintInIsolate,
+    this.stuckAfter = AppConfig.stuckAfter,
   });
 
   /// Null for the First Game: the Pointer shows each Slide, and the
@@ -56,6 +58,7 @@ class GameScreen extends StatefulWidget {
   /// The id of the Photo this Game plays, in My Photos.
   final String? photoId;
   final HintSolver solveHint;
+  final Duration stuckAfter;
   final GameFeedback feedback;
 
   @override
@@ -68,6 +71,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     widget.game,
     solveHint: widget.solveHint,
     firstGame: _firstGame,
+    stuckAfter: widget.stuckAfter,
     onChanged: (game) {
       final mode = widget.mode;
       if (mode == null) {
@@ -116,10 +120,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _winFeedback;
   bool _leaving = false;
 
+  /// The 5x5 tip, until the first Slide.
+  late bool _fiveTipOpen =
+      widget.game.size == 5 &&
+      widget.game.moves == 0 &&
+      !widget.save.fiveByFiveTipSeen;
+  final _toyLink = LayerLink();
+  final _hintLink = LayerLink();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (_fiveTipOpen) {
+      // After the frame: marking it notifies listeners that may be building.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => widget.save.markFiveByFiveTipSeen(),
+      );
+    }
     _controller.addListener(_onGameChanged);
     widget.picture.then((image) {
       if (!mounted) return;
@@ -185,7 +203,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   int _slide(int index) {
     final made = _controller.slide(index);
-    if (made > 0) widget.feedback.slid();
+    if (made > 0) {
+      _fiveTipOpen = false;
+      widget.feedback.slid();
+    }
     return made;
   }
 
@@ -260,40 +281,43 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           listenable: Listenable.merge([_controller, widget.save]),
           builder: (context, _) {
             final settings = widget.save.settings;
-            final toy = Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppLayout.contentMaxWidth,
-                ),
-                child: ToyShell(
-                  color: settings.shellColor,
-                  size: _controller.game.size,
-                  scratches: settings.scratches,
-                  preview: Semantics(
-                    image: true,
-                    label: l10n.previewLabel,
-                    child: GestureDetector(
-                      onLongPressStart: (_) =>
-                          setState(() => _previewHeld = true),
-                      onLongPressEnd: (_) =>
-                          setState(() => _previewHeld = false),
-                      onLongPressCancel: () =>
-                          setState(() => _previewHeld = false),
-                      child: RawImage(image: _image, fit: BoxFit.cover),
-                    ),
+            final toy = CompositedTransformTarget(
+              link: _toyLink,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppLayout.contentMaxWidth,
                   ),
-                  board: BoardView(
-                    board: _controller.board,
-                    image: _image,
-                    solved: _controller.isSolved,
-                    jitterSeed: _controller.game.seed,
-                    onSlide: _slide,
-                    tileNumbers: settings.tileNumbers,
-                    hintCell: _controller.hintCell,
-                    pointerCell: _controller.pointerCell,
-                    onStuck: widget.feedback.stuck,
-                    onBounce: widget.feedback.bounced,
-                    semanticLabel: l10n.boardLabel,
+                  child: ToyShell(
+                    color: settings.shellColor,
+                    size: _controller.game.size,
+                    scratches: settings.scratches,
+                    preview: Semantics(
+                      image: true,
+                      label: l10n.previewLabel,
+                      child: GestureDetector(
+                        onLongPressStart: (_) =>
+                            setState(() => _previewHeld = true),
+                        onLongPressEnd: (_) =>
+                            setState(() => _previewHeld = false),
+                        onLongPressCancel: () =>
+                            setState(() => _previewHeld = false),
+                        child: RawImage(image: _image, fit: BoxFit.cover),
+                      ),
+                    ),
+                    board: BoardView(
+                      board: _controller.board,
+                      image: _image,
+                      solved: _controller.isSolved,
+                      jitterSeed: _controller.game.seed,
+                      onSlide: _slide,
+                      tileNumbers: settings.tileNumbers,
+                      hintCell: _controller.hintCell,
+                      pointerCell: _controller.pointerCell,
+                      onStuck: widget.feedback.stuck,
+                      onBounce: widget.feedback.bounced,
+                      semanticLabel: l10n.boardLabel,
+                    ),
                   ),
                 ),
               ),
@@ -320,17 +344,38 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             );
             final hintsLeft = widget.save.hintsLeft;
             // The Pointer already shows the way in the First Game.
+            final hintAvailable = hintsLeft != 0 && _controller.canHint;
             final hint = _firstGame
                 ? null
-                : RaisedButton(
-                    label: hintsLeft == null
-                        ? l10n.hintUnlimited
-                        : l10n.hint(hintsLeft),
-                    icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
-                    onPressed: hintsLeft != 0 && _controller.canHint
-                        ? _startHint
-                        : null,
+                : CompositedTransformTarget(
+                    link: _hintLink,
+                    child: RaisedButton(
+                      label: hintsLeft == null
+                          ? l10n.hintUnlimited
+                          : l10n.hint(hintsLeft),
+                      icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
+                      onPressed: hintAvailable ? _startHint : null,
+                    ),
                   );
+            // Floating tips: they never move the board and never take a tap.
+            final floatingTip = switch ((
+              _fiveTipOpen,
+              !_firstGame && _controller.stuck && hintAvailable,
+            )) {
+              (true, _) => (
+                link: _toyLink,
+                anchor: Alignment.topCenter,
+                gap: Offset.zero,
+                text: l10n.fiveByFiveTip,
+              ),
+              (_, true) => (
+                link: _hintLink,
+                anchor: Alignment.bottomCenter,
+                gap: const Offset(0, -AppSpace.s2),
+                text: l10n.stuckTip,
+              ),
+              _ => null,
+            };
             final tip = _firstGame && _controller.moves == 0
                 ? TipBubble(text: l10n.firstGameTip)
                 : null;
@@ -399,6 +444,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                           ],
                         ),
                 ),
+                if (floatingTip case final floating?)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    child: IgnorePointer(
+                      child: CompositedTransformFollower(
+                        link: floating.link,
+                        targetAnchor: Alignment.topCenter,
+                        followerAnchor: floating.anchor,
+                        offset: floating.gap,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: AppLayout.tipMaxWidth,
+                          ),
+                          child: TipBubble(text: floating.text),
+                        ),
+                      ),
+                    ),
+                  ),
                 // The preview, enlarged while it is held.
                 Positioned.fill(
                   child: IgnorePointer(

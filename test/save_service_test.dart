@@ -734,6 +734,22 @@ void main() {
     expect(save.firstGameDone, isTrue);
   });
 
+  test('the 5x5 tip is seen for good once marked', () async {
+    final files = FakeFileStore();
+    var save = await FileSaveService.load(files);
+    expect(save.fiveByFiveTipSeen, isFalse);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.markFiveByFiveTipSeen();
+    await save.markFiveByFiveTipSeen();
+    expect(notified, 1);
+    expect(save.fiveByFiveTipSeen, isTrue);
+
+    save = await FileSaveService.load(files);
+    expect(save.fiveByFiveTipSeen, isTrue);
+  });
+
   group('Full Version', () {
     test('is granted for good and unlocks the Transparent shell', () async {
       final files = FakeFileStore();

@@ -82,6 +82,14 @@
   "@firstGameTip": {
     "description": "The tip bubble of the First Game, until the first Slide."
   },
+  "fiveByFiveTip": "Tip: solve the bottom row and the left column first.",
+  "@fiveByFiveTip": {
+    "description": "The tip bubble the first time a 5x5 opens, until the first Slide."
+  },
+  "stuckTip": "Stuck? Try the Hint button.",
+  "@stuckTip": {
+    "description": "The tip bubble above the Hint button when a Game has made no progress for 3 minutes, until the next Slide."
+  },
   "pause": "Pause",
   "paused": "Paused",
   "resume": "Resume",

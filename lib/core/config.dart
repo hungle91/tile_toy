@@ -26,6 +26,9 @@ abstract final class AppConfig {
   static const firstGameSeed = 1;
   static const firstGameShuffleMoves = 6;
 
+  /// Play time without more tiles at home after which a Game is stuck.
+  static const stuckAfter = Duration(minutes: 3);
+
   /// The longest side, in pixels, a picked photo is decoded at.
   static const photoDecodeMaxSide = 4096;
 

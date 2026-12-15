@@ -230,6 +230,93 @@ void main() {
     );
   }
 
+  group('stuck', () {
+    const window = Duration(milliseconds: 150);
+    const step = Duration(milliseconds: 100);
+
+    GameController stuckController([Game? game]) => GameController(
+      game ?? almostSolved(),
+      solveHint: solveNow,
+      stuckAfter: window,
+    );
+
+    /// From almostSolved, a Slide that takes a tile off its home cell.
+    const backward = 3;
+
+    test('a Game with no progress for the whole window is stuck', () async {
+      final controller = stuckController();
+      controller.slide(backward);
+      expect(controller.stuck, isFalse);
+      await Future<void>.delayed(window + step);
+      expect(controller.stuck, isTrue);
+      controller.dispose();
+    });
+
+    test('the clock decides: an untouched Game is never stuck', () async {
+      final controller = stuckController();
+      await Future<void>.delayed(window + step);
+      expect(controller.stuck, isFalse);
+      controller.dispose();
+    });
+
+    test('a Game is stuck at most once, and the next Slide ends it', () async {
+      final controller = stuckController();
+      controller.slide(backward);
+      await Future<void>.delayed(window + step);
+      expect(controller.stuck, isTrue);
+      controller.slide(otherSlide(controller));
+      expect(controller.stuck, isFalse);
+      await Future<void>.delayed(window + step);
+      expect(controller.stuck, isFalse);
+
+      controller.restart();
+      controller.slide(otherSlide(controller));
+      await Future<void>.delayed(window + step);
+      expect(controller.stuck, isTrue);
+      controller.dispose();
+    });
+
+    test('more tiles at home restart the window; the empty space and the '
+        'Parked tile do not count', () async {
+      final controller = stuckController();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      controller.slide(backward);
+      await Future<void>.delayed(step);
+      // Back home: 6 tiles again, not more than the best of 6.
+      controller.slide(0);
+      expect(controller.stuck, isFalse);
+      await Future<void>.delayed(step);
+      expect(controller.stuck, isTrue);
+      controller.dispose();
+    });
+
+    test('a tile brought home restarts the window', () async {
+      final controller = stuckController();
+      controller.slide(1);
+      await Future<void>.delayed(step);
+      controller.slide(2);
+      expect(controller.isSolved, isTrue);
+      expect(controller.stuck, isFalse);
+      controller.dispose();
+    });
+
+    test('Undo does not lower the best, and it ends a stuck Game', () async {
+      final controller = stuckController();
+      controller.slide(1);
+      controller.slide(4);
+      await Future<void>.delayed(step);
+      controller.undo();
+      expect(controller.stuck, isFalse);
+      await Future<void>.delayed(step);
+      expect(controller.stuck, isTrue);
+      // Undoing the Slide that brought a tile home leaves fewer tiles at
+      // home than the best, which still stands.
+      controller.undo();
+      expect(controller.stuck, isFalse);
+      controller.dispose();
+    });
+  });
+
   group('First Game', () {
     test('the First Game needs exactly 6 Moves', () {
       final game = startFirstGame();

@@ -41,6 +41,7 @@ GoRouter buildRouter({
   required PhotoStore photoStore,
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
+  Duration stuckAfter = AppConfig.stuckAfter,
   DateTime Function() now = DateTime.now,
   PhotoSource? photos,
 }) {
@@ -103,6 +104,7 @@ GoRouter buildRouter({
             save: save,
             picture: photoStore.read(id),
             solveHint: solveHint,
+            stuckAfter: stuckAfter,
             feedback: feedback,
           );
         },
@@ -224,6 +226,7 @@ GoRouter buildRouter({
           save: save,
           picture: picture,
           solveHint: solveHint,
+          stuckAfter: stuckAfter,
           feedback: feedback,
         ),
       ),
@@ -257,6 +260,7 @@ GoRouter buildRouter({
             save: save,
             picture: images.full(level.imageId),
             solveHint: solveHint,
+            stuckAfter: stuckAfter,
             feedback: feedback,
           );
         },
@@ -282,6 +286,7 @@ GoRouter buildRouter({
             save: save,
             picture: images.full(dailyImageId(date)),
             solveHint: solveHint,
+            stuckAfter: stuckAfter,
             feedback: feedback,
           );
         },
