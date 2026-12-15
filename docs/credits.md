@@ -1,5 +1,9 @@
 # Credits
 
+## How the images are made
+
+All images in the game are generated with Asset House using Nano Banana 3 (Google AI Studio API). Claude Code drives Asset House through its `asset-house.cmd` command line: it queues the generations, picks the model and exports the files. Each section below records the date, prompts and style for one batch.
+
 ## Illustrated art (`assets/images/`)
 
 Generated on 2026-12-13 with Nano Banana 3 (Google AI Studio API), driven through Asset House. Prompts are original and written for Tile Toy; no third-party artwork was used as input. The star icon served as a style reference for the other icons.
@@ -9,6 +13,9 @@ Generated on 2026-12-13 with Nano Banana 3 (Google AI Studio API), driven throug
 | `home_scene.png` | Desk scene for Home |
 | `icon_home.png`, `icon_journey.png`, `icon_daily.png`, `icon_photos.png`, `icon_toybox.png`, `icon_shop.png` | Tab bar and Home icons |
 | `icon_star.png`, `icon_hint.png`, `icon_undo.png`, `icon_streak.png`, `icon_streak_freeze.png`, `icon_lock.png` | Reward and action icons |
+| `logo_tile_toy.png` | Tile Toy logo, 1024x1024 PNG with a transparent background, for credits and the share image |
+
+The logo was generated on 2026-12-15 (Nano Banana 3 with transparency on, 1:1, 1K), picked from 3 candidates. It has no 2x or 3x variants. Prompt: "Tile Toy game logo, the wordmark 'Tile Toy' in chunky rounded soft 3D clay toy letters, warm honey yellow (#F6C445) letters with a darker honey (#D99E1B) edge and cocoa brown (#4A3626) accents, sitting on a small cluster of sliding puzzle tiles with one tile missing. Centered, flat front view, clean isolated logo on a fully transparent background, no shadow on the ground, no extra text, no characters from existing media."
 
 Variants: 1x in `assets/images/`, 2x in `2.0x/`, 3x in `3.0x/`, resized from the 1024 px (icons) and 1530x2720 (scene) originals.
 
