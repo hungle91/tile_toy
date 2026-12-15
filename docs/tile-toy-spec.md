@@ -153,6 +153,7 @@ The Full Version unlocks only the Transparent shell; every other color is earned
 **Image rights**
 
 - Image sources: generated with ChatGPT, plus free images whose license allows commercial use and modification (for example CC0). Read each image site's terms carefully, since some forbid using images as the main content of a product. Each album keeps one consistent style; AI art and photos are never mixed in the same album.
+- Journey and Daily images are square, 1024x1024 px.
 - No third-party cartoon characters, mascots or logos.
 - Record the source and license of every image in the project's credits file.
 - The interface also needs one illustrated scene and 12 illustrated icons, listed in the design system. They follow the same rules and go in the same credits file.
