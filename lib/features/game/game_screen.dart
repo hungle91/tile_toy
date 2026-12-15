@@ -364,13 +364,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             )) {
               (true, _) => (
                 link: _toyLink,
+                edge: Alignment.topCenter,
                 anchor: Alignment.topCenter,
                 gap: Offset.zero,
                 text: l10n.fiveByFiveTip,
               ),
               (_, true) => (
                 link: _hintLink,
-                anchor: Alignment.bottomCenter,
+                // The Hint button sits at the right edge of the screen.
+                edge: Alignment.topRight,
+                anchor: Alignment.bottomRight,
                 gap: const Offset(0, -AppSpace.s2),
                 text: l10n.stuckTip,
               ),
@@ -451,7 +454,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     child: IgnorePointer(
                       child: CompositedTransformFollower(
                         link: floating.link,
-                        targetAnchor: Alignment.topCenter,
+                        targetAnchor: floating.edge,
                         followerAnchor: floating.anchor,
                         offset: floating.gap,
                         child: ConstrainedBox(
