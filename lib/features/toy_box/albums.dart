@@ -11,6 +11,10 @@ class Album {
   final List<String> imageIds;
 }
 
+/// The album named [name], an [AlbumId.name], or null.
+Album? albumByName(String name) =>
+    albums.where((album) => album.id.name == name).firstOrNull;
+
 String _id(String pool, int number) =>
     '${pool}_${number.toString().padLeft(2, '0')}';
 

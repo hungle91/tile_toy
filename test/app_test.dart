@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
 import 'package:tile_toy/core/widgets/app_card.dart';
+import 'package:tile_toy/core/widgets/art_icon.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/board/board_view.dart';
@@ -245,11 +247,117 @@ void main() {
     expect(find.text('Hộp đồ'), findsOneWidget);
   });
 
-  testWidgets('tabs that are not built yet say so', (tester) async {
-    await pumpApp(tester);
+  // Level 1 of Stage 1 solved, and the Daily Puzzle of Dec 14.
+  final toyBoxDay = DateTime(2026, 12, 14, 10);
+  Future<FakeFileStore> toyBoxFiles() async {
+    final files = FakeFileStore();
+    final save = await FileSaveService.load(files, now: () => toyBoxDay);
+    await save.recordLevel(
+      stage1.first.id,
+      stars: 1,
+      moves: stage1.first.par,
+      time: Duration.zero,
+    );
+    await save.recordDaily(
+      '2026-12-14',
+      moves: 80,
+      time: const Duration(seconds: 90),
+    );
+    return files;
+  }
+
+  Future<void> openToyBox(WidgetTester tester) async {
     await tester.tap(find.text('Toy Box'));
     await tester.pumpAndSettle();
-    expect(find.text('Coming soon'), findsOneWidget);
+  }
+
+  testWidgets('the Toy Box shows how much of each album is solved, and the '
+      'shell colors', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, files: await toyBoxFiles(), now: () => toyBoxDay);
+    await openToyBox(tester);
+    expect(find.bySemanticsLabel('Animals, 1 of 8 solved'), findsOneWidget);
+    expect(find.text('1 / 8'), findsOneWidget);
+    expect(find.bySemanticsLabel('Food, 0 of 8 solved'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Shell color'), 300);
+    expect(find.bySemanticsLabel('Daily, 1 of 30 solved'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is ArtIcon && w.art == Art.lock),
+      findsNWidgets(5),
+    );
+    semantics.dispose();
+  });
+
+  final imageLabel = RegExp(r'^Image \d+, ');
+
+  testWidgets('an album shows solved images apart from the others', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, files: await toyBoxFiles(), now: () => toyBoxDay);
+    await openToyBox(tester);
+    await tester.tap(find.bySemanticsLabel('Animals, 1 of 8 solved'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(imageLabel), findsNWidgets(8));
+    expect(find.bySemanticsLabel('Image 1, solved'), findsOneWidget);
+    expect(find.bySemanticsLabel('Image 2, not solved yet'), findsOneWidget);
+    expect(find.bySemanticsLabel('Image 8, not solved yet'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Albums'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('an album that does not exist goes back to the Toy Box', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openToyBox(tester);
+    GoRouter.of(tester.element(find.text('Albums'))).go('/toy-box/nope');
+    await tester.pumpAndSettle();
+    expect(find.text('Albums'), findsOneWidget);
+  });
+
+  testWidgets('the Toy Box lists albums in more columns on a tablet', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Future<bool> sameRow(Size size) async {
+      await pumpApp(tester, size: size);
+      await openToyBox(tester);
+      return tester
+              .getTopLeft(find.bySemanticsLabel('Animals, 0 of 8 solved'))
+              .dy ==
+          tester.getTopLeft(find.bySemanticsLabel('Food, 0 of 8 solved')).dy;
+    }
+
+    expect(await sameRow(const Size(390, 844)), isFalse);
+    expect(await sameRow(const Size(1024, 768)), isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('an album has more columns on a tablet in landscape', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Future<int> columns(Size size) async {
+      await pumpApp(tester, size: size);
+      await openToyBox(tester);
+      await tester.tap(find.bySemanticsLabel('Animals, 0 of 8 solved'));
+      await tester.pumpAndSettle();
+      final tiles = find.bySemanticsLabel(imageLabel);
+      final top = tester.getTopLeft(tiles.first).dy;
+      return [for (var i = 0; i < 8; i++) tester.getTopLeft(tiles.at(i)).dy]
+          .where((y) => y == top)
+          .length;
+    }
+
+    final phone = await columns(const Size(390, 844));
+    final tablet = await columns(const Size(1024, 768));
+    expect(phone, 3);
+    expect(tablet, greaterThan(phone));
+    semantics.dispose();
   });
 
   bool switchValue(WidgetTester tester, String label) => tester

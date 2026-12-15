@@ -66,27 +66,3 @@ class TabScaffold extends StatelessWidget {
     );
   }
 }
-
-/// Stands in for a tab whose feature is not built yet.
-class ComingSoonScreen extends StatelessWidget {
-  const ComingSoonScreen({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, style: AppText.title),
-          const SizedBox(height: AppSpace.s2),
-          Text(
-            AppLocalizations.of(context)!.comingSoon,
-            style: AppText.caption,
-          ),
-        ],
-      ),
-    );
-  }
-}

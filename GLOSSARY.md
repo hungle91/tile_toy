@@ -58,6 +58,10 @@ _Avoid_: Style, variant
 The Photos the player has turned into Puzzles, kept on the device with their best Moves and best time per board size. The free version adds one new Photo per calendar date.
 _Avoid_: Gallery, album (an album belongs to the Toy Box)
 
+**Album**:
+A themed set of pictures in the Toy Box: five Journey albums of 8 images each, and the Daily album of 30. An image is solved once a Level with it has a star, or its Daily Puzzle was solved on a date.
+_Avoid_: Stage, gallery
+
 **Stage**:
 A group of Journey Levels that share one board size. It is finished when every Level in it has at least one star.
 _Avoid_: Album, world, chapter

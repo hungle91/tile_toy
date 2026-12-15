@@ -23,7 +23,9 @@ import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shop/shop_screen.dart';
-import '../l10n/app_localizations.dart';
+import '../features/toy_box/album_screen.dart';
+import '../features/toy_box/albums.dart';
+import '../features/toy_box/toy_box_screen.dart';
 import 'tab_scaffold.dart';
 
 /// Five tabs inside the tab bar, Settings and the Shop inside the Home tab;
@@ -58,19 +60,6 @@ GoRouter buildRouter({
       stages[stage].levels[level],
     _ => null,
   };
-
-  StatefulShellBranch comingSoon(
-    String path,
-    String Function(AppLocalizations) title,
-  ) => StatefulShellBranch(
-    routes: [
-      GoRoute(
-        path: path,
-        builder: (context, state) =>
-            ComingSoonScreen(title: title(AppLocalizations.of(context)!)),
-      ),
-    ],
-  );
 
   return GoRouter(
     routes: [
@@ -186,7 +175,30 @@ GoRouter buildRouter({
               ),
             ],
           ),
-          comingSoon('/toy-box', (l10n) => l10n.tabToyBox),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/toy-box',
+                builder: (context, state) =>
+                    ToyBoxScreen(stages: stages, save: save),
+                routes: [
+                  GoRoute(
+                    path: ':album',
+                    redirect: (context, state) =>
+                        albumByName(state.pathParameters['album']!) == null
+                        ? '/toy-box'
+                        : null,
+                    builder: (context, state) => AlbumScreen(
+                      album: albumByName(state.pathParameters['album']!)!,
+                      stages: stages,
+                      save: save,
+                      images: images,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(

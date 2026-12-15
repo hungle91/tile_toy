@@ -12,7 +12,27 @@
   "albumFestivals": "Festivals",
   "albumCities": "Cities",
   "albumDaily": "Daily",
-  "comingSoon": "Coming soon",
+  "toyBoxAlbums": "Albums",
+  "albumProgress": "{solved} / {total}",
+  "@albumProgress": {
+    "placeholders": {"solved": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "albumLabel": "{name}, {solved} of {total} solved",
+  "@albumLabel": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "solved": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "albumImageSolved": "Image {number}, solved",
+  "@albumImageSolved": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "albumImageUnsolved": "Image {number}, not solved yet",
+  "@albumImageUnsolved": {
+    "placeholders": {"number": {"type": "int"}}
+  },
   "photosTitle": "My Photos",
   "photosHint": "Turn one of your photos into a Puzzle. It stays on this device.",
   "pickPhoto": "Pick a photo",
