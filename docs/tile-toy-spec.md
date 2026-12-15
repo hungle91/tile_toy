@@ -565,5 +565,5 @@ Version 1.0 ships only when every criterion below is met.
 - [x] Image sources: decided, generated with ChatGPT plus free images with a suitable license.
 - [x] Landscape on tablets: decided, supported from 1.0.
 - [ ] Daily Puzzle `shuffleMoves` per weekday: tune by playtesting, then freeze when 1.0 ships.
-- [ ] Definition of "stuck" for the hint suggestion: write it in E9-5's acceptance criteria.
+- [x] Definition of "stuck" for the hint suggestion: see Stuck in GLOSSARY.md.
 - [ ] Challenge and Variants design questions: settle before 1.1.

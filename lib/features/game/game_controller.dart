@@ -56,12 +56,17 @@ class GameController extends ChangeNotifier {
     this.onChanged,
     this.solveHint = solveHintInIsolate,
     this.firstGame = false,
+    this.stuckAfter = AppConfig.stuckAfter,
   }) : _game = game,
        _elapsedBefore = game.elapsed {
     _point();
+    _resetStuck();
   }
 
   final bool firstGame;
+
+  /// How long the Game may go without more tiles at home before it is stuck.
+  final Duration stuckAfter;
 
   final void Function(Game game)? onChanged;
   final HintSolver solveHint;
@@ -84,6 +89,12 @@ class GameController extends ChangeNotifier {
   bool _disposed = false;
   int? _pointerCell;
 
+  int _bestHome = 0;
+
+  /// The play time at which [_bestHome] was last exceeded.
+  Duration _bestAt = Duration.zero;
+  bool _stuckDone = false;
+
   Game get game => _game;
   BoardState get board => _game.board;
   int get moves => _game.moves;
@@ -96,6 +107,11 @@ class GameController extends ChangeNotifier {
 
   /// The cell the Pointer shows in the First Game: the next Slide.
   int? get pointerCell => _pointerCell;
+
+  /// Whether the Game is stuck: [stuckAfter] of play time without the tiles
+  /// at home exceeding their best. It happens once a Game and ends with the
+  /// next Slide or Undo.
+  bool get stuck => !_stuckDone && !isSolved && elapsed - _bestAt >= stuckAfter;
 
   /// Whether a Hint can start now.
   bool get canHint => !isSolved && _hintSlidesLeft == 0 && !_solving;
@@ -141,8 +157,10 @@ class GameController extends ChangeNotifier {
     _started = true;
     resume();
     final followed = index == _solution.firstOrNull;
+    final wasStuck = stuck;
     final made = _game.slide(index);
     if (made > 0) {
+      if (wasStuck) _stuckDone = true;
       if (followed) {
         _solution = _solution.sublist(1);
         if (_hintSlidesLeft > 0) _hintSlidesLeft--;
@@ -156,6 +174,7 @@ class GameController extends ChangeNotifier {
 
   void undo() {
     if (!canUndo) return;
+    if (stuck) _stuckDone = true;
     _game.undo();
     _endHint();
     _changed();
@@ -173,6 +192,7 @@ class GameController extends ChangeNotifier {
     _elapsedBefore = Duration.zero;
     _stopClock();
     _clock.reset();
+    _resetStuck();
     _changed();
   }
 
@@ -206,8 +226,29 @@ class GameController extends ChangeNotifier {
     _pointerCell = firstGame && !isSolved ? solveOptimal(board)?.first : null;
   }
 
+  /// Tiles at home: not the empty space, whose tile is the Parked one.
+  int _tilesHome() {
+    final tiles = board.tiles;
+    var home = 0;
+    for (var i = 0; i < tiles.length; i++) {
+      if (tiles[i] == i && i != board.blank) home++;
+    }
+    return home;
+  }
+
+  void _resetStuck() {
+    _bestHome = _tilesHome();
+    _bestAt = elapsed;
+    _stuckDone = false;
+  }
+
   void _changed() {
     _point();
+    final home = _tilesHome();
+    if (home > _bestHome) {
+      _bestHome = home;
+      _bestAt = elapsed;
+    }
     if (isSolved) _stopClock();
     _game.elapsed = elapsed;
     onChanged?.call(_game);

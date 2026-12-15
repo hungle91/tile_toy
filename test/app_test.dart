@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/app/app.dart';
 import 'package:tile_toy/app/router.dart';
 import 'package:tile_toy/app/theme/tokens.dart';
+import 'package:tile_toy/core/config.dart';
 import 'package:tile_toy/core/widgets/app_card.dart';
 import 'package:tile_toy/core/widgets/art_icon.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
@@ -75,6 +76,7 @@ void main() {
     // A phone in portrait.
     Size size = const Size(390, 844),
     bool firstGameDone = true,
+    Duration stuckAfter = AppConfig.stuckAfter,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -99,6 +101,7 @@ void main() {
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
           solveHint: (board) async => solveForHint(board),
+          stuckAfter: stuckAfter,
           now: now,
           photos: photos ?? FakePhotoSource(),
         ),
@@ -538,6 +541,97 @@ void main() {
       await leaveThroughPauseMenu(tester);
     });
   }
+
+  group('tips', () {
+    const fiveByFive = 'Tip: solve the bottom row and the left column first.';
+    const stuck = 'Stuck? Try the Hint button.';
+
+    testWidgets('the 5x5 tip shows on a 5x5 only and closes on the first '
+        'Slide', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('4x4'));
+      await tester.pumpAndSettle();
+      expect(find.text(fiveByFive), findsNothing);
+      await leaveThroughPauseMenu(tester);
+
+      await tester.tap(find.text('5x5'));
+      await tester.pumpAndSettle();
+      expect(find.text(fiveByFive), findsOneWidget);
+      // It never takes a tap: the board still answers under it.
+      expect(
+        find.ancestor(
+          of: find.text(fiveByFive),
+          matching: find.byType(IgnorePointer),
+        ),
+        findsWidgets,
+      );
+      await slideOnce(tester);
+      expect(find.text(fiveByFive), findsNothing);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    testWidgets('the 5x5 tip is remembered, even when the 5x5 is left '
+        'without a Slide', (tester) async {
+      final files = FakeFileStore();
+      await pumpApp(tester, files: files);
+      await tester.tap(find.text('5x5'));
+      await tester.pumpAndSettle();
+      expect(find.text(fiveByFive), findsOneWidget);
+      await leaveThroughPauseMenu(tester);
+
+      await pumpApp(tester, files: files);
+      await tester.tap(find.text('5x5'));
+      await tester.pumpAndSettle();
+      expect(find.text(fiveByFive), findsNothing);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    Future<void> playStuck(WidgetTester tester) async {
+      await slideOnce(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    testWidgets('a stuck Game is told to try the Hint button until the next '
+        'Slide, once', (tester) async {
+      await pumpApp(tester, stuckAfter: const Duration(milliseconds: 100));
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      expect(find.text(stuck), findsNothing);
+
+      await playStuck(tester);
+      expect(find.text(stuck), findsOneWidget);
+      await slideOnce(tester);
+      expect(find.text(stuck), findsNothing);
+
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(stuck), findsNothing);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    testWidgets('no stuck tip when no Hint is left', (tester) async {
+      final files = FakeFileStore();
+      final seed = await FileSaveService.load(files);
+      for (var n = 0; n < AppConfig.freeHintsPerDay; n++) {
+        await seed.useHint();
+      }
+      await pumpApp(
+        tester,
+        files: files,
+        stuckAfter: const Duration(milliseconds: 100),
+      );
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      await playStuck(tester);
+      expect(find.text(stuck), findsNothing);
+      await leaveThroughPauseMenu(tester);
+    });
+  });
 
   LevelTile levelTile(WidgetTester tester, int number) =>
       tester.widget<LevelTile>(find.byKey(ValueKey(stage1[number - 1].id)));

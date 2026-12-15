@@ -89,6 +89,10 @@ _Avoid_: Hint, guide, cursor
 One line of advice about how to play, shown in a bubble. It never chooses a Slide.
 _Avoid_: Hint, message, help
 
+**Stuck**:
+A Game that has gone 3 minutes of play time without the grid tiles at home (the empty space and the Parked tile not counted) exceeding their best so far in that Game. It happens at most once a Game, and a Tip then suggests the Hint button.
+_Avoid_: blocked, frustrated
+
 **Session**:
 A stretch of app use that ends once the app has stayed in the background for more than 30 minutes.
 _Avoid_: Game, visit
