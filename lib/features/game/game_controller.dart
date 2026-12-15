@@ -79,7 +79,7 @@ class GameController extends ChangeNotifier {
   List<int> _solution = const [];
 
   /// Slides the running Hint still guides.
-  int _guided = 0;
+  int _hintSlidesLeft = 0;
   bool _solving = false;
   bool _disposed = false;
   int? _pointerCell;
@@ -92,13 +92,13 @@ class GameController extends ChangeNotifier {
   Duration get elapsed => _elapsedBefore + _clock.elapsed;
 
   /// The cell of the tile the running Hint asks the player to Slide.
-  int? get hintCell => _guided > 0 ? _solution.first : null;
+  int? get hintCell => _hintSlidesLeft > 0 ? _solution.first : null;
 
   /// The cell of the tile a guided Game asks the player to Slide next.
   int? get pointerCell => _pointerCell;
 
   /// Whether a Hint can start now.
-  bool get canHint => !isSolved && _guided == 0 && !_solving;
+  bool get canHint => !isSolved && _hintSlidesLeft == 0 && !_solving;
 
   /// Starts a Hint: a guided run of up to [AppConfig.hintSlides] Slides.
   /// It ends early when the player makes any other Slide. Returns whether
@@ -129,9 +129,9 @@ class GameController extends ChangeNotifier {
         }
       }
     }
-    _guided = _solution.length.clamp(0, AppConfig.hintSlides);
+    _hintSlidesLeft = _solution.length.clamp(0, AppConfig.hintSlides);
     notifyListeners();
-    return _guided > 0;
+    return _hintSlidesLeft > 0;
   }
 
   /// Slides the line at [index]. Returns the number of Moves made.
@@ -145,7 +145,7 @@ class GameController extends ChangeNotifier {
     if (made > 0) {
       if (followed) {
         _solution = _solution.sublist(1);
-        if (_guided > 0) _guided--;
+        if (_hintSlidesLeft > 0) _hintSlidesLeft--;
       } else {
         _endHint();
       }
@@ -198,7 +198,7 @@ class GameController extends ChangeNotifier {
 
   void _endHint() {
     _solution = const [];
-    _guided = 0;
+    _hintSlidesLeft = 0;
   }
 
   // Only for 3x3, where a shortest solution is found at once.
