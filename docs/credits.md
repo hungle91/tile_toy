@@ -142,6 +142,23 @@ Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay 
 
 The 70 Journey and Daily images stay at their 1024x1024 size, with no 2x or 3x variants: a 5x5 board shows each tile from about 205 px of source, enough for a tablet. They add 14.7 MB (14.0 MiB) to the app: 8.2 MB for the 40 Journey images and 6.5 MB for the 30 Daily images.
 
+## Sounds (`assets/sounds/`)
+
+Sourced from Freesound on 2026-12-15. Every source sound is CC0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/): the license shown on each sound's page was checked on that date. CC0 needs no credit, but the sources are recorded here.
+
+The files come from the 128 kbps MP3 previews that Freesound serves without sign-in, not from the original uploads. Each was converted to mono 44.1 kHz 16-bit WAV, trimmed of leading and trailing silence, peak-normalized to -1 dBFS and given a short fade-out. `click_5.wav` is also cut to its first 0.25 s. `click_1.wav` and `click_4.wav` are so short and sharp, with almost no energy below 2 kHz, that they were inaudible on a phone speaker. A short damped sine (900 Hz and 1300 Hz, about 10 ms decay, synthesized for Tile Toy) is mixed under each click as a body, then the result goes through a tanh soft clip and is normalized again.
+
+| File | Source sound | Author | Page |
+|---|---|---|---|
+| `click_1.wav` | click1.wav | florian_reinke | https://freesound.org/people/florian_reinke/sounds/63531/ |
+| `click_2.wav` | click2.wav | florian_reinke | https://freesound.org/people/florian_reinke/sounds/63532/ |
+| `click_3.wav` | PlasticMouseClick | NoisyRedFox | https://freesound.org/people/NoisyRedFox/sounds/734219/ |
+| `click_4.wav` | Lego Click (short) | ImmergoMedia | https://freesound.org/people/ImmergoMedia/sounds/670000/ |
+| `click_5.wav` | plasticslide1.wav | Mihacappy | https://freesound.org/people/Mihacappy/sounds/826147/ |
+| `clack.wav` | Switch.ogg | egomassive | https://freesound.org/people/egomassive/sounds/536802/ |
+| `stuck.wav` | Plastic Hit | G.M_Isaac | https://freesound.org/people/G.M_Isaac/sounds/866030/ |
+| `snap.wav` | Snapping-Closed an Airpods Case | redpanda69 | https://freesound.org/people/redpanda69/sounds/520954/ |
+
 ## Fonts
 
 Baloo 2, SIL Open Font License 1.1: see `assets/fonts/OFL.txt`.
