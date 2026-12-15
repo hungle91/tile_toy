@@ -152,7 +152,7 @@ The Full Version unlocks only the Transparent shell; every other color is earned
 
 **Image rights**
 
-- Image sources: generated with ChatGPT, plus free images whose license allows commercial use and modification (for example CC0). Read each image site's terms carefully, since some forbid using images as the main content of a product. Each album keeps one consistent style; AI art and photos are never mixed in the same album.
+- Image sources: generated with Nano Banana (Google AI Studio API), plus free images whose license allows commercial use and modification (for example CC0). Read each image site's terms carefully, since some forbid using images as the main content of a product. Each album keeps one consistent style; AI art and photos are never mixed in the same album.
 - Journey and Daily images are square, 1024x1024 px.
 - No third-party cartoon characters, mascots or logos.
 - Record the source and license of every image in the project's credits file.
@@ -174,7 +174,7 @@ Levels are grouped into stages by board size. Within each stage, difficulty rise
 | 4 | 6x6 | 20 | 200 → 800 | Finish stage 3 and earn 180 stars | 1.2 |
 
 - About 40 original images for the 80 levels of 1.0; each image is reused at two different sizes.
-- Images are grouped into themed albums (for example: Animals, Food, Landscapes, Old Toys), 8–10 images per album.
+- Images are grouped into 5 themed albums of 8 images each: Animals, Food, Landscapes, Festivals, Cities.
 - Stars are based on moves versus the level's par: 1 star for solving, and 2 or 3 stars for staying under a multiple of par. The multipliers are set per board size in a config file and tuned after playtesting, because par is optimal on 3x3 but not on larger boards. Starting values for 3x3: 3 stars at ≤ 2.0 × par, 2 stars at ≤ 3.0 × par.
 - Par is precomputed by a Dart command-line tool in tool/ and stored in the level JSON file. 3x3 uses the optimal solution (A\*); 4x4 uses IDA\* run offline without the 300 ms hint limit; 5x5 uses min(row-by-row/column solver result, `shuffleMoves`), because undoing the shuffle is always a valid solution.
 - Each level stores: id, imageId, size, seed, shuffleMoves, par.
