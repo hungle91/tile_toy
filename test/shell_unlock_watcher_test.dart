@@ -12,6 +12,7 @@ import 'package:tile_toy/features/journey/level.dart';
 import 'package:tile_toy/features/shell/shell_color.dart';
 import 'package:tile_toy/features/shell/shell_unlock_watcher.dart';
 
+import 'fake_feedback.dart';
 import 'fake_file_store.dart';
 import 'fake_images.dart';
 import 'fake_photo_store.dart';
@@ -65,6 +66,7 @@ void main() {
         router: buildRouter(
           picture: Completer<ui.Image>().future,
           images: FakeImages(),
+          feedback: fakeFeedback(save),
           save: save,
           fullVersion: fakeFullVersion(save),
           photoStore: FakePhotoStore(),

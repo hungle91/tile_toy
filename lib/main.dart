@@ -5,6 +5,9 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/router.dart';
 import 'app/toast.dart';
+import 'core/feedback/game_feedback.dart';
+import 'core/feedback/platform_haptic_service.dart';
+import 'core/feedback/soloud_audio_service.dart';
 import 'core/images/puzzle_images.dart';
 import 'core/monetization/full_version.dart';
 import 'core/monetization/in_app_purchase_store.dart';
@@ -48,6 +51,11 @@ Future<void> main() async {
       router: buildRouter(
         picture: paintPlaceholderImage(),
         images: PuzzleImages(rootBundle.load),
+        feedback: GameFeedback(
+          audio: SoloudAudioService(),
+          haptics: PlatformHapticService(),
+          settings: () => save.settings,
+        ),
         save: save,
         fullVersion: fullVersion,
         photoStore: photoStore,

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,7 @@ import 'package:tile_toy/features/photo_import/photo_source.dart';
 import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import 'fake_feedback.dart';
 import 'fake_file_store.dart';
 import 'fake_images.dart';
 import 'fake_photo_store.dart';
@@ -67,6 +69,8 @@ void main() {
     PhotoSource? photos,
     FakePhotoStore? photoStore,
     FakeImages? images,
+    FakeAudioService? audio,
+    FakeHapticService? haptics,
     // A phone in portrait.
     Size size = const Size(390, 844),
   }) async {
@@ -84,6 +88,7 @@ void main() {
               ? Completer<ui.Image>().future
               : Future.value(picture),
           images: images ?? FakeImages(picture),
+          feedback: fakeFeedback(save, audio: audio, haptics: haptics),
           save: save,
           fullVersion: fakeFullVersion(save),
           photoStore: photoStore ?? FakePhotoStore(),
@@ -565,6 +570,95 @@ void main() {
 
   Future<ui.Image> testPicture(WidgetTester tester) async =>
       (await tester.runAsync(() => createTestImage(width: 9, height: 9)))!;
+
+  /// Where cell [index] of the board on screen is.
+  Offset cellCenter(WidgetTester tester, int index) {
+    final size = boardView(tester).board.size;
+    final rect = tester.getRect(find.byType(BoardView));
+    final cell = math.min(rect.width / size, rect.height / (size + 1));
+    final side = cell * size;
+    return Offset(
+      rect.center.dx - side / 2 + (index % size + 0.5) * cell,
+      rect.bottom - side + (index ~/ size + 0.5) * cell,
+    );
+  }
+
+  Future<(FakeAudioService, FakeHapticService)> playFirstLevel(
+    WidgetTester tester,
+  ) async {
+    final audio = FakeAudioService();
+    final haptics = FakeHapticService();
+    await pumpApp(tester, audio: audio, haptics: haptics);
+    await openJourney(tester);
+    await openLevel(tester, 1);
+    return (audio, haptics);
+  }
+
+  testWidgets('a Slide, a tile that cannot move and a bounce each have their '
+      'own sound and vibration', (tester) async {
+    final (audio, haptics) = await playFirstLevel(tester);
+    final board = boardView(tester).board;
+    final cells = List.generate(board.tiles.length, (i) => i);
+
+    final stuck = cells.firstWhere(
+      (i) => i != board.blankIndex && board.slideLength(i) == 0,
+    );
+    await tester.tapAt(cellCenter(tester, stuck));
+    await tester.pumpAndSettle();
+    expect(audio.calls, ['stuck']);
+    expect(haptics.calls, ['medium']);
+
+    final movable = cells.firstWhere((i) => board.slideLength(i) == 1);
+    final toward =
+        cellCenter(tester, board.blankIndex) - cellCenter(tester, movable);
+    await tester.timedDragFrom(
+      cellCenter(tester, movable),
+      toward / toward.distance * 45,
+      const Duration(milliseconds: 500),
+    );
+    await tester.pumpAndSettle();
+    expect(audio.calls, ['stuck', 'clack']);
+    expect(haptics.calls, ['medium', 'medium']);
+
+    await tester.tapAt(cellCenter(tester, movable));
+    await tester.pumpAndSettle();
+    expect(audio.calls, ['stuck', 'clack', 'click']);
+    expect(haptics.calls, ['medium', 'medium', 'light']);
+  });
+
+  testWidgets('winning snaps once the Parked tile is home', (tester) async {
+    final (audio, haptics) = await playFirstLevel(tester);
+    final view = boardView(tester);
+    final moves = solveRowByRow(view.board)!;
+    for (final cell in moves.take(moves.length - 1)) {
+      view.onSlide(cell);
+      await tester.pump();
+    }
+    audio.calls.clear();
+    haptics.calls.clear();
+    view.onSlide(moves.last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(audio.calls, ['click']);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(audio.calls, ['click', 'snap']);
+    expect(haptics.calls, ['light', 'winPattern']);
+  });
+
+  testWidgets('winning snaps at once with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final (audio, _) = await playFirstLevel(tester);
+    final view = boardView(tester);
+    final moves = solveRowByRow(view.board)!;
+    for (final cell in moves) {
+      view.onSlide(cell);
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(audio.calls.last, 'snap');
+  });
 
   testWidgets('the chosen shell color is used on Home, Game and Results', (
     tester,

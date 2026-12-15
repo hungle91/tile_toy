@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../core/config.dart';
+import '../core/feedback/game_feedback.dart';
 import '../core/images/puzzle_images.dart';
 import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
@@ -34,6 +35,7 @@ import 'tab_scaffold.dart';
 GoRouter buildRouter({
   required Future<ui.Image> picture,
   required PuzzleImages images,
+  required GameFeedback feedback,
   required SaveService save,
   required FullVersion fullVersion,
   required PhotoStore photoStore,
@@ -100,6 +102,7 @@ GoRouter buildRouter({
             save: save,
             picture: photoStore.read(id),
             solveHint: solveHint,
+            feedback: feedback,
           );
         },
       ),
@@ -220,6 +223,7 @@ GoRouter buildRouter({
           save: save,
           picture: picture,
           solveHint: solveHint,
+          feedback: feedback,
         ),
       ),
       GoRoute(
@@ -241,6 +245,7 @@ GoRouter buildRouter({
             save: save,
             picture: images.full(level.imageId),
             solveHint: solveHint,
+            feedback: feedback,
           );
         },
       ),
@@ -265,6 +270,7 @@ GoRouter buildRouter({
             save: save,
             picture: images.full(dailyImageId(date)),
             solveHint: solveHint,
+            feedback: feedback,
           );
         },
       ),

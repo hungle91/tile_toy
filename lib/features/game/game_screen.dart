@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/feedback/game_feedback.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
@@ -33,6 +33,7 @@ class GameScreen extends StatefulWidget {
     this.level,
     this.dailyDate,
     this.photoId,
+    required this.feedback,
     this.solveHint = solveHintInIsolate,
   });
 
@@ -52,6 +53,7 @@ class GameScreen extends StatefulWidget {
   /// The id of the Photo this Game plays, in My Photos.
   final String? photoId;
   final HintSolver solveHint;
+  final GameFeedback feedback;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -101,6 +103,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   bool _previewHeld = false;
   bool _menuOpen = false;
   bool _recorded = false;
+  Timer? _winFeedback;
   bool _leaving = false;
 
   @override
@@ -118,6 +121,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _winFeedback?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -137,7 +141,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final stars = level?.starsFor(_controller.moves);
     if (!_recorded) {
       _recorded = true;
-      _haptic(HapticFeedback.heavyImpact);
+      // The snap comes once the Parked tile is home and the gaps start to
+      // close.
+      final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      _winFeedback = Timer(
+        still ? Duration.zero : AppMotion.slide * 2,
+        widget.feedback.won,
+      );
     }
     // Results shows the picture, so it waits for it.
     final image = _image;
@@ -164,16 +174,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   int _slide(int index) {
     final made = _controller.slide(index);
-    if (made > 0) _haptic(HapticFeedback.selectionClick);
+    if (made > 0) widget.feedback.slid();
     return made;
   }
 
   Future<void> _startHint() async {
     if (await _controller.hint()) await widget.save.useHint();
-  }
-
-  void _haptic(Future<void> Function() feedback) {
-    if (widget.save.settings.haptics) feedback();
   }
 
   Future<void> _openPauseMenu() async {
@@ -271,7 +277,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     onSlide: _slide,
                     tileNumbers: settings.tileNumbers,
                     hintCell: _controller.hintCell,
-                    onStuck: () => _haptic(HapticFeedback.mediumImpact),
+                    onStuck: widget.feedback.stuck,
+                    onBounce: widget.feedback.bounced,
                     semanticLabel: l10n.boardLabel,
                   ),
                 ),

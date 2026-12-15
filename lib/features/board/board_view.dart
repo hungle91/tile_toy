@@ -22,6 +22,7 @@ class BoardView extends StatefulWidget {
     required this.onSlide,
     this.image,
     this.onStuck,
+    this.onBounce,
     this.solved = false,
     this.jitterSeed = 0,
     this.tileNumbers = false,
@@ -40,6 +41,9 @@ class BoardView extends StatefulWidget {
 
   /// Called when the player taps a tile that cannot move.
   final VoidCallback? onStuck;
+
+  /// Called when a tile is let go halfway and springs back.
+  final VoidCallback? onBounce;
 
   /// When true the Parked tile slides home, the gaps close and input is
   /// ignored.
@@ -347,6 +351,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   void _springBack() {
     final drag = _drag;
     if (drag == null) return;
+    widget.onBounce?.call();
     setState(() {
       for (final tile in drag.tiles) {
         _animations[tile] = _TileAnimation(
