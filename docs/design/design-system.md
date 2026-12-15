@@ -22,7 +22,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D6 | One theme. Tokens are split by role so a second theme needs no widget change. | A cream interface is a light interface; each theme doubles the contrast work. |
 | D7 | Baloo 2, bundled, for all text. | Round and heavy like the reference, and it has Vietnamese glyphs. Fredoka does not. |
 | D8 | Material 3 widgets, themed. Custom widgets only for the raised button, the cream card and the tab bar. No Cupertino variant. | One widget set; custom code only where Material cannot produce the look. |
-| D9 | Tile Toy has its own palette. The Xocami logo appears only in credits and in the shareable result image. | The palette comes from the toy. |
+| D9 | Tile Toy has its own palette. The Tile Toy logo appears only in credits and in the shareable result image. | The palette comes from the toy. |
 | D10 | The "Honey" palette: cream surfaces, cocoa text, honey primary button, leaf green progress. | Cocoa on honey reads at 7.0:1, and honey matches the default Yellow shell. |
 | D11 | Six hand-picked shell colors. Rim, well and highlight are derived from each base by one rule. | A new shell needs one color. |
 | D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards cast a soft shadow. | The shape language of the reference. |
