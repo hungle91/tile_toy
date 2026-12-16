@@ -738,14 +738,13 @@ void main() {
   });
 
   group('First Game', () {
+    final findHand = find.byWidgetPredicate(
+      (w) => w is ArtIcon && w.art == Art.hand && w.tint == null,
+    );
+
     Matrix4 handTransform(WidgetTester tester) => tester
         .widget<Transform>(
-          find
-              .ancestor(
-                of: find.byIcon(Icons.touch_app_rounded),
-                matching: find.byType(Transform),
-              )
-              .first,
+          find.ancestor(of: findHand, matching: find.byType(Transform)).first,
         )
         .transform;
 
@@ -761,7 +760,7 @@ void main() {
         final view = boardView(tester);
         expect(view.board.tiles, startFirstGame().board.tiles);
         expect(view.pointerCell, solveOptimal(view.board)!.first);
-        expect(find.byIcon(Icons.touch_app_rounded), findsOneWidget);
+        expect(findHand, findsOneWidget);
         expect(
           find.text('Tap the tile the hand points at to slide it.'),
           findsOneWidget,
@@ -817,7 +816,7 @@ void main() {
       await pumpApp(tester, files: files, firstGameDone: false);
       expect(find.byType(BoardView), findsOneWidget);
       expect(find.text('Toy Box'), findsOneWidget);
-      expect(find.byIcon(Icons.touch_app_rounded), findsNothing);
+      expect(findHand, findsNothing);
     });
 
     testWidgets('the Pointer taps, and stands still with reduced motion', (

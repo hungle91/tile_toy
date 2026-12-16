@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
 
-/// The twelve illustrated icons of the design system, section 10.
+/// The illustrated icons of the design system, section 10, and the tapping
+/// hand of the first game.
 enum Art {
   home('home'),
   journey('journey'),
@@ -15,7 +16,8 @@ enum Art {
   undo('undo'),
   streak('streak'),
   streakFreeze('streak_freeze'),
-  lock('lock');
+  lock('lock'),
+  hand('hand');
 
   const Art(this.file);
 

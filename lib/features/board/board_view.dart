@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/widgets/art_icon.dart';
 
 /// Draws a [board] as plastic tiles cut from [image] and turns taps, drags
 /// and swipes into Slides. The Parked tile waits in the Parking slot, in a
@@ -504,11 +504,21 @@ class _TapHandState extends State<_TapHand>
         ),
         child: child,
       ),
-      child: Icon(
-        Icons.touch_app_rounded,
-        size: widget.size,
-        color: AppColors.card,
-        shadows: const [Shadow(color: AppColors.scrim, blurRadius: 6)],
+      child: Stack(
+        children: [
+          Transform.translate(
+            offset: Offset(0, widget.size * 0.04),
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+              child: ArtIcon(
+                Art.hand,
+                size: widget.size,
+                tint: AppColors.scrim,
+              ),
+            ),
+          ),
+          ArtIcon(Art.hand, size: widget.size),
+        ],
       ),
     );
   }
