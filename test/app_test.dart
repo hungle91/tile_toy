@@ -1755,8 +1755,23 @@ void main() {
         'held', (tester) async {
       // A Sunday: no freeze comes by itself.
       final now = DateTime(2026, 12, 13, 10);
-      await pumpApp(tester, now: () => now, adPlatform: FakeAdPlatform());
+      // Small enough for the offer to sit beside the chips in the test font.
+      tester.platformDispatcher.textScaleFactorTestValue = 0.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpApp(
+        tester,
+        now: () => now,
+        adPlatform: FakeAdPlatform(),
+        size: const Size(590, 900),
+      );
       await openDaily(tester);
+      expect(
+        tester.getCenter(find.text('+1 freeze')).dy,
+        moreOrLessEquals(
+          tester.getCenter(find.text('Freezes: 0')).dy,
+          epsilon: 4,
+        ),
+      );
 
       await watchAd(tester, '+1 freeze');
       expect(find.text('Freezes: 1'), findsOneWidget);

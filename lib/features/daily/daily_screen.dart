@@ -67,6 +67,7 @@ class DailyScreen extends StatelessWidget {
                         Wrap(
                           spacing: AppSpace.s2,
                           runSpacing: AppSpace.s2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             _StreakChip(save: save),
                             AppChip(
