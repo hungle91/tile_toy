@@ -34,6 +34,7 @@ void main() {
     BoardState? start,
     ui.Image? image,
     bool reducedMotion = false,
+    bool pressFeedback = false,
   }) async {
     board = start ?? BoardState.solved(3);
     moves = 0;
@@ -56,6 +57,7 @@ void main() {
                     image: image,
                     solved: moves > 0 && board.isSolved,
                     semanticLabel: 'Board',
+                    pressFeedback: pressFeedback,
                     onStuck: () => stuck++,
                     onSlide: (index) {
                       final made = board.slide(index);
@@ -327,6 +329,141 @@ void main() {
     await tester.pumpAndSettle();
     expect(moves, 1);
     expect(board.blankIndex, 5);
+  });
+
+  group('press feedback', () {
+    BoardViewState viewState(WidgetTester tester) =>
+        tester.state<BoardViewState>(find.byType(BoardView));
+
+    testWidgets('a touch sinks the tile and letting go raises it', (
+      tester,
+    ) async {
+      await pumpBoard(tester, pressFeedback: true);
+      expect(viewState(tester).pressDepth, 0);
+
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      expect(viewState(tester).pressDepth, 1);
+      expect(moves, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(viewState(tester).pressDepth, 0);
+      expect(moves, 2);
+    });
+
+    testWidgets('a quick tap still dips the tile', (tester) async {
+      await pumpBoard(tester, pressFeedback: true);
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn ~/ 2);
+      await gesture.up();
+      await tester.pump();
+      expect(viewState(tester).pressDepth, inExclusiveRange(0, 1));
+      await tester.pumpAndSettle();
+      expect(viewState(tester).pressDepth, 0);
+    });
+
+    testWidgets('the tile sinks in the picture', (tester) async {
+      final image = await tester.runAsync(
+        () => createTestImage(width: 30, height: 30),
+      );
+      await pumpBoard(tester, image: image, pressFeedback: true);
+      PaintPattern tileZeroNarrowerThan(double width) => paints
+        ..something(
+          (method, arguments) =>
+              method == #drawImageRect &&
+              arguments[1] == const Rect.fromLTWH(0, 0, 10, 10) &&
+              (arguments[2] as Rect).width < width,
+        );
+
+      expect(find.byType(CustomPaint), isNot(tileZeroNarrowerThan(96)));
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      expect(find.byType(CustomPaint), tileZeroNarrowerThan(96));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(CustomPaint), isNot(tileZeroNarrowerThan(96)));
+    });
+
+    testWidgets('a tile that cannot move sinks, then bumps', (tester) async {
+      await pumpBoard(tester, pressFeedback: true);
+      final gesture = await tester.startGesture(const Offset(50, 350));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      expect(viewState(tester).pressDepth, 1);
+      expect(stuck, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(stuck, 1);
+      expect(viewState(tester).pressDepth, 0);
+    });
+
+    testWidgets('the whole line stays sunk while it is dragged', (
+      tester,
+    ) async {
+      await pumpBoard(tester, pressFeedback: true);
+      final gesture = await tester.startGesture(const Offset(250, 250));
+      await gesture.moveBy(const Offset(0, -25));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(viewState(tester).pressDepth, 1);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(viewState(tester).pressDepth, 0);
+    });
+
+    testWidgets('a second finger is ignored', (tester) async {
+      await pumpBoard(tester, pressFeedback: true);
+      final first = await tester.startGesture(const Offset(50, 150));
+      final second = await tester.startGesture(const Offset(150, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      await second.up();
+      await tester.pump(AppMotion.tilePressOut);
+      expect(viewState(tester).pressDepth, 1);
+
+      await first.up();
+      await tester.pumpAndSettle();
+      expect(viewState(tester).pressDepth, 0);
+    });
+
+    testWidgets('nothing sinks without pressFeedback', (tester) async {
+      await pumpBoard(tester);
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      expect(viewState(tester).pressDepth, 0);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a solved board does not sink', (tester) async {
+      await pumpBoard(tester, start: oneSlideFromSolved(), pressFeedback: true);
+      await tester.tapAt(const Offset(250, 150));
+      await tester.pumpAndSettle();
+      expect(board.isSolved, isTrue);
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      await tester.pump(AppMotion.tilePressIn);
+      expect(viewState(tester).pressDepth, 0);
+      await gesture.up();
+    });
+
+    testWidgets('with reduced motion the tile changes at once', (tester) async {
+      await pumpBoard(tester, reducedMotion: true, pressFeedback: true);
+      final gesture = await tester.startGesture(const Offset(50, 150));
+      await tester.pump();
+      expect(viewState(tester).pressDepth, 1);
+      await gesture.up();
+      await tester.pump();
+      expect(viewState(tester).pressDepth, 0);
+    });
   });
 
   testWidgets('a drag away from the empty space does nothing', (tester) async {

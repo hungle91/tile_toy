@@ -32,7 +32,7 @@ This page is a preview. The source of truth is `docs/design/design-system.md` an
 
 **Space.** A 4px grid. Card padding, card gap and screen margin are all `space-4`.
 
-**Motion.** Interface elements pop in over 250ms with a small overshoot, and buttons sink in 80ms. A tile slides one cell in 120ms and stops with no overshoot. There is no confetti. With reduced motion on, pops become fades and the tile slide stays.
+**Motion.** Interface elements pop in over 250ms with a small overshoot, and buttons sink in 80ms. A tile slides one cell in 120ms and stops with no overshoot. A tile sinks in 60ms under the finger and rises in 140ms. There is no confetti. With reduced motion on, pops become fades and the tile slide stays.
 
 ## The toy
 

@@ -478,6 +478,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         solved: _controller.isSolved,
                         jitterSeed: _controller.game.seed,
                         onSlide: _slide,
+                        pressFeedback: true,
                         tileNumbers: settings.tileNumbers,
                         hintCell: _controller.hintCell,
                         pointerCell: _controller.pointerCell,

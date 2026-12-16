@@ -25,6 +25,7 @@ class BoardView extends StatefulWidget {
     this.onStuck,
     this.onBounce,
     this.solved = false,
+    this.pressFeedback = false,
     this.jitterSeed = 0,
     this.tileNumbers = false,
     this.hintCell,
@@ -51,6 +52,10 @@ class BoardView extends StatefulWidget {
   /// ignored.
   final bool solved;
 
+  /// Sinks the tile under the finger, and the line being dragged. For
+  /// boards that can be played.
+  final bool pressFeedback;
+
   /// Seeds the small per-tile offset, chosen once per Game.
   final int jitterSeed;
 
@@ -70,7 +75,7 @@ class BoardView extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<BoardView> createState() => _BoardViewState();
+  State<BoardView> createState() => BoardViewState();
 }
 
 /// One tile's offset from its cell, in pixels, decaying to zero.
@@ -106,12 +111,29 @@ class _Drag {
   double distance = 0;
 }
 
-class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
+@visibleForTesting
+class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   late List<int> _shown = widget.board.tiles;
   late List<Offset> _jitter = _makeJitter();
   final Map<int, _TileAnimation> _animations = {};
   _Drag? _drag;
   double _cell = 0;
+
+  /// The tiles sunk under the finger, kept until they have risen again.
+  Set<int> _pressed = const {};
+  int? _pressPointer;
+  late final AnimationController _press = AnimationController(
+    vsync: this,
+    duration: AppMotion.tilePressIn,
+    reverseDuration: AppMotion.tilePressOut,
+  )..addStatusListener(_onPressStatus);
+
+  /// How far the pressed tiles have sunk, from 0 to 1.
+  @visibleForTesting
+  double get pressDepth => _press.value;
+
+  bool get _reducedMotion =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   /// Whether the Parked tile sits in the top-right cell instead of the
   /// Parking slot. Display only: the board does not change. A solved board
@@ -179,6 +201,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
         oldWidget.board.size != _size) {
       _jitter = _makeJitter();
     }
+    if ((!widget.pressFeedback || widget.solved) && _press.value != 0) {
+      _releasePress(instant: true);
+    }
     if (widget.solved != oldWidget.solved) {
       if (!widget.solved) {
         _win.value = 0;
@@ -214,6 +239,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     } else {
       _animations.clear();
       _parkedHome = widget.board.isSolved;
+      _releasePress(instant: true);
     }
     _drag = null;
     _shown = next;
@@ -224,7 +250,47 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     _ticker.dispose();
     _win.dispose();
     _blink.dispose();
+    _press.dispose();
     super.dispose();
+  }
+
+  void _onPressStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed) _pressed = const {};
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (!widget.pressFeedback || widget.solved || _pressPointer != null) return;
+    final position = event.localPosition;
+    final cell = _cellAt(position);
+    final int? tile;
+    if (_onParked(position, cell)) {
+      tile = widget.board.blank;
+    } else if (cell == null || cell == widget.board.blankIndex) {
+      return;
+    } else {
+      tile = _shown[cell];
+    }
+    _pressPointer = event.pointer;
+    _press.value = 0;
+    _pressed = {tile};
+    if (_reducedMotion) {
+      _press.value = 1;
+    } else {
+      _press.forward();
+    }
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    if (event.pointer == _pressPointer) _releasePress();
+  }
+
+  void _releasePress({bool instant = false}) {
+    _pressPointer = null;
+    if (instant || _reducedMotion) {
+      _press.value = 0;
+    } else {
+      _press.reverse();
+    }
   }
 
   void _onTick(Duration elapsed) {
@@ -329,6 +395,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       // Unit vector from the touched cell toward the empty space.
       (_cellOrigin(cell + step) - _cellOrigin(cell)) / _cell,
     );
+    if (_pressPointer != null) setState(() => _pressed = _drag!.tiles);
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
@@ -408,31 +475,38 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
               children: [
                 // Only the grid and the Parking slot take touches; the rest
                 // of the row above lets them through to the shell.
-                GestureDetector(
-                  onTapUp: _onTapUp,
-                  onPanStart: _onPanStart,
-                  onPanUpdate: _onPanUpdate,
-                  onPanEnd: _onPanEnd,
-                  onPanCancel: _springBack,
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge([_win, _blink]),
-                    builder: (context, _) => CustomPaint(
-                      size: Size(side, side + _cell),
-                      painter: _BoardPainter(
-                        image: widget.image,
-                        size: _size,
-                        cell: _cell,
-                        park: widget.solved
-                            ? _parkHome.transform(_win.value)
-                            : (_parkedHome ? 1 : 0),
-                        tiles: _shown,
-                        offsets: [for (final tile in _shown) _offsetOf(tile)],
-                        jitter: _jitter,
-                        tileNumbers: widget.tileNumbers,
-                        hintCell: widget.solved ? null : widget.hintCell,
-                        hintOpacity: _blink.isAnimating ? _blink.value : 1,
-                        // 1 while playing, 0 once the gaps have closed.
-                        open: 1 - _closeGaps.transform(_win.value),
+                Listener(
+                  onPointerDown: _onPointerDown,
+                  onPointerUp: _onPointerEnd,
+                  onPointerCancel: _onPointerEnd,
+                  child: GestureDetector(
+                    onTapUp: _onTapUp,
+                    onPanStart: _onPanStart,
+                    onPanUpdate: _onPanUpdate,
+                    onPanEnd: _onPanEnd,
+                    onPanCancel: _springBack,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_win, _blink, _press]),
+                      builder: (context, _) => CustomPaint(
+                        size: Size(side, side + _cell),
+                        painter: _BoardPainter(
+                          image: widget.image,
+                          size: _size,
+                          cell: _cell,
+                          park: widget.solved
+                              ? _parkHome.transform(_win.value)
+                              : (_parkedHome ? 1 : 0),
+                          tiles: _shown,
+                          offsets: [for (final tile in _shown) _offsetOf(tile)],
+                          jitter: _jitter,
+                          tileNumbers: widget.tileNumbers,
+                          hintCell: widget.solved ? null : widget.hintCell,
+                          hintOpacity: _blink.isAnimating ? _blink.value : 1,
+                          // 1 while playing, 0 once the gaps have closed.
+                          open: 1 - _closeGaps.transform(_win.value),
+                          pressed: _pressed,
+                          press: AppMotion.slideCurve.transform(_press.value),
+                        ),
                       ),
                     ),
                   ),
@@ -537,6 +611,8 @@ class _BoardPainter extends CustomPainter {
     required this.hintCell,
     required this.hintOpacity,
     required this.open,
+    required this.pressed,
+    required this.press,
   });
 
   final ui.Image? image;
@@ -554,6 +630,10 @@ class _BoardPainter extends CustomPainter {
   final double hintOpacity;
   final double open;
 
+  /// The tiles under the finger, and how far they have sunk, 0 to 1.
+  final Set<int> pressed;
+  final double press;
+
   @override
   void paint(Canvas canvas, Size canvasSize) {
     final parked = size - 1;
@@ -567,8 +647,12 @@ class _BoardPainter extends CustomPainter {
           ? Offset((size - 1) * cell, cell * park)
           : Offset((index % size) * cell, (index ~/ size + 1) * cell);
 
+      final sunk = pressed.contains(tile) ? press : 0.0;
       final rect = (origin & Size.square(cell))
-          .deflate(ToyTokens.tileGap / 2 * open)
+          .deflate(
+            ToyTokens.tileGap / 2 * open +
+                cell * ToyTokens.tilePressDepth / 2 * sunk,
+          )
           .shift(offsets[index] + jitter[tile] * open);
       final shape = RRect.fromRectAndRadius(
         rect,
@@ -600,19 +684,24 @@ class _BoardPainter extends CustomPainter {
       // A light top edge and a dark bottom edge give the tile depth.
       if (open > 0) {
         const edge = ToyTokens.tileEdgeWidth;
+        // A sunk tile swaps its edges: the light now falls on the bottom.
+        final top = Color.lerp(
+          ToyTokens.tileEdgeLight,
+          ToyTokens.tileEdgeDark,
+          sunk,
+        )!;
+        final bottom = Color.lerp(
+          ToyTokens.tileEdgeDark,
+          ToyTokens.tileEdgeLight,
+          sunk,
+        )!;
         canvas.drawRect(
           Rect.fromLTWH(rect.left, rect.top, rect.width, edge),
-          Paint()
-            ..color = ToyTokens.tileEdgeLight.withValues(
-              alpha: ToyTokens.tileEdgeLight.a * open,
-            ),
+          Paint()..color = top.withValues(alpha: top.a * open),
         );
         canvas.drawRect(
           Rect.fromLTWH(rect.left, rect.bottom - edge, rect.width, edge),
-          Paint()
-            ..color = ToyTokens.tileEdgeDark.withValues(
-              alpha: ToyTokens.tileEdgeDark.a * open,
-            ),
+          Paint()..color = bottom.withValues(alpha: bottom.a * open),
         );
       }
       canvas.restore();

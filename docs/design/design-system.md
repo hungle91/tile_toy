@@ -138,6 +138,7 @@ Drawing rules:
 - A 1 px light line on the top edge and a 1 px dark line on the bottom edge give the tile depth.
 - Each tile is offset by up to 1 px, chosen once per game, as the spec describes.
 - A hinted tile blinks with a `primary` outline. A tile that cannot move bumps 4 px and returns.
+- While a finger is down, the tile sinks: it shrinks by 6% of its width around its center and its two edge lines swap, so the dark one is on top. A dragged line sinks together. This is on while playing and off on Home and on the share card.
 
 ### 5.3 Preview
 
@@ -231,13 +232,15 @@ Rules:
 | `slide` | 120 ms | easeOutCubic | A tile slides one cell and stops. No overshoot. |
 | `fade` | 150 ms | easeOut | Fades, and every replacement under "reduce motion" |
 | `snapBack` | 160 ms | easeOutCubic | A dragged line returns when released before halfway |
+| `tilePressIn` | 60 ms | easeOutCubic | A tile sinks under the finger |
+| `tilePressOut` | 140 ms | easeOutCubic | A tile rises when the finger lifts |
 | `pop` | 250 ms | easeOutBack | Cards, dialogs and tip bubbles appear with a small overshoot |
 | `winClose` | 300 ms | easeOutCubic | The gaps between tiles close when the puzzle is solved |
 | `starStagger` | 120 ms | — | Delay between stars appearing on Results |
 | `hintBlink` | 600 ms | — | One blink cycle of a hinted tile |
 | `pointerTap` | 1000 ms | easeInOut | One tap of the hand that points at the next tile in the First Game |
 
-Rules: nothing moves unless the player caused it, except the hint blink and the First Game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board.
+Rules: nothing moves unless the player caused it, except the hint blink and the First Game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board. A tile sinks and rises at once, with no animation.
 
 ## 12. Accessibility
 

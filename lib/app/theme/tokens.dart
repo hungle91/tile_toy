@@ -45,6 +45,7 @@ abstract final class ToyTokens {
   static const tileGap = 3.0;
   static const tileJitter = 1.0;
   static const tileBump = 4.0;
+  static const tilePressDepth = 0.06;
   static const hintBlink = Color(0xFFF6C445);
   static const hintOutlineWidth = 3.0;
   static const levelLockedOpacity = 0.4;
@@ -163,6 +164,8 @@ abstract final class AppMotion {
   static const slide = Duration(milliseconds: 120);
   static const fade = Duration(milliseconds: 150);
   static const snapBack = Duration(milliseconds: 160);
+  static const tilePressIn = Duration(milliseconds: 60);
+  static const tilePressOut = Duration(milliseconds: 140);
   static const pop = Duration(milliseconds: 250);
   static const winClose = Duration(milliseconds: 300);
   static const starStagger = Duration(milliseconds: 120);
