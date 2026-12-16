@@ -51,4 +51,21 @@ abstract final class AppConfig {
   /// The Full Version's product id, the same in Play Console and App Store
   /// Connect.
   static const fullVersionProductId = 'full_version';
+
+  /// The solved Game of a Session after which the first interstitial may
+  /// show.
+  static const firstInterstitialGame = 4;
+
+  /// Solved Games between two interstitials.
+  static const gamesBetweenInterstitials = 3;
+
+  /// The least time between an interstitial and the last ad, rewarded ads
+  /// included.
+  static const timeBetweenAds = Duration(minutes: 4);
+
+  /// How long after the first launch no interstitial shows.
+  static const adFreeAfterFirstLaunch = Duration(hours: 24);
+
+  /// Time in the background after which a new Session starts.
+  static const sessionEndsAfter = Duration(minutes: 30);
 }
