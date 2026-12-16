@@ -13,7 +13,7 @@ Generated on 2026-12-13 with Nano Banana 3 (Google AI Studio API), driven throug
 | `home_scene.png` | Desk scene for Home |
 | `icon_home.png`, `icon_journey.png`, `icon_daily.png`, `icon_photos.png`, `icon_toybox.png`, `icon_shop.png` | Tab bar and Home icons |
 | `icon_star.png`, `icon_hint.png`, `icon_undo.png`, `icon_streak.png`, `icon_streak_freeze.png`, `icon_lock.png` | Reward and action icons |
-| `logo_tile_toy.png` | Tile Toy logo, 1024x1024 PNG with a transparent background, for credits and the share image |
+| `logo_tile_toy.png` | Tile Toy logo, 1024x1024 PNG with a transparent background, for the share image |
 
 The hand pointer of the First Game (`icon_hand.png`) was generated on 2026-12-16 (Nano Banana 3 with transparency on, 1:1, 1K), with the star icon as the style reference. The first batch showed the palm; the second batch asked for the back of the hand, and the picked candidate is the one without a wrist cuff. It is 64 px at 1x, with 2x and 3x variants. Prompt: "A single cute 3D-style hand pointer icon for a mobile puzzle game UI, seen from the back of the hand: the back of the hand and the knuckles face the viewer, the palm is hidden, the thumb is tucked at the side. A chunky rounded cartoon hand with the index finger pointing straight up and the other fingers curled down into a soft fist, soft puffy volume, honey yellow (#F6C445) body with a darker golden-amber (#D99E1B) underside edge, soft light from the top-left, gentle highlight on the upper left. Warm cozy casual style, soft material like plastic toy. Same art style, lighting and level of detail as the reference image. No outline stroke, no text, no shadow on the ground, centered, fully transparent background."
 

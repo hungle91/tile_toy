@@ -363,7 +363,7 @@ From Results, Next depends on the mode: Journey opens the next level, or the lev
 | Toy Box | Themed albums, completion rates, unlocked shell colors |
 | Achievements (1.1) | List of achievements with progress for each |
 | Shop | Full Version, Restore Purchases |
-| Settings | Sound, haptics, tile numbers, shell scratches, language, ad consent, credits; music and notifications are added in 1.1 |
+| Settings | Sound, haptics, tile numbers, shell scratches, language, ad consent; music and notifications are added in 1.1 |
 
 Phones are locked to portrait. Tablets rotate freely from 1.0: in landscape, the board sits on the left at full screen height, and a right-hand column holds the preview, moves, time and buttons; list screens use grids with more columns, and the tab bar becomes a rail on the left. Rotating mid-game never loses state or stops the clock.
 

@@ -24,7 +24,6 @@ import '../features/photo_import/photo_screen.dart';
 import '../features/photo_import/photo_source.dart';
 import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
-import '../features/settings/credits_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/share/share_image.dart';
 import '../features/shop/shop_screen.dart';
@@ -144,12 +143,6 @@ GoRouter buildRouter({
                     path: 'settings',
                     builder: (context, state) =>
                         SettingsScreen(save: save, ads: ads),
-                    routes: [
-                      GoRoute(
-                        path: 'credits',
-                        builder: (context, state) => const CreditsScreen(),
-                      ),
-                    ],
                   ),
                   GoRoute(
                     path: 'shop',
