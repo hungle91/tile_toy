@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1085702095935",
+    "project_id": "xocami-tile-toy",
+    "storage_bucket": "xocami-tile-toy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1085702095935:android:3d35bcb2737083a644a48a",
+        "android_client_info": {
+          "package_name": "com.xocami.tiletoy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoJIO1i6RvdsNUaZcUB5vW8C5bN3R7HoY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1085702095935:android:17c8c67f798f085b44a48a",
+        "android_client_info": {
+          "package_name": "com.xocami.tiletoy.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoJIO1i6RvdsNUaZcUB5vW8C5bN3R7HoY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

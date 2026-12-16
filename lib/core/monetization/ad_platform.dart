@@ -7,6 +7,9 @@ abstract interface class AdPlatform {
   /// required. True once ads may be requested.
   Future<bool> gatherConsent();
 
+  /// Whether ads may be requested under the consent as it stands now.
+  Future<bool> canRequestAds();
+
   /// Whether the player must be able to open the consent form again.
   Future<bool> privacyOptionsRequired();
 

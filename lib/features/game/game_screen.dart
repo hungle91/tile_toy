@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/analytics/analytics_event.dart';
+import '../../core/analytics/analytics_mode.dart';
+import '../../core/analytics/analytics_service.dart';
 import '../../core/config.dart';
 import '../../core/feedback/game_feedback.dart';
 import '../../core/monetization/ads_service.dart';
@@ -38,7 +41,9 @@ class GameScreen extends StatefulWidget {
     this.level,
     this.dailyDate,
     this.photoId,
+    this.resumed = false,
     required this.feedback,
+    this.analytics = const NoopAnalyticsService(),
     this.solveHint = solveHintInIsolate,
     this.stuckAfter = AppConfig.stuckAfter,
   });
@@ -61,9 +66,13 @@ class GameScreen extends StatefulWidget {
 
   /// The id of the Photo this Game plays, in My Photos.
   final String? photoId;
+
+  /// Whether [game] was restored, so its start was logged in an earlier visit.
+  final bool resumed;
   final HintSolver solveHint;
   final Duration stuckAfter;
   final GameFeedback feedback;
+  final AnalyticsService analytics;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -79,7 +88,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     onChanged: (game) {
       final mode = widget.mode;
       if (mode == null) {
-        if (game.isSolved) widget.save.finishFirstGame();
+        if (game.isSolved) {
+          if (!widget.save.firstGameDone) {
+            widget.analytics.log(
+              AnalyticsEvent.tutorialComplete(
+                durationS: game.elapsed.inSeconds,
+              ),
+            );
+          }
+          widget.save.finishFirstGame();
+        }
         return;
       }
       if (!game.isSolved) {
@@ -102,9 +120,33 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           time: game.elapsed,
         );
       }
+      widget.analytics.log(
+        AnalyticsEvent.levelComplete(
+          mode: mode.analyticsName,
+          size: game.size,
+          levelId: widget.level?.id,
+          moves: game.moves,
+          timeS: game.elapsed.inSeconds,
+          stars: widget.level?.starsFor(game.moves),
+          hintsUsed: _controller.hintsUsed,
+          undos: _controller.undos,
+        ),
+      );
       // The Game counts for the date of its Puzzle, even past midnight.
       if (widget.dailyDate case final date?) {
+        final first = widget.save.dailyRecord(date) == null;
         widget.save.recordDaily(date, moves: game.moves, time: game.elapsed);
+        if (first) {
+          widget.analytics.log(
+            AnalyticsEvent.dailyComplete(
+              date: date,
+              size: game.size,
+              moves: game.moves,
+              timeS: game.elapsed.inSeconds,
+              streak: widget.save.streak,
+            ),
+          );
+        }
       }
       if (widget.photoId case final id?) {
         widget.save.recordPhoto(
@@ -143,6 +185,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
     }
     _controller.addListener(_onGameChanged);
+    if (!_firstGame && !widget.resumed) _logStart();
     widget.picture.then((image) {
       if (!mounted) return;
       setState(() => _image = image);
@@ -150,8 +193,28 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
   }
 
+  void _logStart() => widget.analytics.log(
+    AnalyticsEvent.levelStart(
+      mode: widget.mode!.analyticsName,
+      size: _controller.game.size,
+      levelId: widget.level?.id,
+    ),
+  );
+
+  /// The Game was left, or started over, without being solved.
+  void _logQuit() => widget.analytics.log(
+    AnalyticsEvent.levelQuit(
+      mode: widget.mode!.analyticsName,
+      size: _controller.game.size,
+      levelId: widget.level?.id,
+      moves: _controller.moves,
+      timeS: _controller.elapsed.inSeconds,
+    ),
+  );
+
   @override
   void dispose() {
+    if (!_firstGame && !_controller.isSolved) _logQuit();
     WidgetsBinding.instance.removeObserver(this);
     _winFeedback?.cancel();
     _controller.dispose();
@@ -197,6 +260,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           image: image,
           level: level,
           stars: stars,
+          mode: widget.mode,
           dailyDate: widget.dailyDate,
           photoId: widget.photoId,
           firstGame: _firstGame,
@@ -215,7 +279,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _startHint() async {
-    if (await _controller.hint()) await widget.save.useHint();
+    if (!await _controller.hint()) return;
+    widget.analytics.log(
+      AnalyticsEvent.hintUsed(
+        mode: widget.mode!.analyticsName,
+        size: _controller.game.size,
+        source: widget.save.hintSource.name,
+      ),
+    );
+    await widget.save.useHint();
   }
 
   /// Offers an ad for more Hints; the clock stands still meanwhile.
@@ -226,6 +298,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     await showRewardDialog(
       context,
       widget.ads,
+      placement: 'hints',
       offer: l10n.hintOfferBody(AppConfig.rewardedHints),
       thanks: l10n.hintsRewarded(AppConfig.rewardedHints),
       grant: widget.save.grantHints,
@@ -280,7 +353,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     switch (choice) {
       case _PauseChoice.restart:
+        _logQuit();
         _controller.restart();
+        _logStart();
       case _PauseChoice.home:
         context.go('/');
       case _PauseChoice.resume || null:

@@ -10,8 +10,12 @@ import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../l10n/app_localizations.dart';
+import 'crop_screen.dart';
 import 'photo_source.dart';
 import 'photo_store.dart';
+
+/// A way to get a photo, and the source it counts as in analytics.
+typedef _Pick = ({String source, Future<ui.Image?> Function() pick});
 
 /// The Photos tab: My Collection as a grid, and Add photo, which picks a
 /// photo or takes one, then crops it.
@@ -41,7 +45,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
 
   Future<void> _add() async {
     final l10n = AppLocalizations.of(context)!;
-    final photo = await showModalBottomSheet<Future<ui.Image?> Function()>(
+    final picked = await showModalBottomSheet<_Pick>(
       context: context,
       builder: (context) => SafeArea(
         child: Column(
@@ -50,19 +54,24 @@ class _PhotosScreenState extends State<PhotosScreen> {
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
               title: Text(l10n.pickPhoto),
-              onTap: () =>
-                  Navigator.pop(context, widget.source.pickFromGallery),
+              onTap: () => Navigator.pop(context, (
+                source: 'gallery',
+                pick: widget.source.pickFromGallery,
+              )),
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera_rounded),
               title: Text(l10n.takePhoto),
-              onTap: () => Navigator.pop(context, widget.source.takePhoto),
+              onTap: () => Navigator.pop(context, (
+                source: 'camera',
+                pick: widget.source.takePhoto,
+              )),
             ),
           ],
         ),
       ),
     );
-    if (photo != null && mounted) await _import(photo);
+    if (picked != null && mounted) await _import(picked);
   }
 
   Future<void> _offerPhoto() {
@@ -70,13 +79,14 @@ class _PhotosScreenState extends State<PhotosScreen> {
     return showRewardDialog(
       context,
       widget.ads,
+      placement: 'my_photos',
       offer: l10n.photoOfferBody,
       thanks: l10n.photoRewarded,
       grant: widget.save.grantPhoto,
     );
   }
 
-  Future<void> _import(Future<ui.Image?> Function() photo) async {
+  Future<void> _import(_Pick picked) async {
     setState(() {
       _busy = true;
       _problem = null;
@@ -84,7 +94,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
     ui.Image? image;
     PhotoProblem? problem;
     try {
-      image = await photo();
+      image = await picked.pick();
     } on PhotoImportException catch (error) {
       problem = error.problem;
     }
@@ -96,7 +106,10 @@ class _PhotosScreenState extends State<PhotosScreen> {
       _busy = false;
       _problem = problem;
     });
-    if (image != null) context.push('/photos/crop', extra: image);
+    if (image != null) {
+      final PickedPhoto args = (photo: image, source: picked.source);
+      context.push('/photos/crop', extra: args);
+    }
   }
 
   @override

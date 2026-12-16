@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/analytics/analytics_event.dart';
+import '../../core/analytics/analytics_mode.dart';
+import '../../core/analytics/analytics_service.dart';
 import '../../core/monetization/ads_service.dart';
+import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../core/widgets/star_row.dart';
@@ -24,6 +28,7 @@ class GameResult {
     required this.moves,
     required this.elapsed,
     required this.image,
+    this.mode,
     this.level,
     this.stars,
     this.dailyDate,
@@ -38,6 +43,9 @@ class GameResult {
   final int moves;
   final Duration elapsed;
   final ui.Image image;
+
+  /// How the Game was reached; null for the First Game.
+  final Mode? mode;
 
   /// The Level solved and the stars this Game earned on it, in Journey.
   final Level? level;
@@ -56,6 +64,7 @@ class ResultsScreen extends StatefulWidget {
     required this.result,
     required this.shareImage,
     required this.ads,
+    this.analytics = const NoopAnalyticsService(),
     this.scratches = true,
     this.shellColor = ShellColor.yellow,
     this.levels = const [],
@@ -66,6 +75,7 @@ class ResultsScreen extends StatefulWidget {
 
   /// Counts this Game and may show an interstitial on the way out.
   final AdsService ads;
+  final AnalyticsService analytics;
   final bool scratches;
   final ShellColor shellColor;
 
@@ -118,6 +128,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
         ),
       );
       await widget.shareImage(png, origin);
+      if (widget.result.mode case final mode?) {
+        widget.analytics.log(
+          AnalyticsEvent.shareResult(
+            mode: mode.analyticsName,
+            size: widget.result.size,
+          ),
+        );
+      }
     } catch (error, stack) {
       debugPrint('Share failed: $error\n$stack');
       if (!mounted) return;

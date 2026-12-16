@@ -37,6 +37,23 @@ flutter test
 cd packages/puzzle_core && dart test
 ```
 
+## Analytics and crash reports
+
+Firebase Analytics and Crashlytics, behind `AnalyticsService` (`lib/core/analytics/`). Events and parameters are the spec's Analytics events table; no event carries a Photo's name, path or contents, and no user id is set.
+
+Dev and prod are two Android apps of one Firebase project. Each flavor reads its own `android/app/src/<flavor>/google-services.json`, which holds public identifiers, not secrets. The Gradle build fails without them. iOS has no flavors yet, so its `GoogleService-Info.plist` per flavor and the Crashlytics dSYM upload come with issue #39.
+
+**Consent.** Nothing is collected before the player's consent allows it:
+
+- The manifest starts Analytics, Crashlytics and Advertising ID collection disabled.
+- `AdsService.consent` is true once UMP says ads may be requested: where no consent is required, or once the player agreed. It stays false while the check runs or if it fails, until the next launch. Events logged meanwhile are dropped, not kept (`ConsentGatedAnalytics`).
+- The Firebase docs do not say that UMP passes its result to Analytics itself, so `FirebaseAnalyticsService.setConsent` does it: it sets `analytics_storage` to the result and the three `ad_*` consents to denied, then turns collection on or off. Consent mode alone would still send cookieless pings, so collection is what it switches.
+- Firebase starts before UMP, as the AdMob consent-mode guide requires. If it does not start, the app runs with a no-op service.
+- Settings → Privacy options reopens the UMP form; analytics follows the new choice at once. Crashlytics only stops from the next launch (its documented behavior). Crash data kept while it was off is sent once it is turned on.
+- Crashlytics is on only in release builds. Debug builds send events (to the dev app) but no crash reports.
+
+Known limits: `hints_used` and `undos` count from 0 again for a Game restored from the save, so they undercount it; `share_result` means the share sheet opened, not that the player shared; an app killed mid-Game logs no `level_quit`; `streak_lost` is logged when the save first brings the Streak up to date, so it is dropped if that happens before consent is known. Left out for now: `challenge_end` (1.1) and the `variant` parameter, which has no source yet.
+
 ## Backup
 
 The OS backup holds only `save.json` and `save.json.bak` (progress, settings, Full Version). Photos in My Collection stay on the device, and a restore drops the ones whose file is missing. `flutter test` checks the Android rule files against `FileSaveService.backedUpFiles`; the rest is a manual check on a device.

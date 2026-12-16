@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import '../core/analytics/analytics_service.dart';
 import '../core/config.dart';
 import '../core/feedback/game_feedback.dart';
 import '../core/images/puzzle_images.dart';
@@ -43,6 +44,7 @@ GoRouter buildRouter({
   required FullVersion fullVersion,
   required AdsService ads,
   required PhotoStore photoStore,
+  AnalyticsService analytics = const NoopAnalyticsService(),
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
   Duration stuckAfter = AppConfig.stuckAfter,
@@ -79,12 +81,17 @@ GoRouter buildRouter({
         // The picked photo only lives in memory; without one, go back to
         // Photos.
         redirect: (context, state) =>
-            state.extra is ui.Image ? null : '/photos',
-        builder: (context, state) => CropScreen(
-          photo: state.extra! as ui.Image,
-          save: save,
-          store: photoStore,
-        ),
+            state.extra is PickedPhoto ? null : '/photos',
+        builder: (context, state) {
+          final picked = state.extra! as PickedPhoto;
+          return CropScreen(
+            photo: picked.photo,
+            source: picked.source,
+            save: save,
+            store: photoStore,
+            analytics: analytics,
+          );
+        },
       ),
       GoRoute(
         path: '/photos/:id/game/:size',
@@ -106,6 +113,7 @@ GoRouter buildRouter({
           return GameScreen(
             mode: Mode.myPhotos,
             photoId: id,
+            resumed: unfinished?.size == size,
             game: unfinished?.size == size ? unfinished! : startGame(size),
             save: save,
             ads: ads,
@@ -113,6 +121,7 @@ GoRouter buildRouter({
             solveHint: solveHint,
             stuckAfter: stuckAfter,
             feedback: feedback,
+            analytics: analytics,
           );
         },
       ),
@@ -234,6 +243,7 @@ GoRouter buildRouter({
         // Quick play Game starts.
         builder: (context, state) => GameScreen(
           mode: Mode.quickPlay,
+          resumed: state.extra is Game,
           game: switch (state.extra) {
             final Game unfinished => unfinished,
             _ => startGame(int.parse(state.pathParameters['size']!)),
@@ -244,6 +254,7 @@ GoRouter buildRouter({
           solveHint: solveHint,
           stuckAfter: stuckAfter,
           feedback: feedback,
+          analytics: analytics,
         ),
       ),
       GoRoute(
@@ -256,6 +267,7 @@ GoRouter buildRouter({
           ads: ads,
           picture: picture,
           feedback: feedback,
+          analytics: analytics,
         ),
       ),
       GoRoute(
@@ -271,6 +283,7 @@ GoRouter buildRouter({
             key: ValueKey(level.id),
             mode: Mode.journey,
             level: level,
+            resumed: save.journeyLevelId == level.id,
             game: save.journeyLevelId == level.id
                 ? save.unfinished(Mode.journey)!
                 : level.start(),
@@ -280,6 +293,7 @@ GoRouter buildRouter({
             solveHint: solveHint,
             stuckAfter: stuckAfter,
             feedback: feedback,
+            analytics: analytics,
           );
         },
       ),
@@ -298,6 +312,7 @@ GoRouter buildRouter({
             key: ValueKey(date),
             mode: Mode.daily,
             dailyDate: date,
+            resumed: save.dailyDate == date,
             game: save.dailyDate == date
                 ? save.unfinished(Mode.daily)!
                 : startDailyGame(DateTime.parse(date)),
@@ -307,6 +322,7 @@ GoRouter buildRouter({
             solveHint: solveHint,
             stuckAfter: stuckAfter,
             feedback: feedback,
+            analytics: analytics,
           );
         },
       ),
@@ -320,6 +336,7 @@ GoRouter buildRouter({
             result: result,
             shareImage: shareImage!,
             ads: ads,
+            analytics: analytics,
             scratches: save.settings.scratches,
             shellColor: save.settings.shellColor,
             levels: switch (result.level?.id) {

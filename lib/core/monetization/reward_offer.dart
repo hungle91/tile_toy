@@ -60,10 +60,12 @@ class _RewardOfferState extends State<RewardOffer> {
 }
 
 /// Asks whether to watch an ad, and grants the reward when the ad reports
-/// completion. [offer] says what the ad earns, [thanks] what was given.
+/// completion. [placement] names the offer for analytics, [offer] says what
+/// the ad earns, [thanks] what was given.
 Future<void> showRewardDialog(
   BuildContext context,
   AdsService ads, {
+  required String placement,
   required String offer,
   required String thanks,
   required Future<void> Function() grant,
@@ -110,7 +112,7 @@ Future<void> showRewardDialog(
     ),
   );
   if (watch != true) return;
-  final earned = await ads.showRewarded(grant);
+  final earned = await ads.showRewarded(grant, placement: placement);
   if (messenger.mounted) {
     showToast(messenger, earned ? thanks : l10n.noReward);
   }

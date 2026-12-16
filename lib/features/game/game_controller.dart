@@ -95,6 +95,11 @@ class GameController extends ChangeNotifier {
   Duration _bestAt = Duration.zero;
   bool _stuckDone = false;
 
+  /// Hints started and Undos made since this run of the Game began. A
+  /// restored Game counts from 0, and so does a restart.
+  int hintsUsed = 0;
+  int undos = 0;
+
   Game get game => _game;
   BoardState get board => _game.board;
   int get moves => _game.moves;
@@ -147,6 +152,7 @@ class GameController extends ChangeNotifier {
     }
     _hintSlidesLeft = _solution.length.clamp(0, AppConfig.hintSlides);
     notifyListeners();
+    if (_hintSlidesLeft > 0) hintsUsed++;
     return _hintSlidesLeft > 0;
   }
 
@@ -176,6 +182,7 @@ class GameController extends ChangeNotifier {
     if (!canUndo) return;
     if (stuck) _stuckDone = true;
     _game.undo();
+    undos++;
     _endHint();
     _changed();
   }
@@ -188,6 +195,8 @@ class GameController extends ChangeNotifier {
       shuffleMoves: _game.shuffleMoves,
     );
     _started = false;
+    hintsUsed = 0;
+    undos = 0;
     _endHint();
     _elapsedBefore = Duration.zero;
     _stopClock();

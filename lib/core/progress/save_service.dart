@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../features/shell/shell_color.dart';
+import '../analytics/analytics_event.dart';
+import '../analytics/analytics_service.dart';
 import '../config.dart';
 import 'file_store.dart';
 import 'settings.dart';
@@ -22,6 +24,10 @@ typedef UnfinishedGame = ({
   String? date,
   String? photoId,
 });
+
+/// Where the Hint being used comes from: today's free allowance, a rewarded
+/// ad, or the Full Version.
+enum HintSource { free, rewarded, premium }
 
 /// The first solve of a Daily Puzzle.
 typedef DailyRecord = ({int moves, Duration time});
@@ -109,6 +115,9 @@ abstract interface class SaveService implements Listenable {
 
   /// Hints left in today's allowance, or null when they are unlimited.
   int? get hintsLeft;
+
+  /// Where the next Hint comes from.
+  HintSource get hintSource;
 
   /// Spends one Hint of today's allowance. Unlimited Hints are not spent.
   Future<void> useHint();
@@ -210,8 +219,13 @@ typedef _SaveData = ({
 /// Keeps the save as one JSON file with a version and a checksum, next to a
 /// `.bak` copy of the last good save.
 class FileSaveService extends ChangeNotifier implements SaveService {
-  FileSaveService._(this._files, _SaveData data, this._lastGood, this._now)
-    : _inProgress = data.inProgress,
+  FileSaveService._(
+    this._files,
+    _SaveData data,
+    this._lastGood,
+    this._now,
+    this._analytics,
+  ) : _inProgress = data.inProgress,
       _settings = data.settings,
       _hints = data.hints,
       _levels = data.levels,
@@ -240,6 +254,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   static Future<FileSaveService> load(
     FileStore files, {
     DateTime Function() now = DateTime.now,
+    AnalyticsService analytics = const NoopAnalyticsService(),
   }) async {
     final text = await files.read(_main);
     final main = _decode(text);
@@ -270,6 +285,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
           ),
       main == null ? null : text,
       now,
+      analytics,
     );
     // The first run marks today, so the next Monday adds a Streak freeze.
     // Older saves also get their first launch written.
@@ -281,6 +297,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   final FileStore _files;
   final DateTime Function() _now;
+  final AnalyticsService _analytics;
 
   /// Game JSON by Mode name, least recently saved first.
   final Map<String, Map<String, dynamic>> _inProgress;
@@ -379,6 +396,11 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       settings = settings.copyWith(shellColor: _settings.shellColor);
     }
     if (settings == _settings) return _lastWrite;
+    if (settings.shellColor != _settings.shellColor) {
+      _analytics.log(
+        AnalyticsEvent.shellChange(color: settings.shellColor.name),
+      );
+    }
     _settings = settings;
     return _changed();
   }
@@ -477,6 +499,13 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   int? get hintsLeft => _left(AppConfig.freeHintsPerDay, _hints);
 
   @override
+  HintSource get hintSource => _fullVersion
+      ? HintSource.premium
+      : _onToday(_hints).used < AppConfig.freeHintsPerDay
+      ? HintSource.free
+      : HintSource.rewarded;
+
+  @override
   Future<void> useHint() {
     if (hintsLeft case null || 0) return _lastWrite;
     _hints = _spend(_hints);
@@ -491,7 +520,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   @override
   Future<void> grantStreakFreeze() {
-    final (:freezes, :frozen, :checked) = _streakToday;
+    _advanceStreak();
+    final (:freezes, :frozen, :checked) = _streak;
     if (freezes >= maxStreakFreezes) return _lastWrite;
     _streak = (freezes: freezes + 1, frozen: frozen, checked: checked);
     return _changed();
@@ -608,8 +638,18 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
-  Future<void> _changed() {
+  /// Brings the saved Streak up to today, and reports each Streak it lost on
+  /// the way.
+  void _advanceStreak() {
+    final before = _streak;
     _streak = _streakToday;
+    for (final length in _streaksLost(before, _streak, _daily.keys.toSet())) {
+      _analytics.log(AnalyticsEvent.streakLost(streakLength: length));
+    }
+  }
+
+  Future<void> _changed() {
+    _advanceStreak();
     notifyListeners();
     final data = jsonEncode({
       'inProgress': _inProgress,
@@ -817,4 +857,31 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       return false;
     }
   }
+}
+
+/// The length of each Streak that ended between the dates [before] and
+/// [after] checked: a date neither solved nor frozen, right after one that
+/// was.
+List<int> _streaksLost(
+  StreakState before,
+  StreakState after,
+  Set<String> solved,
+) {
+  final first = DateTime.tryParse(before.checked ?? '');
+  final end = after.checked;
+  if (first == null || end == null) return const [];
+  final covered = {...solved, ...after.frozen};
+  final lost = <int>[];
+  for (
+    var day = first;
+    dateKey(day).compareTo(end) < 0;
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    final previous = DateTime(day.year, day.month, day.day - 1);
+    if (!covered.contains(dateKey(day)) &&
+        covered.contains(dateKey(previous))) {
+      lost.add(currentStreak(covered, previous));
+    }
+  }
+  return lost;
 }

@@ -3,6 +3,7 @@ import 'package:tile_toy/core/monetization/full_version.dart';
 import 'package:tile_toy/core/monetization/store.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 
+import 'fake_analytics_service.dart';
 import 'fake_file_store.dart';
 import 'fake_store.dart';
 
@@ -13,15 +14,18 @@ void main() {
   late SaveService save;
   late FullVersion fullVersion;
   late int toasts;
+  late FakeAnalyticsService analytics;
 
   setUp(() async {
     store = FakeStore();
     save = await FileSaveService.load(FakeFileStore());
     toasts = 0;
+    analytics = FakeAnalyticsService();
     fullVersion = FullVersion(
       store: store,
       save: save,
       announce: () => toasts++,
+      analytics: analytics,
     );
     addTearDown(fullVersion.dispose);
   });
@@ -40,6 +44,29 @@ void main() {
     expect(fullVersion.state, PurchaseState.idle);
     expect(fullVersion.message, PurchaseMessage.unlocked);
     expect(toasts, 0);
+  });
+
+  test(
+    'only a purchase is logged, once, not a restore or a launch check',
+    () async {
+      store.owned = true;
+      await fullVersion.launch();
+      expect(save.fullVersion, isTrue);
+      expect(analytics.events, isEmpty);
+
+      store.send(StoreUpdate.purchased);
+      await settle();
+      expect(analytics.events, isEmpty);
+    },
+  );
+
+  test('a purchase is logged with the product', () async {
+    await fullVersion.buy();
+    store.send(StoreUpdate.purchased);
+    await settle();
+    expect(analytics.last('iap_purchase').params, {
+      'product_id': 'full_version',
+    });
   });
 
   test('a canceled purchase grants nothing and says nothing', () async {

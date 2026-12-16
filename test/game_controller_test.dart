@@ -46,6 +46,23 @@ void main() {
     controller.dispose();
   });
 
+  test(
+    'Hints and Undos are counted, and a restart starts the count over',
+    () async {
+      final controller = controllerFor(shuffled());
+      expect((controller.hintsUsed, controller.undos), (0, 0));
+      await controller.hint();
+      controller.slide(controller.hintCell!);
+      controller.undo();
+      controller.undo();
+      await controller.hint();
+      expect((controller.hintsUsed, controller.undos), (2, 1));
+      controller.restart();
+      expect((controller.hintsUsed, controller.undos), (0, 0));
+      controller.dispose();
+    },
+  );
+
   test('a Hint ends when the player makes any other Slide', () async {
     final controller = controllerFor(shuffled());
     await controller.hint();

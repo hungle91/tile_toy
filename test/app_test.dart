@@ -26,6 +26,7 @@ import 'package:tile_toy/features/photo_import/photo_source.dart';
 import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
+import 'fake_analytics_service.dart';
 import 'fake_feedback.dart';
 import 'fake_file_store.dart';
 import 'fake_images.dart';
@@ -80,11 +81,16 @@ void main() {
     Duration stuckAfter = AppConfig.stuckAfter,
     // With one, consent is given and rewarded ads load.
     FakeAdPlatform? adPlatform,
+    FakeAnalyticsService? analytics,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final save = await FileSaveService.load(files ?? FakeFileStore(), now: now);
+    final save = await FileSaveService.load(
+      files ?? FakeFileStore(),
+      now: now,
+      analytics: analytics ?? FakeAnalyticsService(),
+    );
     if (firstGameDone) await save.finishFirstGame();
     final ads = fakeAds(save, adPlatform);
     if (adPlatform != null) await ads.start();
@@ -102,6 +108,7 @@ void main() {
           save: save,
           fullVersion: fakeFullVersion(save),
           ads: ads,
+          analytics: analytics ?? FakeAnalyticsService(),
           photoStore: photoStore ?? FakePhotoStore(),
           stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test
@@ -1830,6 +1837,174 @@ void main() {
       expect(addPhotoButton(tester).onPressed, isNotNull);
       await openDaily(tester);
       expect(find.text('+1 freeze'), findsOneWidget);
+    });
+  });
+
+  group('analytics events', () {
+    late FakeAnalyticsService analytics;
+
+    setUp(() => analytics = FakeAnalyticsService());
+
+    testWidgets('a Level logs its start, then its stars, Hints and Undos '
+        'when solved', (tester) async {
+      await pumpApp(
+        tester,
+        analytics: analytics,
+        picture: await testPicture(tester),
+      );
+      await openJourney(tester);
+      await openLevel(tester, 1);
+      expect(analytics.last('level_start').params, {
+        'mode': 'journey',
+        'size': 3,
+        'level_id': stage1.first.id,
+      });
+
+      await tester.tap(find.text('Hint · 3'));
+      await tester.pump();
+      await tester.pump();
+      expect(analytics.last('hint_used').params, {
+        'mode': 'journey',
+        'size': 3,
+        'source': 'free',
+      });
+      await solve(tester);
+
+      final done = analytics.last('level_complete').params;
+      expect(done['mode'], 'journey');
+      expect(done['level_id'], stage1.first.id);
+      expect(done['stars'], 3);
+      expect(done['hints_used'], 1);
+      expect(done['undos'], 0);
+      expect(analytics.names, ['level_start', 'hint_used', 'level_complete']);
+    });
+
+    testWidgets('leaving a Game logs level_quit; a restart quits and starts '
+        'again; continuing logs no new start', (tester) async {
+      final files = FakeFileStore();
+      await pumpApp(tester, files: files, analytics: analytics);
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      await slideOnce(tester);
+      expect(analytics.names, ['level_start']);
+
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Restart'));
+      await tester.pumpAndSettle();
+      expect(analytics.names, ['level_start', 'level_quit', 'level_start']);
+      expect(analytics.events[1].params['moves'], 1);
+
+      await slideOnce(tester);
+      await leaveThroughPauseMenu(tester);
+      expect(analytics.names.last, 'level_quit');
+      expect(analytics.events.last.params, {
+        'mode': 'quick_play',
+        'size': 3,
+        'moves': 1,
+        'time_s': 0,
+      });
+
+      analytics.events.clear();
+      await pumpApp(tester, files: files, analytics: analytics);
+      await tester.tap(find.widgetWithText(RaisedButton, 'Continue'));
+      await tester.pumpAndSettle();
+      expect(analytics.events, isEmpty);
+      await leaveThroughPauseMenu(tester);
+      expect(analytics.names, ['level_quit']);
+    });
+
+    testWidgets('the First Game logs tutorial_complete, and no level '
+        'events', (tester) async {
+      await pumpApp(
+        tester,
+        analytics: analytics,
+        picture: await testPicture(tester),
+        firstGameDone: false,
+      );
+      for (var n = 0; n < 6; n++) {
+        final view = boardView(tester);
+        view.onSlide(view.pointerCell!);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(analytics.names, ['tutorial_complete']);
+      expect(analytics.last('tutorial_complete').params.keys, ['duration_s']);
+    });
+
+    testWidgets('a Daily Puzzle logs daily_complete for the first solve '
+        'only', (tester) async {
+      final now = DateTime(2026, 12, 14, 10);
+      await pumpApp(
+        tester,
+        analytics: analytics,
+        now: () => now,
+        picture: await testPicture(tester),
+      );
+      await openDaily(tester);
+      await playDaily(tester, 'Play');
+      await solve(tester);
+      final done = analytics.last('level_complete').params;
+      expect(analytics.last('daily_complete').params, {
+        'date': '2026-12-14',
+        'size': done['size'],
+        'moves': done['moves'],
+        'time_s': done['time_s'],
+        'streak': 1,
+      });
+      expect(analytics.last('level_complete').params['mode'], 'daily');
+
+      await tester.tap(find.text('Back to Daily'));
+      await tester.pumpAndSettle();
+      await playDaily(tester, 'Replay');
+      await solve(tester);
+      expect(analytics.names.where((n) => n == 'daily_complete'), hasLength(1));
+      expect(analytics.names.where((n) => n == 'level_complete'), hasLength(2));
+    });
+
+    for (final (label, source) in [
+      ('Pick a photo', 'gallery'),
+      ('Take a photo', 'camera'),
+    ]) {
+      testWidgets('a photo from the $source logs photo_import once it is '
+          'added, not when it is only picked', (tester) async {
+        await pumpApp(
+          tester,
+          analytics: analytics,
+          photos: FakePhotoSource(photo: await testPhoto(tester, 90, 90)),
+        );
+        await openPhotos(tester);
+        await addPhoto(tester, source: label);
+        expect(find.byType(CropScreen), findsOneWidget);
+        expect(analytics.names, isNot(contains('photo_import')));
+
+        await tester.tap(find.text('4x4'));
+        await tester.pumpAndSettle();
+        expect(analytics.last('photo_import').params, {
+          'size': 4,
+          'source': source,
+        });
+        expect(analytics.last('level_start').params, {
+          'mode': 'my_photos',
+          'size': 4,
+        });
+        await leaveThroughPauseMenu(tester);
+      });
+    }
+
+    testWidgets('choosing a shell color in Settings logs shell_change', (
+      tester,
+    ) async {
+      final files = FakeFileStore();
+      final seed = await FileSaveService.load(files);
+      await seed.unlockShell(ShellColor.pink);
+      await pumpApp(tester, files: files, analytics: analytics);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Pink')));
+      await tester.pumpAndSettle();
+      expect(analytics.last('shell_change').params, {'color': 'pink'});
     });
   });
 }
