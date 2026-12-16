@@ -783,6 +783,78 @@ void main() {
     expect(save.fiveByFiveTipSeen, isTrue);
   });
 
+  group('rewards', () {
+    test('add 3 Hints and 1 Photo for today only, and are saved', () async {
+      final files = FakeFileStore();
+      var now = DateTime(2026, 12, 13, 9);
+      var save = await FileSaveService.load(files, now: () => now);
+      for (var n = 0; n < 3; n++) {
+        await save.useHint();
+      }
+      await save.addPhoto('a');
+
+      await save.grantHints();
+      await save.grantPhoto();
+      expect(save.hintsLeft, 3);
+      expect(save.photosLeftToday, 1);
+      await save.useHint();
+      expect(await save.addPhoto('b'), isTrue);
+
+      save = await FileSaveService.load(files, now: () => now);
+      expect(save.hintsLeft, 2);
+      expect(save.photosLeftToday, 0);
+
+      now = DateTime(2026, 12, 14, 0, 1);
+      expect(save.hintsLeft, 3);
+      expect(save.photosLeftToday, 1);
+    });
+
+    test('unused ones are gone the next day', () async {
+      var now = DateTime(2026, 12, 13, 9);
+      final save = await FileSaveService.load(FakeFileStore(), now: () => now);
+      await save.grantHints();
+      await save.grantPhoto();
+      expect(save.hintsLeft, 6);
+      expect(save.photosLeftToday, 2);
+      now = DateTime(2026, 12, 14, 0, 1);
+      expect(save.hintsLeft, 3);
+      expect(save.photosLeftToday, 1);
+    });
+
+    test('add a Streak freeze, up to 2, that is saved', () async {
+      final files = FakeFileStore();
+      // A Sunday: no freeze comes by itself.
+      final now = DateTime(2026, 12, 13);
+      var save = await FileSaveService.load(files, now: () => now);
+      expect(save.streakFreezes, 0);
+      await save.grantStreakFreeze();
+      expect(save.streakFreezes, 1);
+      await save.grantStreakFreeze();
+      await save.grantStreakFreeze();
+      expect(save.streakFreezes, 2);
+      save = await FileSaveService.load(files, now: () => now);
+      expect(save.streakFreezes, 2);
+    });
+  });
+
+  test('an allowance saved before rewarded ads keeps what was used', () async {
+    final files = FakeFileStore();
+    final now = DateTime(2026, 12, 13, 9);
+    final data = jsonEncode({
+      'inProgress': <String, dynamic>{},
+      'hints': {'day': '2026-12-13', 'used': 2},
+      'photosAdded': {'day': '2026-12-13', 'added': 1},
+    });
+    files.files['save.json'] = jsonEncode({
+      'version': 1,
+      'checksum': fnv1a32(data),
+      'data': data,
+    });
+    final save = await FileSaveService.load(files, now: () => now);
+    expect(save.hintsLeft, 1);
+    expect(save.photosLeftToday, 0);
+  });
+
   group('Full Version', () {
     test('is granted for good and unlocks the Transparent shell', () async {
       final files = FakeFileStore();

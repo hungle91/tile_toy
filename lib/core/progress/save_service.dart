@@ -104,11 +104,17 @@ abstract interface class SaveService implements Listenable {
   /// Streak freezes held today.
   int get streakFreezes;
 
+  /// Adds one Streak freeze. Nothing happens with [maxStreakFreezes] held.
+  Future<void> grantStreakFreeze();
+
   /// Hints left in today's allowance, or null when they are unlimited.
   int? get hintsLeft;
 
   /// Spends one Hint of today's allowance. Unlimited Hints are not spent.
   Future<void> useHint();
+
+  /// Adds [AppConfig.rewardedHints] to today's allowance.
+  Future<void> grantHints();
 
   /// The ids of the Photos in My Collection, newest first. Each names the
   /// Photo's file.
@@ -117,6 +123,9 @@ abstract interface class SaveService implements Listenable {
   /// New Photos My Collection still takes today, or null when it takes any
   /// number. The only place the free allowance is checked.
   int? get photosLeftToday;
+
+  /// Adds one Photo to today's allowance.
+  Future<void> grantPhoto();
 
   /// Adds the Photo [id] to My Collection. False, and nothing added, when
   /// today's allowance is spent.
@@ -176,21 +185,19 @@ abstract interface class SaveService implements Listenable {
   DateTime get firstLaunch;
 }
 
-/// The Hints used on one calendar day, written as yyyy-mm-dd.
-typedef _HintsUsed = ({String day, int used});
-
-/// The Photos added on one calendar day.
-typedef _PhotosAdded = ({String day, int added});
+/// A free allowance on one calendar day, written as yyyy-mm-dd: how much of
+/// it was used, and how much rewarded ads added.
+typedef _Allowance = ({String day, int used, int bonus});
 
 typedef _SaveData = ({
   Map<String, Map<String, dynamic>> inProgress,
   Settings settings,
-  _HintsUsed? hints,
+  _Allowance? hints,
   Map<String, LevelRecord> levels,
   Map<String, DailyRecord> daily,
   StreakState streak,
   Map<String, Map<int, PhotoRecord>> photos,
-  _PhotosAdded? photosAdded,
+  _Allowance? photosAdded,
   Set<String> solvedPhotos,
   Set<ShellColor> unlockedShells,
   Set<ShellColor> unannouncedShells,
@@ -279,7 +286,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   final Map<String, Map<String, dynamic>> _inProgress;
 
   Settings _settings;
-  _HintsUsed? _hints;
+  _Allowance? _hints;
   final Map<String, LevelRecord> _levels;
   final Map<String, DailyRecord> _daily;
 
@@ -288,7 +295,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   /// Records by board size, per Photo id, oldest Photo first.
   final Map<String, Map<int, PhotoRecord>> _photos;
-  _PhotosAdded? _photosAdded;
+  _Allowance? _photosAdded;
   final Set<String> _solvedPhotos;
 
   /// The unlocked colors besides Yellow.
@@ -442,43 +449,71 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   String get _today => dateKey(_now());
 
-  int get _hintsUsedToday => switch (_hints) {
-    (:final day, :final used) when day == _today => used,
-    _ => 0,
-  };
+  /// [allowance] as of today: yesterday's use and rewards are gone.
+  _Allowance _onToday(_Allowance? allowance) =>
+      allowance != null && allowance.day == _today
+      ? allowance
+      : (day: _today, used: 0, bonus: 0);
 
   /// What is left of a daily [free] allowance, or null with the Full
   /// Version, which has none.
-  int? _left(int free, int used) =>
-      _fullVersion ? null : (free - used).clamp(0, free);
+  int? _left(int free, _Allowance? allowance) {
+    if (_fullVersion) return null;
+    final (day: _, :used, :bonus) = _onToday(allowance);
+    return (free + bonus - used).clamp(0, free + bonus);
+  }
+
+  _Allowance _spend(_Allowance? allowance) {
+    final (:day, :used, :bonus) = _onToday(allowance);
+    return (day: day, used: used + 1, bonus: bonus);
+  }
+
+  _Allowance _reward(_Allowance? allowance, int amount) {
+    final (:day, :used, :bonus) = _onToday(allowance);
+    return (day: day, used: used, bonus: bonus + amount);
+  }
 
   @override
-  int? get hintsLeft => _left(AppConfig.freeHintsPerDay, _hintsUsedToday);
+  int? get hintsLeft => _left(AppConfig.freeHintsPerDay, _hints);
 
   @override
   Future<void> useHint() {
     if (hintsLeft case null || 0) return _lastWrite;
-    _hints = (day: _today, used: _hintsUsedToday + 1);
+    _hints = _spend(_hints);
+    return _changed();
+  }
+
+  @override
+  Future<void> grantHints() {
+    _hints = _reward(_hints, AppConfig.rewardedHints);
+    return _changed();
+  }
+
+  @override
+  Future<void> grantStreakFreeze() {
+    final (:freezes, :frozen, :checked) = _streakToday;
+    if (freezes >= maxStreakFreezes) return _lastWrite;
+    _streak = (freezes: freezes + 1, frozen: frozen, checked: checked);
     return _changed();
   }
 
   @override
   List<String> get photos => _photos.keys.toList().reversed.toList();
 
-  int get _photosAddedToday => switch (_photosAdded) {
-    (:final day, :final added) when day == _today => added,
-    _ => 0,
-  };
+  @override
+  int? get photosLeftToday => _left(AppConfig.freePhotosPerDay, _photosAdded);
 
   @override
-  int? get photosLeftToday =>
-      _left(AppConfig.freePhotosPerDay, _photosAddedToday);
+  Future<void> grantPhoto() {
+    _photosAdded = _reward(_photosAdded, 1);
+    return _changed();
+  }
 
   @override
   Future<bool> addPhoto(String id) async {
     if (photosLeftToday == 0 || _photos.containsKey(id)) return false;
     _photos[id] = {};
-    _photosAdded = (day: _today, added: _photosAddedToday + 1);
+    _photosAdded = _spend(_photosAdded);
     await _changed();
     return true;
   }
@@ -579,8 +614,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     final data = jsonEncode({
       'inProgress': _inProgress,
       'settings': _settings.toJson(),
-      if (_hints case (:final day, :final used))
-        'hints': {'day': day, 'used': used},
+      if (_hints case (:final day, :final used, :final bonus))
+        'hints': {'day': day, 'used': used, 'bonus': bonus},
       'journey': {
         for (final MapEntry(:key, :value) in _levels.entries)
           key: {
@@ -608,8 +643,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
               },
           },
       },
-      if (_photosAdded case (:final day, :final added))
-        'photosAdded': {'day': day, 'added': added},
+      if (_photosAdded case (:final day, :final used, :final bonus))
+        'photosAdded': {'day': day, 'added': used, 'bonus': bonus},
       'solvedPhotos': _solvedPhotos.toList(),
       'shells': {
         'unlocked': [for (final color in _unlockedShells) color.name],
@@ -689,13 +724,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         settings: unlocked.contains(settings.shellColor)
             ? settings
             : settings.copyWith(shellColor: ShellColor.yellow),
-        hints: switch (decoded['hints']) {
-          {'day': final String day, 'used': final int used} => (
-            day: day,
-            used: used,
-          ),
-          _ => null,
-        },
+        hints: _allowance(decoded['hints'], 'used'),
         levels: {
           if (decoded['journey'] case final Map<String, dynamic> journey)
             for (final MapEntry(:key, :value) in journey.entries)
@@ -733,13 +762,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
           _ => noStreak,
         },
         photos: photos,
-        photosAdded: switch (decoded['photosAdded']) {
-          {'day': final String day, 'added': final int added} => (
-            day: day,
-            added: added,
-          ),
-          _ => null,
-        },
+        photosAdded: _allowance(decoded['photosAdded'], 'added'),
         // Saves from before solved Photos were kept count the Photos that
         // have a record.
         solvedPhotos: {
@@ -765,6 +788,17 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     } on TypeError {
       return null;
     }
+  }
+
+  /// A saved allowance. Saves from before rewarded ads have no bonus.
+  static _Allowance? _allowance(Object? json, String usedKey) {
+    if (json case {'day': final String day}) {
+      if (json[usedKey] case final int used) {
+        final bonus = json['bonus'];
+        return (day: day, used: used, bonus: bonus is int ? bonus : 0);
+      }
+    }
+    return null;
   }
 
   /// Whether [game] loads. One that does not is dropped on its own, so the

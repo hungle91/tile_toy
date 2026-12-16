@@ -108,6 +108,7 @@ GoRouter buildRouter({
             photoId: id,
             game: unfinished?.size == size ? unfinished! : startGame(size),
             save: save,
+            ads: ads,
             picture: photoStore.read(id),
             solveHint: solveHint,
             stuckAfter: stuckAfter,
@@ -164,7 +165,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/daily',
                 builder: (context, state) =>
-                    DailyScreen(save: save, now: now, images: images),
+                    DailyScreen(save: save, now: now, images: images, ads: ads),
               ),
             ],
           ),
@@ -175,6 +176,7 @@ GoRouter buildRouter({
                 builder: (context, state) => PhotosScreen(
                   source: photos!,
                   save: save,
+                  ads: ads,
                   store: photoStore,
                 ),
                 routes: [
@@ -237,6 +239,7 @@ GoRouter buildRouter({
             _ => startGame(int.parse(state.pathParameters['size']!)),
           },
           save: save,
+          ads: ads,
           picture: picture,
           solveHint: solveHint,
           stuckAfter: stuckAfter,
@@ -250,6 +253,7 @@ GoRouter buildRouter({
           mode: null,
           game: startFirstGame(),
           save: save,
+          ads: ads,
           picture: picture,
           feedback: feedback,
         ),
@@ -271,6 +275,7 @@ GoRouter buildRouter({
                 ? save.unfinished(Mode.journey)!
                 : level.start(),
             save: save,
+            ads: ads,
             picture: images.full(level.imageId),
             solveHint: solveHint,
             stuckAfter: stuckAfter,
@@ -297,6 +302,7 @@ GoRouter buildRouter({
                 ? save.unfinished(Mode.daily)!
                 : startDailyGame(DateTime.parse(date)),
             save: save,
+            ads: ads,
             picture: images.full(dailyImageId(date)),
             solveHint: solveHint,
             stuckAfter: stuckAfter,

@@ -1,5 +1,7 @@
-/// The ad SDK as the app uses it: consent, the iOS tracking prompt and one
-/// interstitial at a time.
+import 'package:flutter/foundation.dart';
+
+/// The ad SDK as the app uses it: consent, the iOS tracking prompt, and one
+/// interstitial and one rewarded ad at a time.
 abstract interface class AdPlatform {
   /// Refreshes the consent info and shows the consent form where it is
   /// required. True once ads may be requested.
@@ -25,4 +27,15 @@ abstract interface class AdPlatform {
 
   /// Throws away the loaded interstitial.
   void dropInterstitial();
+
+  /// Whether a rewarded ad is loaded and can be shown.
+  ValueListenable<bool> get rewardedReady;
+
+  /// Loads a rewarded ad, unless a fresh one is loaded or loading.
+  void loadRewarded();
+
+  /// Shows the loaded rewarded ad and completes once it closes. [onReward]
+  /// runs as soon as the ad reports completion, and not at all when it is
+  /// skipped. False when no ad was shown.
+  Future<bool> showRewarded(VoidCallback onReward);
 }

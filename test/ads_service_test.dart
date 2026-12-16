@@ -94,6 +94,71 @@ void main() {
     expect(platform.loads, 1);
   });
 
+  group('rewarded ads', () {
+    test('one asked for before consent loads once consent allows '
+        'ads', () async {
+      ads.loadRewarded();
+      expect(platform.rewardedLoads, 0);
+      await ads.start();
+      expect(ads.rewardedReady.value, isTrue);
+    });
+
+    test('none loads without consent', () async {
+      platform.consent = false;
+      await ads.start();
+      ads.loadRewarded();
+      expect(platform.rewardedLoads, 0);
+      expect(ads.rewardedReady.value, isFalse);
+    });
+
+    test('none loads before it is asked for', () async {
+      await ads.start();
+      expect(platform.rewardedLoads, 0);
+    });
+
+    test('a watched ad rewards once, then the next one loads', () async {
+      await ads.start();
+      ads.loadRewarded();
+      var rewards = 0;
+      expect(await ads.showRewarded(() => rewards++), isTrue);
+      expect(rewards, 1);
+      expect(platform.rewardedLoads, 2);
+    });
+
+    test('a skipped, failed or missing ad rewards nothing', () async {
+      await ads.start();
+      var rewards = 0;
+      expect(await ads.showRewarded(() => rewards++), isFalse);
+
+      ads.loadRewarded();
+      platform.watched = false;
+      expect(await ads.showRewarded(() => rewards++), isFalse);
+
+      platform.failing = true;
+      expect(await ads.showRewarded(() => rewards++), isFalse);
+      expect(rewards, 0);
+    });
+
+    test('one that was shown restarts the 4 minutes before the next '
+        'interstitial', () async {
+      await ads.start();
+      ads.loadRewarded();
+      await ads.showRewarded(() {});
+      await solveAndLeave(4);
+      expect(platform.shown, 0);
+      now = now.add(const Duration(minutes: 4));
+      await solveAndLeave(1);
+      expect(platform.shown, 1);
+    });
+
+    test('the Full Version still loads them, for Streak freezes', () async {
+      await save.grantFullVersion();
+      await ads.start();
+      ads.loadRewarded();
+      expect(ads.rewardedReady.value, isTrue);
+    });
+  });
+
   test('the consent entry follows the SDK', () async {
     platform.privacyOptions = true;
     expect(ads.privacyOptionsRequired.value, isFalse);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:tile_toy/core/monetization/ad_platform.dart';
 import 'package:tile_toy/core/monetization/ads_service.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
@@ -20,6 +21,18 @@ class FakeAdPlatform implements AdPlatform {
 
   /// While set, a shown interstitial stays open until it completes.
   Completer<void>? closing;
+
+  int rewardedLoads = 0;
+  int rewardedShows = 0;
+
+  /// Whether a rewarded load gets an ad; false like being offline.
+  bool rewardedFills = true;
+
+  /// Whether the player watches a rewarded ad to its reward.
+  bool watched = true;
+
+  @override
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
 
   @override
   Future<bool> gatherConsent() async => consent;
@@ -58,6 +71,24 @@ class FakeAdPlatform implements AdPlatform {
 
   @override
   void dropInterstitial() => loaded = false;
+
+  @override
+  void loadRewarded() {
+    if (rewardedReady.value) return;
+    rewardedLoads++;
+    rewardedReady.value = rewardedFills;
+  }
+
+  @override
+  Future<bool> showRewarded(VoidCallback onReward) async {
+    if (failing) throw Exception('SDK broke');
+    if (!rewardedReady.value) return false;
+    rewardedReady.value = false;
+    rewardedShows++;
+    if (watched) onReward();
+    await closing?.future;
+    return true;
+  }
 }
 
 /// Ads over a [FakeAdPlatform], for tests that only need the app up.
