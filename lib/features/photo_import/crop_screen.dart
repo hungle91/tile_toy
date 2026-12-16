@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/analytics/analytics_event.dart';
+import '../../core/analytics/analytics_service.dart';
 import '../../core/config.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/raised_button.dart';
@@ -13,6 +15,10 @@ import 'collection.dart';
 import 'crop.dart';
 import 'photo_store.dart';
 
+/// What the Photos tab hands to the crop screen: the picked photo and where
+/// it came from, gallery or camera.
+typedef PickedPhoto = ({ui.Image photo, String source});
+
 /// The crop screen: a square frame over the photo, which the player drags
 /// and pinches into place, then the board sizes to play it at.
 /// On a wide landscape screen the buttons form a column on the right.
@@ -20,14 +26,20 @@ class CropScreen extends StatefulWidget {
   const CropScreen({
     super.key,
     required this.photo,
+    required this.source,
     required this.save,
     required this.store,
+    this.analytics = const NoopAnalyticsService(),
   });
 
   /// The photo as picked, before cropping. This screen disposes it.
   final ui.Image photo;
+
+  /// Gallery or camera.
+  final String source;
   final SaveService save;
   final PhotoStore store;
+  final AnalyticsService analytics;
 
   @override
   State<CropScreen> createState() => _CropScreenState();
@@ -71,6 +83,9 @@ class _CropScreenState extends State<CropScreen> {
       });
       return;
     }
+    widget.analytics.log(
+      AnalyticsEvent.photoImport(size: size, source: widget.source),
+    );
     // Only now, so a Photo that was not saved loses no Game.
     await save.clearGame(Mode.myPhotos);
     if (mounted) context.pushReplacement('/photos/$id/game/$size');

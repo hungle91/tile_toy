@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../analytics/analytics_event.dart';
+import '../analytics/analytics_service.dart';
+import '../config.dart';
 import '../progress/save_service.dart';
 import 'store.dart';
 
@@ -19,12 +22,14 @@ class FullVersion extends ChangeNotifier {
     required this.store,
     required this.save,
     required this.announce,
+    this.analytics = const NoopAnalyticsService(),
   }) {
     _updates = store.updates.listen(_onUpdate);
   }
 
   final Store store;
   final SaveService save;
+  final AnalyticsService analytics;
 
   /// Tells the player the Full Version is unlocked, when the Shop is not the
   /// one telling them.
@@ -95,6 +100,13 @@ class FullVersion extends ChangeNotifier {
         _state == PurchaseState.buying || _state == PurchaseState.pending;
     switch (update) {
       case StoreUpdate.purchased:
+        if (!save.fullVersion) {
+          analytics.log(
+            AnalyticsEvent.iapPurchase(
+              productId: AppConfig.fullVersionProductId,
+            ),
+          );
+        }
         if (_state == PurchaseState.buying) {
           _message = PurchaseMessage.unlocked;
         }

@@ -3,6 +3,7 @@ import 'package:tile_toy/core/monetization/ads_service.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 
 import 'fake_ad_platform.dart';
+import 'fake_analytics_service.dart';
 import 'fake_file_store.dart';
 
 void main() {
@@ -11,14 +12,21 @@ void main() {
   final firstLaunch = DateTime(2026, 12, 1);
   late DateTime now;
   late FakeAdPlatform platform;
+  late FakeAnalyticsService analytics;
   late SaveService save;
   late AdsService ads;
 
   setUp(() async {
     now = DateTime(2026, 12, 5);
     platform = FakeAdPlatform();
+    analytics = FakeAnalyticsService();
     save = await FileSaveService.load(FakeFileStore(), now: () => firstLaunch);
-    ads = AdsService(platform: platform, save: save, now: () => now);
+    ads = AdsService(
+      platform: platform,
+      save: save,
+      analytics: analytics,
+      now: () => now,
+    );
   });
 
   Future<void> solveAndLeave(int games) async {
@@ -27,6 +35,60 @@ void main() {
       await ads.beforeLeavingResults();
     }
   }
+
+  group('analytics', () {
+    test('consent is false until the check is done, then follows it', () async {
+      expect(ads.consent.value, isFalse);
+      await ads.start();
+      expect(ads.consent.value, isTrue);
+    });
+
+    test('a refused consent stays false', () async {
+      platform.consent = false;
+      await ads.start();
+      expect(ads.consent.value, isFalse);
+    });
+
+    test('the privacy form changes consent at once', () async {
+      await ads.start();
+      platform.consent = false;
+      await ads.showPrivacyOptions();
+      expect(ads.consent.value, isFalse);
+      platform.consent = true;
+      await ads.showPrivacyOptions();
+      expect(ads.consent.value, isTrue);
+    });
+
+    test('a shown interstitial is logged, a skipped one is not', () async {
+      await ads.start();
+      platform.dropInterstitial();
+      await solveAndLeave(4);
+      expect(analytics.events, isEmpty);
+      await solveAndLeave(1);
+      expect(analytics.last('ad_shown').params, {
+        'type': 'interstitial',
+        'placement': 'results_exit',
+      });
+    });
+
+    test(
+      'a shown rewarded ad is logged with its placement, even skipped',
+      () async {
+        await ads.start();
+        ads.loadRewarded();
+        platform.watched = false;
+        platform.rewardedFills = false;
+        await ads.showRewarded(() {}, placement: 'my_photos');
+        expect(analytics.events, hasLength(1));
+        expect(analytics.last('ad_shown').params, {
+          'type': 'rewarded',
+          'placement': 'my_photos',
+        });
+        await ads.showRewarded(() {}, placement: 'hints');
+        expect(analytics.events, hasLength(1));
+      },
+    );
+  });
 
   test('nothing loads before consent allows ads', () async {
     platform.consent = false;
@@ -120,7 +182,10 @@ void main() {
       await ads.start();
       ads.loadRewarded();
       var rewards = 0;
-      expect(await ads.showRewarded(() => rewards++), isTrue);
+      expect(
+        await ads.showRewarded(() => rewards++, placement: 'hints'),
+        isTrue,
+      );
       expect(rewards, 1);
       expect(platform.rewardedLoads, 2);
     });
@@ -128,14 +193,23 @@ void main() {
     test('a skipped, failed or missing ad rewards nothing', () async {
       await ads.start();
       var rewards = 0;
-      expect(await ads.showRewarded(() => rewards++), isFalse);
+      expect(
+        await ads.showRewarded(() => rewards++, placement: 'hints'),
+        isFalse,
+      );
 
       ads.loadRewarded();
       platform.watched = false;
-      expect(await ads.showRewarded(() => rewards++), isFalse);
+      expect(
+        await ads.showRewarded(() => rewards++, placement: 'hints'),
+        isFalse,
+      );
 
       platform.failing = true;
-      expect(await ads.showRewarded(() => rewards++), isFalse);
+      expect(
+        await ads.showRewarded(() => rewards++, placement: 'hints'),
+        isFalse,
+      );
       expect(rewards, 0);
     });
 
@@ -143,7 +217,7 @@ void main() {
         'interstitial', () async {
       await ads.start();
       ads.loadRewarded();
-      await ads.showRewarded(() {});
+      await ads.showRewarded(() {}, placement: 'hints');
       await solveAndLeave(4);
       expect(platform.shown, 0);
       now = now.add(const Duration(minutes: 4));

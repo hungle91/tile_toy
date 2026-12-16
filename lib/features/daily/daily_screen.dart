@@ -86,6 +86,7 @@ class DailyScreen extends StatelessWidget {
                                       onPressed: () => showRewardDialog(
                                         context,
                                         ads,
+                                        placement: 'streak_freeze',
                                         offer: l10n.freezeOfferBody,
                                         thanks: l10n.freezeRewarded,
                                         grant: save.grantStreakFreeze,

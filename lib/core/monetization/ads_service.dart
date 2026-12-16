@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../analytics/analytics_event.dart';
+import '../analytics/analytics_service.dart';
 import '../progress/save_service.dart';
 import 'ad_pacing.dart';
 import 'ad_platform.dart';
@@ -11,12 +13,14 @@ class AdsService {
   AdsService({
     required this.platform,
     required this.save,
+    this.analytics = const NoopAnalyticsService(),
     DateTime Function() now = DateTime.now,
   }) : _now = now,
        _session = AdSession(now: now);
 
   final AdPlatform platform;
   final SaveService save;
+  final AnalyticsService analytics;
   final DateTime Function() _now;
   final AdSession _session;
   AppLifecycleListener? _lifecycle;
@@ -25,6 +29,10 @@ class AdsService {
 
   /// Whether Settings offers the consent form again.
   final privacyOptionsRequired = ValueNotifier(false);
+
+  /// Whether the player's consent allows collecting analytics: false until
+  /// the consent check is done, and again if it fails.
+  final consent = ValueNotifier(false);
 
   /// Runs on each cold launch. Without consent, or when the consent info
   /// cannot be refreshed, no ad loads until the next launch.
@@ -36,6 +44,7 @@ class AdsService {
     save.addListener(_dropForFullVersion);
     try {
       _canRequestAds = await platform.gatherConsent();
+      consent.value = _canRequestAds;
       privacyOptionsRequired.value = await platform.privacyOptionsRequired();
     } on Exception catch (error) {
       debugPrint('Consent failed: $error');
@@ -45,7 +54,15 @@ class AdsService {
     if (_canRequestAds && _rewardedWanted) platform.loadRewarded();
   }
 
-  Future<void> showPrivacyOptions() => platform.showPrivacyOptions();
+  /// Opens the consent form again. Analytics follows what the player chose.
+  Future<void> showPrivacyOptions() async {
+    await platform.showPrivacyOptions();
+    try {
+      consent.value = await platform.canRequestAds();
+    } on Exception catch (error) {
+      debugPrint('Consent check failed: $error');
+    }
+  }
 
   /// Whether an offer of a rewarded ad can be taken now: one is loaded, and
   /// the device is online. A loaded ad would still play offline.
@@ -70,15 +87,24 @@ class AdsService {
   }
 
   /// Shows the rewarded ad the player asked for. [onReward] runs as soon as
-  /// the ad reports completion; true when it did. Never throws.
-  Future<bool> showRewarded(VoidCallback onReward) async {
+  /// the ad reports completion; true when it did. [placement] names the offer
+  /// for analytics. Never throws.
+  Future<bool> showRewarded(
+    VoidCallback onReward, {
+    required String placement,
+  }) async {
     var rewarded = false;
     try {
       final shown = await platform.showRewarded(() {
         rewarded = true;
         onReward();
       });
-      if (shown) _session.rewardedShown();
+      if (shown) {
+        _session.rewardedShown();
+        analytics.log(
+          AnalyticsEvent.adShown(type: 'rewarded', placement: placement),
+        );
+      }
     } on Exception catch (error) {
       debugPrint('Rewarded ad failed: $error');
     }
@@ -109,7 +135,15 @@ class AdsService {
         _session.interstitialShown();
         return;
       }
-      if (await platform.showInterstitial()) _session.interstitialShown();
+      if (await platform.showInterstitial()) {
+        _session.interstitialShown();
+        analytics.log(
+          AnalyticsEvent.adShown(
+            type: 'interstitial',
+            placement: 'results_exit',
+          ),
+        );
+      }
     } on Exception catch (error) {
       debugPrint('Interstitial failed: $error');
     }

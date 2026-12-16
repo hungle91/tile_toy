@@ -41,6 +41,9 @@ class FakeAdPlatform implements AdPlatform {
   Future<bool> gatherConsent() async => consent;
 
   @override
+  Future<bool> canRequestAds() async => consent;
+
+  @override
   Future<bool> privacyOptionsRequired() async => privacyOptions;
 
   @override

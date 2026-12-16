@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 import 'app/app.dart';
 import 'app/router.dart';
 import 'app/toast.dart';
+import 'core/analytics/analytics_service.dart';
+import 'core/analytics/firebase_analytics_service.dart';
 import 'core/feedback/game_feedback.dart';
 import 'core/feedback/platform_haptic_service.dart';
 import 'core/feedback/soloud_audio_service.dart';
@@ -30,7 +32,15 @@ Future<void> main() async {
   await ImagePickerPhotoSource.discardLostPhoto();
   await clearSharedImages(await getTemporaryDirectory());
   final support = await getApplicationSupportDirectory();
-  final save = await FileSaveService.load(DirectoryFileStore(support));
+  // Before the consent form, so Firebase hears the player's choice.
+  final firebase = await FirebaseAnalyticsService.start();
+  final AnalyticsService analytics = firebase == null
+      ? const NoopAnalyticsService()
+      : ConsentGatedAnalytics(firebase);
+  final save = await FileSaveService.load(
+    DirectoryFileStore(support),
+    analytics: analytics,
+  );
   final photoStore = await FilePhotoStore.open(support);
   await syncCollection(save, photoStore);
   final stages = await loadStages(rootBundle.loadString);
@@ -47,8 +57,14 @@ Future<void> main() async {
     store: InAppPurchaseStore(),
     save: save,
     announce: () => showFullVersionToast(messengerKey),
+    analytics: analytics,
   );
-  final ads = AdsService(platform: GoogleAdPlatform(), save: save);
+  final ads = AdsService(
+    platform: GoogleAdPlatform(),
+    save: save,
+    analytics: analytics,
+  );
+  followConsent(analytics, ads.consent);
   runApp(
     TileToyApp(
       save: save,
@@ -64,6 +80,7 @@ Future<void> main() async {
         save: save,
         fullVersion: fullVersion,
         ads: ads,
+        analytics: analytics,
         photoStore: photoStore,
         stages: stages,
         photos: ImagePickerPhotoSource(),

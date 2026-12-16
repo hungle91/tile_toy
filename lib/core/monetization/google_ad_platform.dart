@@ -98,6 +98,9 @@ class GoogleAdPlatform implements AdPlatform {
   }
 
   @override
+  Future<bool> canRequestAds() => ConsentInformation.instance.canRequestAds();
+
+  @override
   Future<bool> privacyOptionsRequired() async =>
       await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
       PrivacyOptionsRequirementStatus.required;

@@ -16,6 +16,7 @@ import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
 
 import 'fake_ad_platform.dart';
+import 'fake_analytics_service.dart';
 import 'fake_file_store.dart';
 
 void main() {
@@ -29,11 +30,13 @@ void main() {
     String? dailyDate,
     int? stars,
     bool firstGame = false,
+    Mode? mode,
   }) async {
     picture = (await tester.runAsync(
       () => createTestImage(width: 30, height: 30),
     ))!;
     return GameResult(
+      mode: mode,
       size: 3,
       moves: 42,
       elapsed: const Duration(seconds: 75),
@@ -74,6 +77,46 @@ void main() {
     });
     expect(done(), isTrue);
   }
+
+  testWidgets('Share logs share_result once the sheet is opened', (
+    tester,
+  ) async {
+    final analytics = FakeAnalyticsService();
+    var calls = 0;
+    await pump(
+      tester,
+      ResultsScreen(
+        result: await result(tester, mode: Mode.daily, dailyDate: '2026-12-01'),
+        shareImage: (png, origin) async => calls++,
+        ads: ads,
+        analytics: analytics,
+      ),
+    );
+    expect(analytics.events, isEmpty);
+    await tapShare(tester, () => calls > 0);
+    await tester.pumpAndSettle();
+    expect(analytics.last('share_result').params, {'mode': 'daily', 'size': 3});
+  });
+
+  testWidgets('a share that fails logs nothing', (tester) async {
+    final analytics = FakeAnalyticsService();
+    var calls = 0;
+    await pump(
+      tester,
+      ResultsScreen(
+        result: await result(tester, mode: Mode.quickPlay),
+        shareImage: (png, origin) async {
+          calls++;
+          throw Exception('no sheet');
+        },
+        ads: ads,
+        analytics: analytics,
+      ),
+    );
+    await tapShare(tester, () => calls > 0);
+    await tester.pumpAndSettle();
+    expect(analytics.events, isEmpty);
+  });
 
   testWidgets('Share offers a 1080x1350 PNG of the toy', (tester) async {
     Uint8List? sent;
