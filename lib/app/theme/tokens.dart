@@ -51,6 +51,8 @@ abstract final class ToyTokens {
   static const previewFrame = Color(0xFFE5533D);
   static const previewFrameWidth = 3.0;
   static const previewCornerRadius = 6.0;
+  static const previewEnlargedScrim = Color(0xCC4A3626);
+  static const previewEnlargedFrameWidth = 6.0;
   static const shellRimDarken = 0.18;
   static const shellWellDarken = 0.32;
   static const shellHighlightLighten = 0.45;
