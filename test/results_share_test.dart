@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tile_toy/app/theme/theme.dart';
+import 'package:tile_toy/app/theme/tokens.dart';
 import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:tile_toy/features/game/results_screen.dart';
 import 'package:tile_toy/features/share/share_card.dart';
@@ -82,6 +83,13 @@ void main() {
 
     final image = (await tester.runAsync(() => decodeImageFromList(sent!)))!;
     expect((image.width, image.height), (1080, 1350));
+    // The logo had loaded: its middle is not the bare page.
+    final pixels = (await tester.runAsync(() => image.toByteData()))!;
+    final middle = (192 * image.width + image.width ~/ 2) * 4;
+    expect(
+      pixels.getUint32(middle),
+      isNot(AppColors.page.toARGB32() << 8 & 0xFFFFFFFF | 0xFF),
+    );
     expect(from!.isEmpty, isFalse);
     // The image was made off screen and is gone again.
     expect(find.byType(ShareCard), findsNothing);
@@ -160,6 +168,8 @@ void main() {
       tester.widget<ToyShell>(find.byType(ToyShell)).color,
       ShellColor.pink,
     );
+    expect(find.text('Moves'), findsOneWidget);
+    expect(find.text('Time'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(find.text('1:15'), findsOneWidget);
     expect(find.byType(StarRow), findsNothing);

@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -22,7 +22,7 @@ ShareImage shareThroughSheet({
   try {
     await send(file.path, origin);
   } finally {
-    await file.delete();
+    await _discard(file);
   }
 };
 
@@ -38,6 +38,16 @@ Future<void> clearSharedImages(Directory temporary) async {
     Directory('${temporary.path}/share_plus'),
     File('${temporary.path}/$_fileName'),
   ]) {
+    await _discard(entry);
+  }
+}
+
+/// What cannot be deleted stays for the next launch: it fails neither a share
+/// that worked nor the launch.
+Future<void> _discard(FileSystemEntity entry) async {
+  try {
     if (await entry.exists()) await entry.delete(recursive: true);
+  } on FileSystemException catch (error) {
+    debugPrint('Shared image not deleted: $error');
   }
 }

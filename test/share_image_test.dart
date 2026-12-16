@@ -41,6 +41,15 @@ void main() {
     expect(temp.listSync(), isEmpty);
   });
 
+  test('a share that worked stays one when the file is already gone', () async {
+    final share = shareThroughSheet(
+      directory: () async => temp,
+      send: (file, _) => File(file).delete(),
+    );
+
+    await share(png, origin);
+  });
+
   test('a launch clears the images left by an earlier one', () async {
     // share_plus copies what it shares on Android into its own folder.
     File('${temp.path}/share_plus/tile-toy.png').createSync(recursive: true);

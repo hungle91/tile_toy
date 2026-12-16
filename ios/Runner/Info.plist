@@ -66,6 +66,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo to turn it into a puzzle. The photo stays on this device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the picture of your solved puzzle to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a photo to turn it into a puzzle. The photo stays on this device.</string>
 </dict>

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/star_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
@@ -64,20 +63,22 @@ class ShareCard extends StatelessWidget {
                 ),
               ),
             ),
+            // The labels are spelled out: whoever gets the image has not
+            // seen the game's icons.
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpace.s2,
+              spacing: AppSpace.s8,
               children: [
-                Counter(
-                  icon: Icons.swipe_rounded,
-                  label: l10n.moves,
-                  value: '${result.moves}',
-                ),
-                Counter(
-                  icon: Icons.timer_rounded,
-                  label: l10n.time,
-                  value: formatElapsed(result.elapsed),
-                ),
+                for (final (label, value) in [
+                  (l10n.moves, '${result.moves}'),
+                  (l10n.time, formatElapsed(result.elapsed)),
+                ])
+                  Column(
+                    children: [
+                      Text(label, style: AppText.label),
+                      Text(value, style: AppText.title),
+                    ],
+                  ),
               ],
             ),
             if (result.stars case final stars?)
@@ -99,10 +100,6 @@ class ShareCard extends StatelessWidget {
   static Future<Uint8List> capture(BuildContext context, ShareCard card) async {
     final overlay = Overlay.of(context);
     final media = MediaQuery.of(context);
-    // An image not yet decoded would be missing from the capture.
-    for (final image in [_logo, _star]) {
-      await precacheImage(image, overlay.context);
-    }
     final key = GlobalKey();
     final entry = OverlayEntry(
       builder: (_) => Positioned(
@@ -111,7 +108,11 @@ class ShareCard extends StatelessWidget {
         width: size.width,
         height: size.height,
         child: MediaQuery(
-          data: media.copyWith(textScaler: TextScaler.noScaling),
+          data: media.copyWith(
+            textScaler: TextScaler.noScaling,
+            // Picks the image variants for the ratio of the capture.
+            devicePixelRatio: _pixelRatio,
+          ),
           child: ExcludeSemantics(
             child: RepaintBoundary(key: key, child: card),
           ),
@@ -120,6 +121,11 @@ class ShareCard extends StatelessWidget {
     );
     overlay.insert(entry);
     try {
+      await WidgetsBinding.instance.endOfFrame;
+      // An image not yet decoded would be missing from the capture.
+      for (final image in [_logo, _star]) {
+        await precacheImage(image, key.currentContext!);
+      }
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
