@@ -160,7 +160,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     },
   );
   ui.Image? _image;
-  bool _previewHeld = false;
   bool _dialogOpen = false;
   bool _recorded = false;
   Timer? _winFeedback;
@@ -173,6 +172,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       !widget.save.fiveByFiveTipSeen;
   final _toyLink = LayerLink();
   final _hintLink = LayerLink();
+  final _previewLink = LayerLink();
 
   @override
   void initState() {
@@ -307,6 +307,60 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (mounted) _controller.resume();
   }
 
+  /// Shows the picture large. The clock keeps running: it is help, not a
+  /// pause.
+  Future<void> _openPreview() async {
+    final image = _image!;
+    final l10n = AppLocalizations.of(context)!;
+    unawaited(widget.save.markPreviewOpened());
+    await showDialog<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s4),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.contentMaxWidth,
+              ),
+              // Transparent, so a tap beside the picture reaches the barrier.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSpace.s2,
+                  children: [
+                    AppIconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      label: l10n.close,
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    Flexible(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Semantics(
+                          image: true,
+                          label: l10n.previewEnlargedLabel,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.thumb,
+                            ),
+                            child: RawImage(image: image, fit: BoxFit.cover),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openPauseMenu() async {
     final l10n = AppLocalizations.of(context)!;
     _dialogOpen = true;
@@ -393,17 +447,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       color: settings.shellColor,
                       size: _controller.game.size,
                       scratches: settings.scratches,
-                      preview: Semantics(
-                        image: true,
-                        label: l10n.previewLabel,
-                        child: GestureDetector(
-                          onLongPressStart: (_) =>
-                              setState(() => _previewHeld = true),
-                          onLongPressEnd: (_) =>
-                              setState(() => _previewHeld = false),
-                          onLongPressCancel: () =>
-                              setState(() => _previewHeld = false),
-                          child: RawImage(image: _image, fit: BoxFit.cover),
+                      preview: CompositedTransformTarget(
+                        link: _previewLink,
+                        child: Semantics(
+                          image: true,
+                          button: true,
+                          label: l10n.previewLabel,
+                          child: GestureDetector(
+                            onTap: _image == null ? null : _openPreview,
+                            child: RawImage(image: _image, fit: BoxFit.cover),
+                          ),
                         ),
                       ),
                       board: BoardView(
@@ -475,21 +528,35 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 !_firstGame &&
                     _controller.stuck &&
                     (hintAvailable || offerReady),
+                !_firstGame &&
+                    _image != null &&
+                    _controller.moves == 0 &&
+                    !widget.save.previewOpened,
               )) {
-                (true, _) => (
+                (true, _, _) => (
                   link: _toyLink,
                   edge: Alignment.topCenter,
                   anchor: Alignment.topCenter,
                   gap: Offset.zero,
                   text: l10n.fiveByFiveTip,
+                  pointsUp: false,
                 ),
-                (_, true) => (
+                (_, true, _) => (
                   link: _hintLink,
                   // The Hint button sits at the right edge of the screen.
                   edge: Alignment.topRight,
                   anchor: Alignment.bottomRight,
                   gap: const Offset(0, -AppSpace.s2),
                   text: l10n.stuckTip,
+                  pointsUp: false,
+                ),
+                (_, _, true) => (
+                  link: _previewLink,
+                  edge: Alignment.bottomLeft,
+                  anchor: Alignment.topLeft,
+                  gap: const Offset(0, AppSpace.s1),
+                  text: l10n.previewTip,
+                  pointsUp: true,
                 ),
                 _ => null,
               };
@@ -577,38 +644,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                             constraints: const BoxConstraints(
                               maxWidth: AppLayout.tipMaxWidth,
                             ),
-                            child: TipBubble(text: floating.text),
-                          ),
-                        ),
-                      ),
-                    ),
-                  // The preview, enlarged while it is held.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedOpacity(
-                        opacity: _previewHeld ? 1 : 0,
-                        duration: AppMotion.fade,
-                        curve: AppMotion.fadeCurve,
-                        child: ColoredBox(
-                          color: AppColors.scrim,
-                          child: Center(
-                            child: FractionallySizedBox(
-                              widthFactor: 0.8,
-                              child: AspectRatio(
-                                aspectRatio: 1,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.thumb,
-                                  ),
-                                  child: RawImage(image: _image),
-                                ),
-                              ),
+                            child: TipBubble(
+                              text: floating.text,
+                              pointsUp: floating.pointsUp,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               );
             },

@@ -783,6 +783,22 @@ void main() {
     expect(save.fiveByFiveTipSeen, isTrue);
   });
 
+  test('the preview is opened for good once marked', () async {
+    final files = FakeFileStore();
+    var save = await FileSaveService.load(files);
+    expect(save.previewOpened, isFalse);
+
+    var notified = 0;
+    save.addListener(() => notified++);
+    await save.markPreviewOpened();
+    await save.markPreviewOpened();
+    expect(notified, 1);
+    expect(save.previewOpened, isTrue);
+
+    save = await FileSaveService.load(files);
+    expect(save.previewOpened, isTrue);
+  });
+
   group('rewards', () {
     test('add 3 Hints and 1 Photo for today only, and are saved', () async {
       final files = FakeFileStore();
