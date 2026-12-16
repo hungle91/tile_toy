@@ -121,6 +121,10 @@
   "@fiveByFiveTip": {
     "description": "The tip bubble the first time a 5x5 opens, until the first Slide."
   },
+  "previewTip": "Tap the picture to see it large.",
+  "@previewTip": {
+    "description": "The tip bubble under the preview picture at the start of each Game, until the player first opens the enlarged preview."
+  },
   "stuckTip": "Stuck? Try the Hint button.",
   "@stuckTip": {
     "description": "The tip bubble above the Hint button when a Game has made no progress for 3 minutes, until the next Slide."
@@ -213,7 +217,9 @@
     }
   },
   "boardLabel": "Puzzle board",
-  "previewLabel": "Preview picture. Press and hold to enlarge.",
+  "previewLabel": "Preview picture. Tap to enlarge.",
+  "previewEnlargedLabel": "Preview picture, enlarged",
+  "close": "Close",
   "continueGame": "Continue",
   "continueHint": "{size}x{size} · {moves, plural, =1{1 Move} other{{moves} Moves}} · {time}",
   "@continueHint": {

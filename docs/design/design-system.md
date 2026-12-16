@@ -143,6 +143,8 @@ Drawing rules:
 
 A small square in the shell's top-left corner with a 3 px `#E5533D` frame. The frame color is decorative: on the Yellow shell it reaches only 2.4:1, and nothing depends on it.
 
+Tapped, it opens enlarged: the largest square that fits, `thumb` radius, in a 6 px `card` frame, with a Close button above its top-right corner. Its backdrop is `#4A3626` at 80%, darker than the dialog `scrim`, so the picture stands out.
+
 ### 5.4 The Parking slot
 
 The Parking slot holds the Parked tile, the picture's top-right piece, like the real toy. The shell's lengths are fractions of its width. They live in the shell's own code, not in the tokens, because nothing else reads them.

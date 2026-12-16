@@ -93,7 +93,8 @@ The level tool picks seeds that pass step 3 first time, so Journey never reseeds
 
 - Undo: step back the last slide, unlimited. The move count still goes up, by the number of tiles in that slide.
 - Hint: the solver guides the next 5 slides, making each tile blink in turn as the player follows; the hint ends early if the player slides anything else. The number of slides per hint lives in a config file. Hints do not affect stars. Usage limits follow the Monetization section.
-- Press and hold the preview picture to see the original image enlarged.
+- Tap the preview picture to see the original image enlarged, as large as the screen allows, over a dimmed background. It closes with its Close button, a tap on the background or Back. The clock keeps running while it is open.
+- Until the player has opened the enlarged preview once, a tip under the preview points at it at the start of each Game except the First Game, and closes on the first Slide. The 5x5 tip goes first when both would show.
 - Option to show small numbers in each tile's corner, for beginners.
 
 **End of a game**

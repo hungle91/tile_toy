@@ -146,6 +146,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<ui.Image> testPicture(WidgetTester tester) async =>
+      (await tester.runAsync(() => createTestImage(width: 9, height: 9)))!;
+
+  Future<void> restartThroughPauseMenu(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restart'));
+    await tester.pumpAndSettle();
+  }
+
+  const previewTip = 'Tap the picture to see it large.';
+
+  Future<void> openPreview(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Preview picture. Tap to enlarge.'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('tapping the preview enlarges it until Close, the backdrop or '
+      'Back closes it', (tester) async {
+    await pumpApp(tester, picture: await testPicture(tester));
+    await tester.tap(find.text('3x3'));
+    await tester.pumpAndSettle();
+    final enlarged = find.bySemanticsLabel('Preview picture, enlarged');
+    expect(enlarged, findsNothing);
+
+    await openPreview(tester);
+    expect(enlarged, findsOneWidget);
+    expect(
+      tester.getSize(enlarged).width,
+      greaterThan(tester.view.physicalSize.width * 0.8),
+    );
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(enlarged, findsNothing);
+
+    await openPreview(tester);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(enlarged, findsNothing);
+
+    await openPreview(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(enlarged, findsNothing);
+    expect(find.byType(BoardView), findsOneWidget);
+    await leaveThroughPauseMenu(tester);
+  });
+
   testWidgets('an unfinished Game survives an app kill and continues from '
       'Home', (tester) async {
     final files = FakeFileStore();
@@ -559,6 +607,36 @@ void main() {
     const fiveByFive = 'Tip: solve the bottom row and the left column first.';
     const stuck = 'Stuck? Try the Hint button.';
 
+    testWidgets('the preview tip shows in each Game until the preview is '
+        'first opened, and closes on the first Slide', (tester) async {
+      final files = FakeFileStore();
+      await pumpApp(tester, files: files, picture: await testPicture(tester));
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      expect(find.text(previewTip), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text(previewTip),
+          matching: find.byType(IgnorePointer),
+        ),
+        findsWidgets,
+      );
+      await slideOnce(tester);
+      expect(find.text(previewTip), findsNothing);
+
+      await restartThroughPauseMenu(tester);
+      expect(find.text(previewTip), findsOneWidget);
+      await openPreview(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text(previewTip), findsNothing);
+      expect((await FileSaveService.load(files)).previewOpened, isTrue);
+
+      await restartThroughPauseMenu(tester);
+      expect(find.text(previewTip), findsNothing);
+      await leaveThroughPauseMenu(tester);
+    });
+
     testWidgets('the 5x5 tip shows on a 5x5 only and closes on the first '
         'Slide', (tester) async {
       await pumpApp(tester);
@@ -567,9 +645,11 @@ void main() {
       expect(find.text(fiveByFive), findsNothing);
       await leaveThroughPauseMenu(tester);
 
+      await pumpApp(tester, picture: await testPicture(tester));
       await tester.tap(find.text('5x5'));
       await tester.pumpAndSettle();
       expect(find.text(fiveByFive), findsOneWidget);
+      expect(find.text(previewTip), findsNothing);
       // It never takes a tap: the board still answers under it.
       expect(
         find.ancestor(
@@ -679,9 +759,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<ui.Image> testPicture(WidgetTester tester) async =>
-      (await tester.runAsync(() => createTestImage(width: 9, height: 9)))!;
-
   /// Where cell [index] of the board on screen is.
   Offset cellCenter(WidgetTester tester, int index) {
     final size = boardView(tester).board.size;
@@ -754,7 +831,12 @@ void main() {
       'a tip, no Hint and no way Home',
       (tester) async {
         final files = FakeFileStore();
-        await pumpApp(tester, files: files, firstGameDone: false);
+        await pumpApp(
+          tester,
+          files: files,
+          picture: await testPicture(tester),
+          firstGameDone: false,
+        );
         final save = await FileSaveService.load(files);
 
         expect(find.text('Toy Box'), findsNothing);
@@ -767,6 +849,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.textContaining('Hint'), findsNothing);
+        expect(find.text(previewTip), findsNothing);
 
         await tester.tap(find.byTooltip('Pause'));
         await tester.pump(const Duration(seconds: 1));
