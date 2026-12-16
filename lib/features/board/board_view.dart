@@ -586,15 +586,6 @@ class _BoardPainter extends CustomPainter {
         }
       } else {
         canvas.drawRect(rect, Paint()..color = ToyTokens.tileFace);
-        final number = TextPainter(
-          text: TextSpan(
-            text: '${tile + 1}',
-            style: AppText.title.copyWith(fontSize: cell * 0.4),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        number.paint(canvas, rect.center - number.size.center(Offset.zero));
-        number.dispose();
       }
       // A light top edge and a dark bottom edge give the tile depth.
       if (open > 0) {
