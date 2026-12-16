@@ -9,7 +9,9 @@ import 'core/feedback/game_feedback.dart';
 import 'core/feedback/platform_haptic_service.dart';
 import 'core/feedback/soloud_audio_service.dart';
 import 'core/images/puzzle_images.dart';
+import 'core/monetization/ads_service.dart';
 import 'core/monetization/full_version.dart';
+import 'core/monetization/google_ad_platform.dart';
 import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
@@ -46,6 +48,7 @@ Future<void> main() async {
     save: save,
     announce: () => showFullVersionToast(messengerKey),
   );
+  final ads = AdsService(platform: GoogleAdPlatform(), save: save);
   runApp(
     TileToyApp(
       save: save,
@@ -60,16 +63,18 @@ Future<void> main() async {
         ),
         save: save,
         fullVersion: fullVersion,
+        ads: ads,
         photoStore: photoStore,
         stages: stages,
         photos: ImagePickerPhotoSource(),
       ),
     ),
   );
-  // The toast host exists from the first frame on. The store check is not
-  // awaited: the store may be slow or offline.
+  // The toast host exists from the first frame on. The store check and the
+  // consent form are not awaited: both may be slow or offline.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     watcher.check();
     fullVersion.launch();
+    ads.start();
   });
 }

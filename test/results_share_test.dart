@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tile_toy/app/theme/theme.dart';
 import 'package:tile_toy/app/theme/tokens.dart';
+import 'package:tile_toy/core/monetization/ads_service.dart';
+import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:tile_toy/features/game/results_screen.dart';
 import 'package:tile_toy/features/share/share_card.dart';
@@ -13,8 +15,14 @@ import 'package:tile_toy/features/shell/shell_color.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
 
+import 'fake_ad_platform.dart';
+import 'fake_file_store.dart';
+
 void main() {
   late ui.Image picture;
+  late AdsService ads;
+
+  setUp(() async => ads = fakeAds(await FileSaveService.load(FakeFileStore())));
 
   Future<GameResult> result(
     WidgetTester tester, {
@@ -75,6 +83,7 @@ void main() {
       ResultsScreen(
         result: await result(tester),
         shareImage: (png, origin) async => (sent, from) = (png, origin),
+        ads: ads,
       ),
     );
 
@@ -106,6 +115,7 @@ void main() {
           calls++;
           return sheet.future;
         },
+        ads: ads,
       ),
     );
 
@@ -128,7 +138,11 @@ void main() {
 
     await pump(
       tester,
-      ResultsScreen(result: await result(tester), shareImage: failing),
+      ResultsScreen(
+        result: await result(tester),
+        shareImage: failing,
+        ads: ads,
+      ),
     );
 
     await tapShare(tester, () => failed);
@@ -143,6 +157,7 @@ void main() {
       ResultsScreen(
         result: await result(tester, firstGame: true),
         shareImage: (_, _) async {},
+        ads: ads,
       ),
     );
 

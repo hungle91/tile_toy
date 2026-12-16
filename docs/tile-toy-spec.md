@@ -310,11 +310,11 @@ Free with ads, plus a one-time Full Version purchase. No virtual currency, nothi
 
 **Ads**
 
-- Interstitials appear only after the Results screen, from the 4th game of a session onward, at most once every 3 minutes. Never during a game, never on the first day after install. A session lasts from the app coming to the foreground until it has stayed in the background for more than 30 minutes. Only solved games (Results shown) count toward the 4th game. The first day is the 24 hours after the first launch.
+- Interstitials appear only when the player leaves the Results screen (any way out but Share, the back gesture included), from the 4th solved game of a session onward. After that, the next one needs both 3 more solved games and 4 minutes since the last ad; a rewarded ad watched also restarts those 4 minutes. Never during a game, never on the first day after install. A session lasts from the app coming to the foreground until it has stayed in the background for more than 30 minutes. Only solved games (Results shown) count, in every mode except the First Game. The first day is the 24 hours after the first launch. An ad that is not ready is skipped: the player never waits for one. The numbers live in the app config, to tune after playtesting.
 - No banners, because banners break the feeling of holding a toy.
 - Rewarded ads, always started by the player: +3 hints, +1 own photo for the day, +1 streak freeze (while the player holds fewer than 2).
 - Consent uses Google UMP (GDPR) and ATT on iOS; without consent, serve non-personalized ads only.
-- The first launch only runs UMP's region check, with no UI. Regions that require consent (EEA, UK, Switzerland) see the UMP form right away; everyone else goes straight to the first game. The ATT prompt on iOS waits until just before the first ad. Firebase Analytics follows the UMP result; there is no separate consent screen.
+- The first launch only runs UMP's region check, with no UI. Regions that require consent (EEA, UK, Switzerland) see the UMP form right away; everyone else goes straight to the first game. The ATT prompt on iOS waits until the first interstitial is due and shows in its place, so the player is not interrupted twice; it counts as that ad. Firebase Analytics follows the UMP result; there is no separate consent screen.
 
 **Paid products**
 

@@ -734,6 +734,39 @@ void main() {
     expect(save.firstGameDone, isTrue);
   });
 
+  test('the first launch is kept from the first load on', () async {
+    final files = FakeFileStore();
+    var now = DateTime(2026, 12, 1, 9);
+    var save = await FileSaveService.load(files, now: () => now);
+    expect(save.firstLaunch, DateTime(2026, 12, 1, 9));
+
+    now = DateTime(2026, 12, 5);
+    save = await FileSaveService.load(files, now: () => now);
+    expect(save.firstLaunch, DateTime(2026, 12, 1, 9));
+  });
+
+  test('a save written before the first launch was kept starts it at the '
+      'next load', () async {
+    final files = FakeFileStore();
+    await FileSaveService.load(files, now: () => DateTime(2026, 12, 1));
+    final file = jsonDecode(files.files['save.json']!) as Map<String, dynamic>;
+    final data = jsonDecode(file['data'] as String) as Map<String, dynamic>
+      ..remove('firstLaunch');
+    final text = jsonEncode(data);
+    files.files['save.json'] = jsonEncode({
+      'version': 1,
+      'checksum': fnv1a32(text),
+      'data': text,
+    });
+
+    await FileSaveService.load(files, now: () => DateTime(2026, 12, 3));
+    final save = await FileSaveService.load(
+      files,
+      now: () => DateTime(2026, 12, 9),
+    );
+    expect(save.firstLaunch, DateTime(2026, 12, 3));
+  });
+
   test('the 5x5 tip is seen for good once marked', () async {
     final files = FakeFileStore();
     var save = await FileSaveService.load(files);

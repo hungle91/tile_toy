@@ -170,6 +170,10 @@ abstract interface class SaveService implements Listenable {
   bool get fiveByFiveTipSeen;
 
   Future<void> markFiveByFiveTipSeen();
+
+  /// When the app first ran on this device, or on the device whose save was
+  /// restored.
+  DateTime get firstLaunch;
 }
 
 /// The Hints used on one calendar day, written as yyyy-mm-dd.
@@ -193,6 +197,7 @@ typedef _SaveData = ({
   bool fullVersion,
   bool firstGameDone,
   bool fiveByFiveTipSeen,
+  DateTime? firstLaunch,
 });
 
 /// Keeps the save as one JSON file with a version and a checksum, next to a
@@ -212,7 +217,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _unannouncedShells = data.unannouncedShells,
       _fullVersion = data.fullVersion,
       _firstGameDone = data.firstGameDone,
-      _fiveByFiveTipSeen = data.fiveByFiveTipSeen;
+      _fiveByFiveTipSeen = data.fiveByFiveTipSeen,
+      firstLaunch = data.firstLaunch ?? _now();
 
   static const version = 1;
   static const _main = 'save.json';
@@ -253,12 +259,16 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             fullVersion: false,
             firstGameDone: false,
             fiveByFiveTipSeen: false,
+            firstLaunch: null,
           ),
       main == null ? null : text,
       now,
     );
     // The first run marks today, so the next Monday adds a Streak freeze.
-    if (save._streak.checked == null) await save._changed();
+    // Older saves also get their first launch written.
+    if (save._streak.checked == null || data?.firstLaunch == null) {
+      await save._changed();
+    }
     return save;
   }
 
@@ -287,6 +297,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   bool _fullVersion;
   bool _firstGameDone;
   bool _fiveByFiveTipSeen;
+
+  @override
+  final DateTime firstLaunch;
 
   /// The text of the save file when it is known to be good.
   String? _lastGood;
@@ -605,6 +618,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       'fullVersion': _fullVersion,
       'firstGameDone': _firstGameDone,
       'fiveByFiveTipSeen': _fiveByFiveTipSeen,
+      'firstLaunch': firstLaunch.toIso8601String(),
     });
     final text = jsonEncode({
       'version': version,
@@ -740,6 +754,11 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         fullVersion: decoded['fullVersion'] == true,
         firstGameDone: decoded['firstGameDone'] == true,
         fiveByFiveTipSeen: decoded['fiveByFiveTipSeen'] == true,
+        // Saves from before it was kept start it at this load.
+        firstLaunch: switch (decoded['firstLaunch']) {
+          final String text => DateTime.tryParse(text),
+          _ => null,
+        },
       );
     } on FormatException {
       return null;
