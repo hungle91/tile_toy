@@ -47,8 +47,21 @@ class AdsService {
 
   Future<void> showPrivacyOptions() => platform.showPrivacyOptions();
 
-  /// Whether an offer of a rewarded ad can be taken now.
-  ValueListenable<bool> get rewardedReady => platform.rewardedReady;
+  /// Whether an offer of a rewarded ad can be taken now: one is loaded, and
+  /// the device is online. A loaded ad would still play offline.
+  ValueListenable<bool> get rewardedReady => _offerReady;
+
+  late final ValueNotifier<bool> _offerReady = _watchOffer();
+
+  ValueNotifier<bool> _watchOffer() {
+    final ready = ValueNotifier(false);
+    void update() =>
+        ready.value = platform.rewardedReady.value && platform.online.value;
+    Listenable.merge([platform.rewardedReady, platform.online])
+        .addListener(update);
+    update();
+    return ready;
+  }
 
   /// Loads a rewarded ad for an offer, now or once consent allows ads.
   void loadRewarded() {

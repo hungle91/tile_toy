@@ -1791,6 +1791,20 @@ void main() {
       expect(find.text('+1 freeze'), findsNothing);
     });
 
+    testWidgets('going offline takes a loaded offer away', (tester) async {
+      final platform = FakeAdPlatform();
+      await pumpApp(tester, adPlatform: platform);
+      await openDaily(tester);
+      expect(find.text('+1 freeze'), findsOneWidget);
+
+      platform.online.value = false;
+      await tester.pump();
+      expect(find.text('+1 freeze'), findsNothing);
+      platform.online.value = true;
+      await tester.pump();
+      expect(find.text('+1 freeze'), findsOneWidget);
+    });
+
     testWidgets('a failed load is tried again when the tab is '
         'opened', (tester) async {
       final platform = FakeAdPlatform()..rewardedFills = false;

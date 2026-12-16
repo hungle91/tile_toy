@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -58,6 +59,22 @@ class GoogleAdPlatform implements AdPlatform {
 
   @override
   final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
+
+  @override
+  late final ValueNotifier<bool> online = _watchNetwork();
+
+  /// Online until the device says otherwise, so a failing check hides
+  /// nothing.
+  static ValueNotifier<bool> _watchNetwork() {
+    final online = ValueNotifier(true);
+    void update(List<ConnectivityResult> results) =>
+        online.value = !results.contains(ConnectivityResult.none);
+    void failed(Object error) => debugPrint('Network check failed: $error');
+    final connectivity = Connectivity();
+    connectivity.onConnectivityChanged.listen(update, onError: failed);
+    connectivity.checkConnectivity().then(update, onError: failed);
+    return online;
+  }
 
   @override
   Future<bool> gatherConsent() async {

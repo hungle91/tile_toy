@@ -35,6 +35,9 @@ class FakeAdPlatform implements AdPlatform {
   final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
 
   @override
+  final ValueNotifier<bool> online = ValueNotifier(true);
+
+  @override
   Future<bool> gatherConsent() async => consent;
 
   @override

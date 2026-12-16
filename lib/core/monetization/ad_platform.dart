@@ -28,6 +28,10 @@ abstract interface class AdPlatform {
   /// Throws away the loaded interstitial.
   void dropInterstitial();
 
+  /// Whether the device has a network connection. It says nothing about
+  /// whether the Internet answers.
+  ValueListenable<bool> get online;
+
   /// Whether a rewarded ad is loaded and can be shown.
   ValueListenable<bool> get rewardedReady;
 

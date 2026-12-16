@@ -151,6 +151,16 @@ void main() {
       expect(platform.shown, 1);
     });
 
+    test('offline, a loaded one is not offered until the network is '
+        'back', () async {
+      await ads.start();
+      ads.loadRewarded();
+      platform.online.value = false;
+      expect(ads.rewardedReady.value, isFalse);
+      platform.online.value = true;
+      expect(ads.rewardedReady.value, isTrue);
+    });
+
     test('the Full Version still loads them, for Streak freezes', () async {
       await save.grantFullVersion();
       await ads.start();
