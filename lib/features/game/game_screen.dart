@@ -315,6 +315,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     unawaited(widget.save.markPreviewOpened());
     await showDialog<void>(
       context: context,
+      barrierColor: ToyTokens.previewEnlargedScrim,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s4),
@@ -342,11 +343,23 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         child: Semantics(
                           image: true,
                           label: l10n.previewEnlargedLabel,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.thumb,
+                          child: Container(
+                            padding: const EdgeInsets.all(
+                              ToyTokens.previewEnlargedFrameWidth,
                             ),
-                            child: RawImage(image: image, fit: BoxFit.cover),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.thumb +
+                                    ToyTokens.previewEnlargedFrameWidth,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.thumb,
+                              ),
+                              child: RawImage(image: image, fit: BoxFit.cover),
+                            ),
                           ),
                         ),
                       ),
