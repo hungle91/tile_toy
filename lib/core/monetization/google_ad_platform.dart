@@ -13,19 +13,51 @@ import 'ad_platform.dart';
 class GoogleAdPlatform implements AdPlatform {
   /// Dev and debug builds always use Google's test ad units.
   GoogleAdPlatform()
-    : _interstitialUnit = !kReleaseMode || appFlavor == 'dev'
-          ? (defaultTargetPlatform == TargetPlatform.iOS
-                ? 'ca-app-pub-3940256099942544/4411468910'
-                : 'ca-app-pub-3940256099942544/1033173712')
-          : (defaultTargetPlatform == TargetPlatform.iOS
-                ? 'ca-app-pub-6788084596628041/4927089586'
-                : 'ca-app-pub-6788084596628041/7457050005');
+    : _interstitialUnit = _unit(
+        test: (
+          'ca-app-pub-3940256099942544/1033173712',
+          'ca-app-pub-3940256099942544/4411468910',
+        ),
+        live: (
+          'ca-app-pub-6788084596628041/7457050005',
+          'ca-app-pub-6788084596628041/4927089586',
+        ),
+      ),
+      _rewardedUnit = _unit(
+        test: (
+          'ca-app-pub-3940256099942544/5224354917',
+          'ca-app-pub-3940256099942544/1712485313',
+        ),
+        live: (
+          'ca-app-pub-6788084596628041/5760824950',
+          'ca-app-pub-6788084596628041/7840881746',
+        ),
+      );
+
+  /// The unit for this build and platform, from (Android, iOS) pairs.
+  static String _unit({
+    required (String, String) test,
+    required (String, String) live,
+  }) {
+    final (android, ios) = !kReleaseMode || appFlavor == 'dev' ? test : live;
+    return defaultTargetPlatform == TargetPlatform.iOS ? ios : android;
+  }
+
+  /// A loaded ad expires after an hour.
+  static const _adLifetime = Duration(hours: 1);
 
   final String _interstitialUnit;
+  final String _rewardedUnit;
   Future<void>? _initialized;
   InterstitialAd? _interstitial;
   bool _loading = false;
   bool _wanted = false;
+  RewardedAd? _rewarded;
+  Timer? _rewardedExpiry;
+  bool _loadingRewarded = false;
+
+  @override
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
 
   @override
   Future<bool> gatherConsent() async {
@@ -73,9 +105,8 @@ class GoogleAdPlatform implements AdPlatform {
     _wanted = true;
     if (_interstitial != null || _loading) return;
     _loading = true;
-    _initialized ??= MobileAds.instance.initialize();
-    _initialized!.then(
-      (_) => InterstitialAd.load(
+    _whenStarted(
+      () => InterstitialAd.load(
         adUnitId: _interstitialUnit,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
@@ -93,8 +124,20 @@ class GoogleAdPlatform implements AdPlatform {
           },
         ),
       ),
+      failed: () => _loading = false,
+    );
+  }
+
+  /// Runs [load] once the SDK has started.
+  void _whenStarted(
+    Future<void> Function() load, {
+    required VoidCallback failed,
+  }) {
+    _initialized ??= MobileAds.instance.initialize();
+    _initialized!.then(
+      (_) => load(),
       onError: (Object error) {
-        _loading = false;
+        failed();
         // The next load starts the SDK again.
         _initialized = null;
         debugPrint('Ads failed to start: $error');
@@ -108,25 +151,79 @@ class GoogleAdPlatform implements AdPlatform {
     if (ad == null) return false;
     _interstitial = null;
     final closed = Completer<bool>();
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        closed.complete(true);
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        debugPrint('Interstitial failed to show: ${error.message}');
-        ad.dispose();
-        closed.complete(false);
-      },
-    );
+    ad.fullScreenContentCallback = _closing('Interstitial', closed);
     await ad.show();
     return closed.future;
   }
+
+  /// Disposes a full-screen ad once it is gone, completing [closed] with
+  /// whether it was on screen.
+  FullScreenContentCallback<T> _closing<T extends AdWithoutView>(
+    String kind,
+    Completer<bool> closed,
+  ) => FullScreenContentCallback(
+    onAdDismissedFullScreenContent: (ad) {
+      ad.dispose();
+      closed.complete(true);
+    },
+    onAdFailedToShowFullScreenContent: (ad, error) {
+      debugPrint('$kind failed to show: ${error.message}');
+      ad.dispose();
+      closed.complete(false);
+    },
+  );
 
   @override
   void dropInterstitial() {
     _wanted = false;
     _interstitial?.dispose();
     _interstitial = null;
+  }
+
+  @override
+  void loadRewarded() {
+    if (_rewarded != null || _loadingRewarded) return;
+    _loadingRewarded = true;
+    _whenStarted(
+      () => RewardedAd.load(
+        adUnitId: _rewardedUnit,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            _loadingRewarded = false;
+            _rewarded = ad;
+            _rewardedExpiry = Timer(_adLifetime, () {
+              _takeRewarded()?.dispose();
+              loadRewarded();
+            });
+            rewardedReady.value = true;
+          },
+          onAdFailedToLoad: (error) {
+            _loadingRewarded = false;
+            debugPrint('Rewarded ad failed to load: ${error.message}');
+          },
+        ),
+      ),
+      failed: () => _loadingRewarded = false,
+    );
+  }
+
+  @override
+  Future<bool> showRewarded(VoidCallback onReward) async {
+    final ad = _takeRewarded();
+    if (ad == null) return false;
+    final closed = Completer<bool>();
+    ad.fullScreenContentCallback = _closing('Rewarded ad', closed);
+    await ad.show(onUserEarnedReward: (_, _) => onReward());
+    return closed.future;
+  }
+
+  /// Hands over the loaded rewarded ad, leaving none ready.
+  RewardedAd? _takeRewarded() {
+    final ad = _rewarded;
+    _rewarded = null;
+    _rewardedExpiry?.cancel();
+    rewardedReady.value = false;
+    return ad;
   }
 }

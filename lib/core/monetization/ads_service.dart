@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../progress/save_service.dart';
 import 'ad_pacing.dart';
 import 'ad_platform.dart';
 
-/// Consent and interstitials, by the rules in the spec's Monetization
+/// Consent, interstitials and rewarded ads, by the rules in the spec's Monetization
 /// section. It lives as long as the app.
 class AdsService {
   AdsService({
@@ -20,6 +21,7 @@ class AdsService {
   final AdSession _session;
   AppLifecycleListener? _lifecycle;
   bool _canRequestAds = false;
+  bool _rewardedWanted = false;
 
   /// Whether Settings offers the consent form again.
   final privacyOptionsRequired = ValueNotifier(false);
@@ -39,9 +41,38 @@ class AdsService {
       debugPrint('Consent failed: $error');
     }
     _load();
+    // One asked for while consent was still unknown.
+    if (_canRequestAds && _rewardedWanted) platform.loadRewarded();
   }
 
   Future<void> showPrivacyOptions() => platform.showPrivacyOptions();
+
+  /// Whether an offer of a rewarded ad can be taken now.
+  ValueListenable<bool> get rewardedReady => platform.rewardedReady;
+
+  /// Loads a rewarded ad for an offer, now or once consent allows ads.
+  void loadRewarded() {
+    _rewardedWanted = true;
+    if (_canRequestAds) platform.loadRewarded();
+  }
+
+  /// Shows the rewarded ad the player asked for. [onReward] runs as soon as
+  /// the ad reports completion; true when it did. Never throws.
+  Future<bool> showRewarded(VoidCallback onReward) async {
+    var rewarded = false;
+    try {
+      final shown = await platform.showRewarded(() {
+        rewarded = true;
+        onReward();
+      });
+      if (shown) _session.rewardedShown();
+    } on Exception catch (error) {
+      debugPrint('Rewarded ad failed: $error');
+    }
+    // The next offer finds one ready, and a failed load is tried again.
+    loadRewarded();
+    return rewarded;
+  }
 
   /// Counts a Game whose Results showed. The First Game does not count.
   void gameSolved() => _session.gameSolved();

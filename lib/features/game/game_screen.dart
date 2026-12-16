@@ -8,6 +8,8 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../../app/theme/tokens.dart';
 import '../../core/config.dart';
 import '../../core/feedback/game_feedback.dart';
+import '../../core/monetization/ads_service.dart';
+import '../../core/monetization/reward_offer.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
@@ -31,6 +33,7 @@ class GameScreen extends StatefulWidget {
     required this.mode,
     required this.game,
     required this.save,
+    required this.ads,
     required this.picture,
     this.level,
     this.dailyDate,
@@ -47,6 +50,7 @@ class GameScreen extends StatefulWidget {
   /// The Game to play, new or restored.
   final Game game;
   final SaveService save;
+  final AdsService ads;
   final Future<ui.Image> picture;
 
   /// The Level this Game plays, in Journey.
@@ -115,7 +119,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   );
   ui.Image? _image;
   bool _previewHeld = false;
-  bool _menuOpen = false;
+  bool _dialogOpen = false;
   bool _recorded = false;
   Timer? _winFeedback;
   bool _leaving = false;
@@ -158,7 +162,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
       _controller.pause();
-    } else if (!_menuOpen) {
+    } else if (!_dialogOpen) {
       _controller.resume();
     }
   }
@@ -214,9 +218,25 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (await _controller.hint()) await widget.save.useHint();
   }
 
+  /// Offers an ad for more Hints; the clock stands still meanwhile.
+  Future<void> _offerHints() async {
+    final l10n = AppLocalizations.of(context)!;
+    _dialogOpen = true;
+    _controller.pause();
+    await showRewardDialog(
+      context,
+      widget.ads,
+      offer: l10n.hintOfferBody(AppConfig.rewardedHints),
+      thanks: l10n.hintsRewarded(AppConfig.rewardedHints),
+      grant: widget.save.grantHints,
+    );
+    _dialogOpen = false;
+    if (mounted) _controller.resume();
+  }
+
   Future<void> _openPauseMenu() async {
     final l10n = AppLocalizations.of(context)!;
-    _menuOpen = true;
+    _dialogOpen = true;
     _controller.pause();
     final choice = await showDialog<_PauseChoice>(
       context: context,
@@ -256,7 +276,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
       ),
     );
-    _menuOpen = false;
+    _dialogOpen = false;
     if (!mounted) return;
     switch (choice) {
       case _PauseChoice.restart:
@@ -279,212 +299,234 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([_controller, widget.save]),
-          builder: (context, _) {
-            final settings = widget.save.settings;
-            final toy = CompositedTransformTarget(
-              link: _toyLink,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppLayout.contentMaxWidth,
-                  ),
-                  child: ToyShell(
-                    color: settings.shellColor,
-                    size: _controller.game.size,
-                    scratches: settings.scratches,
-                    preview: Semantics(
-                      image: true,
-                      label: l10n.previewLabel,
-                      child: GestureDetector(
-                        onLongPressStart: (_) =>
-                            setState(() => _previewHeld = true),
-                        onLongPressEnd: (_) =>
-                            setState(() => _previewHeld = false),
-                        onLongPressCancel: () =>
-                            setState(() => _previewHeld = false),
-                        child: RawImage(image: _image, fit: BoxFit.cover),
-                      ),
+          builder: (context, _) => RewardOffer(
+            ads: widget.ads,
+            eligible:
+                !_firstGame &&
+                widget.save.hintsLeft == 0 &&
+                !_controller.isSolved,
+            builder: (context, offerReady) {
+              final settings = widget.save.settings;
+              final toy = CompositedTransformTarget(
+                link: _toyLink,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppLayout.contentMaxWidth,
                     ),
-                    board: BoardView(
-                      board: _controller.board,
-                      image: _image,
-                      solved: _controller.isSolved,
-                      jitterSeed: _controller.game.seed,
-                      onSlide: _slide,
-                      tileNumbers: settings.tileNumbers,
-                      hintCell: _controller.hintCell,
-                      pointerCell: _controller.pointerCell,
-                      onStuck: widget.feedback.stuck,
-                      onBounce: widget.feedback.bounced,
-                      semanticLabel: l10n.boardLabel,
+                    child: ToyShell(
+                      color: settings.shellColor,
+                      size: _controller.game.size,
+                      scratches: settings.scratches,
+                      preview: Semantics(
+                        image: true,
+                        label: l10n.previewLabel,
+                        child: GestureDetector(
+                          onLongPressStart: (_) =>
+                              setState(() => _previewHeld = true),
+                          onLongPressEnd: (_) =>
+                              setState(() => _previewHeld = false),
+                          onLongPressCancel: () =>
+                              setState(() => _previewHeld = false),
+                          child: RawImage(image: _image, fit: BoxFit.cover),
+                        ),
+                      ),
+                      board: BoardView(
+                        board: _controller.board,
+                        image: _image,
+                        solved: _controller.isSolved,
+                        jitterSeed: _controller.game.seed,
+                        onSlide: _slide,
+                        tileNumbers: settings.tileNumbers,
+                        hintCell: _controller.hintCell,
+                        pointerCell: _controller.pointerCell,
+                        onStuck: widget.feedback.stuck,
+                        onBounce: widget.feedback.bounced,
+                        semanticLabel: l10n.boardLabel,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-            final moves = Counter(
-              icon: Icons.swipe_rounded,
-              label: l10n.moves,
-              value: '${_controller.moves}',
-            );
-            final time = Counter(
-              icon: Icons.timer_rounded,
-              label: l10n.time,
-              value: formatElapsed(_controller.elapsed),
-            );
-            final pause = AppIconButton(
-              icon: const Icon(Icons.pause_rounded),
-              label: l10n.pause,
-              onPressed: _controller.isSolved ? null : _openPauseMenu,
-            );
-            final undo = RaisedButton(
-              label: l10n.undo,
-              icon: const ArtIcon(Art.undo, size: AppSize.iconArtSmall),
-              onPressed: _controller.canUndo ? _controller.undo : null,
-            );
-            final hintsLeft = widget.save.hintsLeft;
-            // The Pointer already shows the way in the First Game.
-            final hintAvailable = hintsLeft != 0 && _controller.canHint;
-            final hint = _firstGame
-                ? null
-                : CompositedTransformTarget(
-                    link: _hintLink,
-                    child: RaisedButton(
-                      label: hintsLeft == null
-                          ? l10n.hintUnlimited
-                          : l10n.hint(hintsLeft),
-                      icon: const ArtIcon(Art.hint, size: AppSize.iconArtSmall),
-                      onPressed: hintAvailable ? _startHint : null,
-                    ),
-                  );
-            // Floating tips: they never move the board and never take a tap.
-            final floatingTip = switch ((
-              _fiveTipOpen,
-              !_firstGame && _controller.stuck && hintAvailable,
-            )) {
-              (true, _) => (
-                link: _toyLink,
-                edge: Alignment.topCenter,
-                anchor: Alignment.topCenter,
-                gap: Offset.zero,
-                text: l10n.fiveByFiveTip,
-              ),
-              (_, true) => (
-                link: _hintLink,
-                // The Hint button sits at the right edge of the screen.
-                edge: Alignment.topRight,
-                anchor: Alignment.bottomRight,
-                gap: const Offset(0, -AppSpace.s2),
-                text: l10n.stuckTip,
-              ),
-              _ => null,
-            };
-            final tip = _firstGame && _controller.moves == 0
-                ? TipBubble(text: l10n.firstGameTip)
-                : null;
-
-            return Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(AppSpace.s4),
-                  child: wide
-                      ? Row(
-                          spacing: AppSpace.s6,
-                          children: [
-                            Expanded(child: toy),
-                            SizedBox(
-                              width: 220,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: AppSpace.s4,
-                                children: [
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: pause,
-                                  ),
-                                  ?tip,
-                                  moves,
-                                  time,
-                                  undo,
-                                  ?hint,
-                                ],
+              );
+              final moves = Counter(
+                icon: Icons.swipe_rounded,
+                label: l10n.moves,
+                value: '${_controller.moves}',
+              );
+              final time = Counter(
+                icon: Icons.timer_rounded,
+                label: l10n.time,
+                value: formatElapsed(_controller.elapsed),
+              );
+              final pause = AppIconButton(
+                icon: const Icon(Icons.pause_rounded),
+                label: l10n.pause,
+                onPressed: _controller.isSolved ? null : _openPauseMenu,
+              );
+              final undo = RaisedButton(
+                label: l10n.undo,
+                icon: const ArtIcon(Art.undo, size: AppSize.iconArtSmall),
+                onPressed: _controller.canUndo ? _controller.undo : null,
+              );
+              final hintsLeft = widget.save.hintsLeft;
+              // The Pointer already shows the way in the First Game.
+              final hintAvailable = hintsLeft != 0 && _controller.canHint;
+              final hint = _firstGame
+                  ? null
+                  : CompositedTransformTarget(
+                      link: _hintLink,
+                      child: RaisedButton(
+                        label: offerReady
+                            ? l10n.hintOffer(AppConfig.rewardedHints)
+                            : hintsLeft == null
+                            ? l10n.hintUnlimited
+                            : l10n.hint(hintsLeft),
+                        icon: offerReady
+                            ? const Icon(Icons.ondemand_video_rounded)
+                            : const ArtIcon(
+                                Art.hint,
+                                size: AppSize.iconArtSmall,
                               ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          spacing: AppSpace.s4,
-                          children: [
-                            Row(
-                              spacing: AppSpace.s2,
-                              children: [
-                                // Scaled down when many Moves or a long
-                                // time do not fit a narrow phone.
-                                Expanded(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: Row(
-                                      spacing: AppSpace.s2,
-                                      children: [moves, time],
+                        onPressed: offerReady
+                            ? _offerHints
+                            : hintAvailable
+                            ? _startHint
+                            : null,
+                      ),
+                    );
+              // Floating tips: they never move the board and never take a tap.
+              final floatingTip = switch ((
+                _fiveTipOpen,
+                !_firstGame &&
+                    _controller.stuck &&
+                    (hintAvailable || offerReady),
+              )) {
+                (true, _) => (
+                  link: _toyLink,
+                  edge: Alignment.topCenter,
+                  anchor: Alignment.topCenter,
+                  gap: Offset.zero,
+                  text: l10n.fiveByFiveTip,
+                ),
+                (_, true) => (
+                  link: _hintLink,
+                  // The Hint button sits at the right edge of the screen.
+                  edge: Alignment.topRight,
+                  anchor: Alignment.bottomRight,
+                  gap: const Offset(0, -AppSpace.s2),
+                  text: l10n.stuckTip,
+                ),
+                _ => null,
+              };
+              final tip = _firstGame && _controller.moves == 0
+                  ? TipBubble(text: l10n.firstGameTip)
+                  : null;
+
+              return Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpace.s4),
+                    child: wide
+                        ? Row(
+                            spacing: AppSpace.s6,
+                            children: [
+                              Expanded(child: toy),
+                              SizedBox(
+                                width: 220,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: AppSpace.s4,
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: pause,
+                                    ),
+                                    ?tip,
+                                    moves,
+                                    time,
+                                    undo,
+                                    ?hint,
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            spacing: AppSpace.s4,
+                            children: [
+                              Row(
+                                spacing: AppSpace.s2,
+                                children: [
+                                  // Scaled down when many Moves or a long
+                                  // time do not fit a narrow phone.
+                                  Expanded(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: Row(
+                                        spacing: AppSpace.s2,
+                                        children: [moves, time],
+                                      ),
                                     ),
                                   ),
-                                ),
-                                pause,
-                              ],
-                            ),
-                            ?tip,
-                            Expanded(child: toy),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              spacing: AppSpace.s3,
-                              children: [
-                                Flexible(child: undo),
-                                if (hint != null) Flexible(child: hint),
-                              ],
-                            ),
-                          ],
-                        ),
-                ),
-                if (floatingTip case final floating?)
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    child: IgnorePointer(
-                      child: CompositedTransformFollower(
-                        link: floating.link,
-                        targetAnchor: floating.edge,
-                        followerAnchor: floating.anchor,
-                        offset: floating.gap,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: AppLayout.tipMaxWidth,
+                                  pause,
+                                ],
+                              ),
+                              ?tip,
+                              Expanded(child: toy),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: AppSpace.s3,
+                                children: [
+                                  Flexible(child: undo),
+                                  if (hint != null) Flexible(child: hint),
+                                ],
+                              ),
+                            ],
                           ),
-                          child: TipBubble(text: floating.text),
+                  ),
+                  if (floatingTip case final floating?)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      child: IgnorePointer(
+                        child: CompositedTransformFollower(
+                          link: floating.link,
+                          targetAnchor: floating.edge,
+                          followerAnchor: floating.anchor,
+                          offset: floating.gap,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppLayout.tipMaxWidth,
+                            ),
+                            child: TipBubble(text: floating.text),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                // The preview, enlarged while it is held.
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: _previewHeld ? 1 : 0,
-                      duration: AppMotion.fade,
-                      curve: AppMotion.fadeCurve,
-                      child: ColoredBox(
-                        color: AppColors.scrim,
-                        child: Center(
-                          child: FractionallySizedBox(
-                            widthFactor: 0.8,
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.thumb,
+                  // The preview, enlarged while it is held.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _previewHeld ? 1 : 0,
+                        duration: AppMotion.fade,
+                        curve: AppMotion.fadeCurve,
+                        child: ColoredBox(
+                          color: AppColors.scrim,
+                          child: Center(
+                            child: FractionallySizedBox(
+                              widthFactor: 0.8,
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.thumb,
+                                  ),
+                                  child: RawImage(image: _image),
                                 ),
-                                child: RawImage(image: _image),
                               ),
                             ),
                           ),
@@ -492,10 +534,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

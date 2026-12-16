@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/monetization/ads_service.dart';
+import '../../core/monetization/reward_offer.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
@@ -19,11 +21,13 @@ class PhotosScreen extends StatefulWidget {
     required this.source,
     required this.save,
     required this.store,
+    required this.ads,
   });
 
   final PhotoSource source;
   final SaveService save;
   final PhotoStore store;
+  final AdsService ads;
 
   @override
   State<PhotosScreen> createState() => _PhotosScreenState();
@@ -59,6 +63,17 @@ class _PhotosScreenState extends State<PhotosScreen> {
       ),
     );
     if (photo != null && mounted) await _import(photo);
+  }
+
+  Future<void> _offerPhoto() {
+    final l10n = AppLocalizations.of(context)!;
+    return showRewardDialog(
+      context,
+      widget.ads,
+      offer: l10n.photoOfferBody,
+      thanks: l10n.photoRewarded,
+      grant: widget.save.grantPhoto,
+    );
   }
 
   Future<void> _import(Future<ui.Image?> Function() photo) async {
@@ -125,11 +140,25 @@ class _PhotosScreenState extends State<PhotosScreen> {
                           const SizedBox(height: AppSpace.s1),
                           Text(l10n.photosHint, style: AppText.caption),
                           const SizedBox(height: AppSpace.s4),
-                          RaisedButton(
-                            label: l10n.addPhoto,
-                            icon: const Icon(Icons.add_photo_alternate_rounded),
-                            variant: RaisedButtonVariant.primary,
-                            onPressed: _busy || full ? null : _add,
+                          RewardOffer(
+                            ads: widget.ads,
+                            eligible: full,
+                            builder: (context, offerReady) => RaisedButton(
+                              label: offerReady
+                                  ? l10n.photoOffer
+                                  : l10n.addPhoto,
+                              icon: Icon(
+                                offerReady
+                                    ? Icons.ondemand_video_rounded
+                                    : Icons.add_photo_alternate_rounded,
+                              ),
+                              variant: RaisedButtonVariant.primary,
+                              onPressed: offerReady
+                                  ? _offerPhoto
+                                  : _busy || full
+                                  ? null
+                                  : _add,
+                            ),
                           ),
                           if (message != null) ...[
                             const SizedBox(height: AppSpace.s3),

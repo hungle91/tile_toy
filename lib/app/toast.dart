@@ -20,6 +20,11 @@ bool _showToast(
 ) {
   final messenger = key.currentState;
   if (messenger == null) return false;
+  showToast(messenger, text(AppLocalizations.of(messenger.context)!));
+  return true;
+}
+
+void showToast(ScaffoldMessengerState messenger, String text) {
   messenger.showSnackBar(
     SnackBar(
       behavior: SnackBarBehavior.floating,
@@ -27,11 +32,10 @@ bool _showToast(
       shape: const StadiumBorder(),
       duration: const Duration(seconds: 3),
       content: Text(
-        text(AppLocalizations.of(messenger.context)!),
+        text,
         style: AppText.label.copyWith(color: AppColors.card),
         textAlign: TextAlign.center,
       ),
     ),
   );
-  return true;
 }

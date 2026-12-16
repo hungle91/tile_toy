@@ -78,6 +78,41 @@
   "@hintUnlimited": {
     "description": "The Hint button with the Full Version, which has no daily allowance."
   },
+  "hintOffer": "+{count} Hints",
+  "@hintOffer": {
+    "description": "The Hint button with no Hint left, which offers a rewarded ad.",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "photoOffer": "+1 photo",
+  "@photoOffer": {
+    "description": "The Add photo button at the daily limit, which offers a rewarded ad."
+  },
+  "freezeOffer": "+1 freeze",
+  "@freezeOffer": {
+    "description": "The Daily tab button that offers a rewarded ad for a Streak freeze."
+  },
+  "rewardTitle": "Watch an ad?",
+  "hintOfferBody": "Watch a short ad to get {count} more Hints today.",
+  "@hintOfferBody": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "photoOfferBody": "Watch a short ad to add one more photo today.",
+  "freezeOfferBody": "Watch a short ad to get a Streak freeze.",
+  "watchAd": "Watch ad",
+  "notNow": "Not now",
+  "hintsRewarded": "You got {count} more Hints.",
+  "@hintsRewarded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "photoRewarded": "You can add one more photo today.",
+  "freezeRewarded": "You got a Streak freeze.",
+  "noReward": "Ad not finished: no reward.",
   "firstGameTip": "Tap the tile the hand points at to slide it.",
   "@firstGameTip": {
     "description": "The tip bubble of the First Game, until the first Slide."

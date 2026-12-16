@@ -42,6 +42,9 @@ abstract final class AppConfig {
   /// The free allowance of Hints per calendar day.
   static const freeHintsPerDay = 3;
 
+  /// The Hints one rewarded ad adds to today's allowance.
+  static const rewardedHints = 3;
+
   /// The free allowance of new Photos in My Collection per calendar day.
   static const freePhotosPerDay = 1;
 

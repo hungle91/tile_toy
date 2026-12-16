@@ -78,12 +78,16 @@ void main() {
     Size size = const Size(390, 844),
     bool firstGameDone = true,
     Duration stuckAfter = AppConfig.stuckAfter,
+    // With one, consent is given and rewarded ads load.
+    FakeAdPlatform? adPlatform,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final save = await FileSaveService.load(files ?? FakeFileStore(), now: now);
     if (firstGameDone) await save.finishFirstGame();
+    final ads = fakeAds(save, adPlatform);
+    if (adPlatform != null) await ads.start();
     await tester.pumpWidget(
       TileToyApp(
         // A new key each time: a new launch of the app.
@@ -97,7 +101,7 @@ void main() {
           feedback: fakeFeedback(save, audio: audio, haptics: haptics),
           save: save,
           fullVersion: fakeFullVersion(save),
-          ads: fakeAds(save),
+          ads: ads,
           photoStore: photoStore ?? FakePhotoStore(),
           stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test
@@ -1669,5 +1673,134 @@ void main() {
     expect(formatElapsed(Duration.zero), '0:00');
     expect(formatElapsed(const Duration(seconds: 75)), '1:15');
     expect(formatElapsed(const Duration(minutes: 12, seconds: 5)), '12:05');
+  });
+
+  group('rewarded offers', () {
+    Future<FakeFileStore> noHintsLeft() async {
+      final files = FakeFileStore();
+      final seed = await FileSaveService.load(files);
+      for (var n = 0; n < AppConfig.freeHintsPerDay; n++) {
+        await seed.useHint();
+      }
+      return files;
+    }
+
+    Future<void> watchAd(WidgetTester tester, String offer) async {
+      await tester.tap(find.text(offer));
+      await tester.pumpAndSettle();
+      expect(find.text('Watch an ad?'), findsOneWidget);
+      await tester.tap(find.text('Watch ad'));
+      await tester.pumpAndSettle();
+    }
+
+    const noReward = 'Ad not finished: no reward.';
+
+    testWidgets('at 0 Hints the Hint button offers an ad for 3 '
+        'more', (tester) async {
+      final platform = FakeAdPlatform();
+      await pumpApp(tester, files: await noHintsLeft(), adPlatform: platform);
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      expect(platform.rewardedShows, 0);
+
+      await tester.tap(find.text('+3 Hints'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(platform.rewardedShows, 0);
+
+      await watchAd(tester, '+3 Hints');
+      expect(platform.rewardedShows, 1);
+      expect(find.text('You got 3 more Hints.'), findsOneWidget);
+      expect(hintButton(tester, 3).onPressed, isNotNull);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    testWidgets('a skipped ad grants nothing and says so', (tester) async {
+      final platform = FakeAdPlatform()..watched = false;
+      await pumpApp(tester, files: await noHintsLeft(), adPlatform: platform);
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      await watchAd(tester, '+3 Hints');
+      expect(find.text(noReward), findsOneWidget);
+      expect(find.text('+3 Hints'), findsOneWidget);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    testWidgets('without a loaded ad the Hint button at 0 stays '
+        'disabled', (tester) async {
+      final platform = FakeAdPlatform()..rewardedFills = false;
+      await pumpApp(tester, files: await noHintsLeft(), adPlatform: platform);
+      await tester.tap(find.text('3x3'));
+      await tester.pumpAndSettle();
+      expect(find.text('+3 Hints'), findsNothing);
+      expect(hintButton(tester, 0).onPressed, isNull);
+      await leaveThroughPauseMenu(tester);
+    });
+
+    testWidgets('at the Photo limit Add photo offers an ad for one more '
+        'today', (tester) async {
+      final files = FakeFileStore();
+      await (await FileSaveService.load(files)).addPhoto('a');
+      await pumpApp(tester, files: files, adPlatform: FakeAdPlatform());
+      await openPhotos(tester);
+      expect(find.text('Add photo'), findsNothing);
+
+      await watchAd(tester, '+1 photo');
+      expect(find.text('You can add one more photo today.'), findsOneWidget);
+      expect(addPhotoButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('the Daily tab offers a Streak freeze while fewer than 2 are '
+        'held', (tester) async {
+      // A Sunday: no freeze comes by itself.
+      final now = DateTime(2026, 12, 13, 10);
+      await pumpApp(tester, now: () => now, adPlatform: FakeAdPlatform());
+      await openDaily(tester);
+
+      await watchAd(tester, '+1 freeze');
+      expect(find.text('Freezes: 1'), findsOneWidget);
+      expect(find.text('You got a Streak freeze.'), findsOneWidget);
+      await watchAd(tester, '+1 freeze');
+      expect(find.text('Freezes: 2'), findsOneWidget);
+      expect(find.text('+1 freeze'), findsNothing);
+    });
+
+    testWidgets('the Daily tab hides the offer without a loaded '
+        'ad', (tester) async {
+      await pumpApp(
+        tester,
+        adPlatform: FakeAdPlatform()..rewardedFills = false,
+      );
+      await openDaily(tester);
+      expect(find.text('+1 freeze'), findsNothing);
+    });
+
+    testWidgets('a failed load is tried again when the tab is '
+        'opened', (tester) async {
+      final platform = FakeAdPlatform()..rewardedFills = false;
+      await pumpApp(tester, adPlatform: platform);
+      await openDaily(tester);
+      expect(find.text('+1 freeze'), findsNothing);
+
+      platform.rewardedFills = true;
+      await openPhotos(tester);
+      await openDaily(tester);
+      expect(find.text('+1 freeze'), findsOneWidget);
+    });
+
+    testWidgets('the Full Version sees the Streak freeze offer '
+        'only', (tester) async {
+      final files = FakeFileStore();
+      final seed = await FileSaveService.load(files);
+      await seed.grantFullVersion();
+      await seed.addPhoto('a');
+      await pumpApp(tester, files: files, adPlatform: FakeAdPlatform());
+      await openPhotos(tester);
+      expect(find.text('+1 photo'), findsNothing);
+      expect(addPhotoButton(tester).onPressed, isNotNull);
+      await openDaily(tester);
+      expect(find.text('+1 freeze'), findsOneWidget);
+    });
   });
 }
