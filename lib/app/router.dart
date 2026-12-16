@@ -113,6 +113,7 @@ GoRouter buildRouter({
           return GameScreen(
             mode: Mode.myPhotos,
             photoId: id,
+            resumed: unfinished?.size == size,
             game: unfinished?.size == size ? unfinished! : startGame(size),
             save: save,
             ads: ads,
@@ -242,6 +243,7 @@ GoRouter buildRouter({
         // Quick play Game starts.
         builder: (context, state) => GameScreen(
           mode: Mode.quickPlay,
+          resumed: state.extra is Game,
           game: switch (state.extra) {
             final Game unfinished => unfinished,
             _ => startGame(int.parse(state.pathParameters['size']!)),
@@ -281,6 +283,7 @@ GoRouter buildRouter({
             key: ValueKey(level.id),
             mode: Mode.journey,
             level: level,
+            resumed: save.journeyLevelId == level.id,
             game: save.journeyLevelId == level.id
                 ? save.unfinished(Mode.journey)!
                 : level.start(),
@@ -309,6 +312,7 @@ GoRouter buildRouter({
             key: ValueKey(date),
             mode: Mode.daily,
             dailyDate: date,
+            resumed: save.dailyDate == date,
             game: save.dailyDate == date
                 ? save.unfinished(Mode.daily)!
                 : startDailyGame(DateTime.parse(date)),

@@ -41,6 +41,7 @@ class GameScreen extends StatefulWidget {
     this.level,
     this.dailyDate,
     this.photoId,
+    this.resumed = false,
     required this.feedback,
     this.analytics = const NoopAnalyticsService(),
     this.solveHint = solveHintInIsolate,
@@ -65,6 +66,9 @@ class GameScreen extends StatefulWidget {
 
   /// The id of the Photo this Game plays, in My Photos.
   final String? photoId;
+
+  /// Whether [game] was restored, so its start was logged in an earlier visit.
+  final bool resumed;
   final HintSolver solveHint;
   final Duration stuckAfter;
   final GameFeedback feedback;
@@ -181,8 +185,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       );
     }
     _controller.addListener(_onGameChanged);
-    // A Game restored mid-play started in an earlier visit.
-    if (!_firstGame && widget.game.moves == 0) _logStart();
+    if (!_firstGame && !widget.resumed) _logStart();
     widget.picture.then((image) {
       if (!mounted) return;
       setState(() => _image = image);

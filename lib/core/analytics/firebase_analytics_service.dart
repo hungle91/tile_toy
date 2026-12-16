@@ -26,7 +26,11 @@ class FirebaseAnalyticsService implements AnalyticsService {
     }
     final service = FirebaseAnalyticsService();
     if (kReleaseMode) {
-      FlutterError.onError = service._crashlytics.recordFlutterFatalError;
+      final printError = FlutterError.onError;
+      FlutterError.onError = (details) {
+        printError?.call(details);
+        service._crashlytics.recordFlutterFatalError(details);
+      };
       PlatformDispatcher.instance.onError = (error, stack) {
         service._crashlytics.recordError(error, stack, fatal: true);
         return true;
