@@ -193,7 +193,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           image: image,
           level: level,
           stars: stars,
-          daily: widget.dailyDate != null,
+          dailyDate: widget.dailyDate,
           photoId: widget.photoId,
           firstGame: _firstGame,
         ),

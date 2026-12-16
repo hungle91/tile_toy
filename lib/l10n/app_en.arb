@@ -97,6 +97,8 @@
   "home": "Home",
   "solved": "Solved!",
   "playAgain": "Play again",
+  "share": "Share",
+  "shareFailed": "Could not share the image.",
   "next": "Next",
   "retry": "Retry",
   "dailyTitle": "Today's Puzzle",

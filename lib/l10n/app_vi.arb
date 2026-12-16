@@ -50,6 +50,8 @@
   "home": "Trang chủ",
   "solved": "Hoàn thành!",
   "playAgain": "Chơi ván mới",
+  "share": "Chia sẻ",
+  "shareFailed": "Không chia sẻ được ảnh.",
   "next": "Tiếp",
   "retry": "Thử lại",
   "dailyTitle": "Câu đố hôm nay",

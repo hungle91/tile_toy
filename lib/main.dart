@@ -18,6 +18,7 @@ import 'features/journey/level.dart';
 import 'features/photo_import/collection.dart';
 import 'features/photo_import/photo_source.dart';
 import 'features/photo_import/photo_store.dart';
+import 'features/share/share_image.dart';
 import 'features/shell/shell_unlock_watcher.dart';
 
 /// The composition root: everything shared is created here and passed down
@@ -25,6 +26,7 @@ import 'features/shell/shell_unlock_watcher.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ImagePickerPhotoSource.discardLostPhoto();
+  await clearSharedImages(await getTemporaryDirectory());
   final support = await getApplicationSupportDirectory();
   final save = await FileSaveService.load(DirectoryFileStore(support));
   final photoStore = await FilePhotoStore.open(support);
