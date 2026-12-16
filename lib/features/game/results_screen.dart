@@ -9,6 +9,8 @@ import '../../core/widgets/raised_button.dart';
 import '../../core/widgets/star_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../journey/level.dart';
+import '../share/share_card.dart';
+import '../share/share_image.dart';
 import '../shell/shell_color.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
@@ -22,7 +24,7 @@ class GameResult {
     required this.image,
     this.level,
     this.stars,
-    this.daily = false,
+    this.dailyDate,
     this.photoId,
     this.firstGame = false,
   });
@@ -39,23 +41,25 @@ class GameResult {
   final Level? level;
   final int? stars;
 
-  /// Whether the Game played a Daily Puzzle.
-  final bool daily;
+  /// The date of the Daily Puzzle the Game played.
+  final String? dailyDate;
 
   /// The id of the Photo [image] shows, in My Photos.
   final String? photoId;
 }
 
-class ResultsScreen extends StatelessWidget {
+class ResultsScreen extends StatefulWidget {
   const ResultsScreen({
     super.key,
     required this.result,
+    required this.shareImage,
     this.scratches = true,
     this.shellColor = ShellColor.yellow,
     this.levels = const [],
   });
 
   final GameResult result;
+  final ShareImage shareImage;
   final bool scratches;
   final ShellColor shellColor;
 
@@ -63,8 +67,42 @@ class ResultsScreen extends StatelessWidget {
   final List<Level> levels;
 
   @override
+  State<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends State<ResultsScreen> {
+  bool _sharing = false;
+
+  /// [button] is the Share button, where the sheet points on an iPad.
+  Future<void> _share(BuildContext button) async {
+    final box = button.findRenderObject()! as RenderBox;
+    final origin = box.localToGlobal(Offset.zero) & box.size;
+    setState(() => _sharing = true);
+    try {
+      final png = await ShareCard.capture(
+        context,
+        ShareCard(
+          result: widget.result,
+          shellColor: widget.shellColor,
+          scratches: widget.scratches,
+        ),
+      );
+      await widget.shareImage(png, origin);
+    } catch (error, stack) {
+      debugPrint('Share failed: $error\n$stack');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.shareFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final ResultsScreen(:result, :levels, :shellColor, :scratches) = widget;
     final picture = RawImage(image: result.image, fit: BoxFit.cover);
     final level = result.level;
     final index = level == null ? -1 : levels.indexOf(level);
@@ -130,7 +168,7 @@ class ResultsScreen extends StatelessWidget {
                   ),
                   if (result.firstGame)
                     ...const <Widget>[]
-                  else if (result.daily)
+                  else if (result.dailyDate != null)
                     RaisedButton(
                       label: l10n.backToDaily,
                       variant: RaisedButtonVariant.primary,
@@ -167,6 +205,14 @@ class ResultsScreen extends StatelessWidget {
                           context.pushReplacement('/level/${level.id}'),
                     ),
                   ],
+                  if (!result.firstGame)
+                    Builder(
+                      builder: (button) => RaisedButton(
+                        label: l10n.share,
+                        icon: const Icon(Icons.share_rounded),
+                        onPressed: _sharing ? null : () => _share(button),
+                      ),
+                    ),
                   RaisedButton(
                     label: l10n.home,
                     variant: result.firstGame

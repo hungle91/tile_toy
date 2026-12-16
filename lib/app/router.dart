@@ -24,6 +24,7 @@ import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
 import '../features/settings/credits_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/share/share_image.dart';
 import '../features/shop/shop_screen.dart';
 import '../features/toy_box/album_screen.dart';
 import '../features/toy_box/albums.dart';
@@ -45,8 +46,10 @@ GoRouter buildRouter({
   Duration stuckAfter = AppConfig.stuckAfter,
   DateTime Function() now = DateTime.now,
   PhotoSource? photos,
+  ShareImage? shareImage,
 }) {
   photos ??= ImagePickerPhotoSource();
+  shareImage ??= shareThroughSheet();
 
   /// Where the Level with [id] sits in [stages], or null.
   ({int stage, int level})? locate(String id) {
@@ -306,6 +309,7 @@ GoRouter buildRouter({
           final result = state.extra! as GameResult;
           return ResultsScreen(
             result: result,
+            shareImage: shareImage!,
             scratches: save.settings.scratches,
             shellColor: save.settings.shellColor,
             levels: switch (result.level?.id) {

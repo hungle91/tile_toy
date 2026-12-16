@@ -1,0 +1,179 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tile_toy/app/theme/theme.dart';
+import 'package:tile_toy/core/widgets/star_row.dart';
+import 'package:tile_toy/features/game/results_screen.dart';
+import 'package:tile_toy/features/share/share_card.dart';
+import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/toy_shell.dart';
+import 'package:tile_toy/l10n/app_localizations.dart';
+
+void main() {
+  late ui.Image picture;
+
+  Future<GameResult> result(
+    WidgetTester tester, {
+    String? dailyDate,
+    int? stars,
+    bool firstGame = false,
+  }) async {
+    picture = (await tester.runAsync(
+      () => createTestImage(width: 30, height: 30),
+    ))!;
+    return GameResult(
+      size: 3,
+      moves: 42,
+      elapsed: const Duration(seconds: 75),
+      image: picture,
+      dailyDate: dailyDate,
+      stars: stars,
+      firstGame: firstGame,
+    );
+  }
+
+  Future<void> pump(WidgetTester tester, Widget home) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(),
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: home,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Taps Share and lets the image be made, which needs real async work.
+  Future<void> tapShare(WidgetTester tester, bool Function() done) async {
+    await tester.ensureVisible(find.text('Share'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Share'));
+      for (var i = 0; i < 200 && !done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await tester.pump();
+      }
+    });
+    expect(done(), isTrue);
+  }
+
+  testWidgets('Share offers a 1080x1350 PNG of the toy', (tester) async {
+    Uint8List? sent;
+    Rect? from;
+    await pump(
+      tester,
+      ResultsScreen(
+        result: await result(tester),
+        shareImage: (png, origin) async => (sent, from) = (png, origin),
+      ),
+    );
+
+    await tapShare(tester, () => sent != null);
+    await tester.pumpAndSettle();
+
+    final image = (await tester.runAsync(() => decodeImageFromList(sent!)))!;
+    expect((image.width, image.height), (1080, 1350));
+    expect(from!.isEmpty, isFalse);
+    // The image was made off screen and is gone again.
+    expect(find.byType(ShareCard), findsNothing);
+  });
+
+  testWidgets('Share is locked while the sheet is open', (tester) async {
+    var calls = 0;
+    final sheet = Completer<void>();
+    await pump(
+      tester,
+      ResultsScreen(
+        result: await result(tester),
+        shareImage: (_, _) {
+          calls++;
+          return sheet.future;
+        },
+      ),
+    );
+
+    await tapShare(tester, () => calls > 0);
+    await tester.tap(find.text('Share'));
+    await tester.pump();
+    expect(calls, 1);
+
+    sheet.complete();
+    await tester.pumpAndSettle();
+    await tapShare(tester, () => calls > 1);
+  });
+
+  testWidgets('a failed share says so', (tester) async {
+    var failed = false;
+    Future<void> failing(Uint8List png, Rect origin) async {
+      failed = true;
+      throw StateError('no sheet');
+    }
+
+    await pump(
+      tester,
+      ResultsScreen(result: await result(tester), shareImage: failing),
+    );
+
+    await tapShare(tester, () => failed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not share the image.'), findsOneWidget);
+  });
+
+  testWidgets('the First Game has no Share', (tester) async {
+    await pump(
+      tester,
+      ResultsScreen(
+        result: await result(tester, firstGame: true),
+        shareImage: (_, _) async {},
+      ),
+    );
+
+    expect(find.text('Share'), findsNothing);
+  });
+
+  Future<void> pumpCard(WidgetTester tester, GameResult result) => pump(
+    tester,
+    Center(
+      child: SizedBox.fromSize(
+        size: ShareCard.size,
+        child: ShareCard(result: result, shellColor: ShellColor.pink),
+      ),
+    ),
+  );
+
+  testWidgets('the image shows the shell color, time and Moves', (
+    tester,
+  ) async {
+    await pumpCard(tester, await result(tester));
+
+    expect(
+      tester.widget<ToyShell>(find.byType(ToyShell)).color,
+      ShellColor.pink,
+    );
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text('1:15'), findsOneWidget);
+    expect(find.byType(StarRow), findsNothing);
+  });
+
+  testWidgets('a Journey image shows the stars', (tester) async {
+    await pumpCard(tester, await result(tester, stars: 2));
+
+    expect(tester.widget<StarRow>(find.byType(StarRow)).stars, 2);
+  });
+
+  testWidgets('a Daily Puzzle image shows its date', (tester) async {
+    await pumpCard(tester, await result(tester, dailyDate: '2026-12-13'));
+
+    expect(find.text('Dec 13, 2026'), findsOneWidget);
+  });
+}
