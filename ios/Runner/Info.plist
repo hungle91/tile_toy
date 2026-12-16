@@ -70,5 +70,16 @@
 	<string>Save the picture of your solved puzzle to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a photo to turn it into a puzzle. The photo stays on this device.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Your choice only changes whether ads can be tailored to you. Tile Toy shows the same number of ads either way.</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-6788084596628041~5701115200</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -46,10 +46,13 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Tile Toy Dev")
+            // Google's sample AdMob app, so dev builds never serve real ads.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         }
         create("prod") {
             dimension = "env"
             resValue("string", "app_name", "Tile Toy")
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-6788084596628041~2747648803"
         }
     }
 

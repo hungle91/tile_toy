@@ -214,6 +214,10 @@
   "fullVersionNotFound": "No Full Version found. Check your connection and store account, then try again.",
   "settings": "Settings",
   "credits": "Credits",
+  "adPrivacy": "Ad privacy choices",
+  "@adPrivacy": {
+    "description": "The Settings entry that opens the ad consent form again."
+  },
   "creditsImages": "Images are made with Asset House and Nano Banana 3, driven by Claude Code.",
   "creditsSounds": "Sounds come from Freesound under CC0 1.0 (public domain).",
   "back": "Back",

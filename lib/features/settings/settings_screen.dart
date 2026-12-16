@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/monetization/ads_service.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/progress/settings.dart';
 import '../../core/widgets/app_card.dart';
@@ -9,11 +10,12 @@ import '../../l10n/app_localizations.dart';
 import '../shell/shell_picker.dart';
 
 /// Sound, haptics, tile numbers, shell scratches and language. Every change
-/// is saved at once.
+/// is saved at once. Ad consent shows only where the consent SDK requires it.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.save});
+  const SettingsScreen({super.key, required this.save, required this.ads});
 
   final SaveService save;
+  final AdsService ads;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
               maxWidth: AppLayout.contentMaxWidth,
             ),
             child: ListenableBuilder(
-              listenable: save,
+              listenable: Listenable.merge([save, ads.privacyOptionsRequired]),
               builder: (context, _) {
                 final settings = save.settings;
                 // Reads the latest settings, so two quick taps both count.
@@ -127,6 +129,14 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (ads.privacyOptionsRequired.value)
+                      AppCard(
+                        child: ListTile(
+                          title: Text(l10n.adPrivacy),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: ads.showPrivacyOptions,
+                        ),
+                      ),
                     AppCard(
                       child: ListTile(
                         title: Text(l10n.credits),

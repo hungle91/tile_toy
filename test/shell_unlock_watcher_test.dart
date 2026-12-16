@@ -16,6 +16,7 @@ import 'fake_feedback.dart';
 import 'fake_file_store.dart';
 import 'fake_images.dart';
 import 'fake_photo_store.dart';
+import 'fake_ad_platform.dart';
 import 'fake_store.dart';
 
 void main() {
@@ -70,6 +71,7 @@ void main() {
           feedback: fakeFeedback(save),
           save: save,
           fullVersion: fakeFullVersion(save),
+          ads: fakeAds(save),
           photoStore: FakePhotoStore(),
           stages: stages,
         ),

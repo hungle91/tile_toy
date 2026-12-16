@@ -7,6 +7,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 import '../core/config.dart';
 import '../core/feedback/game_feedback.dart';
 import '../core/images/puzzle_images.dart';
+import '../core/monetization/ads_service.dart';
 import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
 import '../features/daily/daily_image.dart';
@@ -40,6 +41,7 @@ GoRouter buildRouter({
   required GameFeedback feedback,
   required SaveService save,
   required FullVersion fullVersion,
+  required AdsService ads,
   required PhotoStore photoStore,
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
@@ -130,7 +132,8 @@ GoRouter buildRouter({
                 routes: [
                   GoRoute(
                     path: 'settings',
-                    builder: (context, state) => SettingsScreen(save: save),
+                    builder: (context, state) =>
+                        SettingsScreen(save: save, ads: ads),
                     routes: [
                       GoRoute(
                         path: 'credits',
@@ -310,6 +313,7 @@ GoRouter buildRouter({
           return ResultsScreen(
             result: result,
             shareImage: shareImage!,
+            ads: ads,
             scratches: save.settings.scratches,
             shellColor: save.settings.shellColor,
             levels: switch (result.level?.id) {

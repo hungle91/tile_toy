@@ -1,9 +1,11 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../core/monetization/ads_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../core/widgets/star_row.dart';
@@ -53,6 +55,7 @@ class ResultsScreen extends StatefulWidget {
     super.key,
     required this.result,
     required this.shareImage,
+    required this.ads,
     this.scratches = true,
     this.shellColor = ShellColor.yellow,
     this.levels = const [],
@@ -60,6 +63,9 @@ class ResultsScreen extends StatefulWidget {
 
   final GameResult result;
   final ShareImage shareImage;
+
+  /// Counts this Game and may show an interstitial on the way out.
+  final AdsService ads;
   final bool scratches;
   final ShellColor shellColor;
 
@@ -72,6 +78,30 @@ class ResultsScreen extends StatefulWidget {
 
 class _ResultsScreenState extends State<ResultsScreen> {
   bool _sharing = false;
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.result.firstGame) widget.ads.gameSolved();
+  }
+
+  /// Every way out but Share, the back gesture included, goes through here,
+  /// so a due interstitial shows before [go].
+  Future<void> _leave(void Function() go) async {
+    if (_leaving) return;
+    _leaving = true;
+    await widget.ads.beforeLeavingResults();
+    if (mounted) go();
+  }
+
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      SystemNavigator.pop();
+    }
+  }
 
   /// [button] is the Share button, where the sheet points on an iPad.
   Future<void> _share(BuildContext button) async {
@@ -109,118 +139,132 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final next = index >= 0 && index + 1 < levels.length
         ? levels[index + 1]
         : null;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpace.s4),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpace.s4,
-                children: [
-                  Text(
-                    l10n.solved,
-                    style: AppText.display,
-                    textAlign: TextAlign.center,
-                  ),
-                  FractionallySizedBox(
-                    widthFactor: 0.8,
-                    child: ExcludeSemantics(
-                      child: ToyShell(
-                        color: shellColor,
-                        size: result.size,
-                        scratches: scratches,
-                        preview: picture,
-                        // The row above the picture, with the Parking slot,
-                        // stays empty.
-                        board: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: AspectRatio(aspectRatio: 1, child: picture),
+    return PopScope(
+      // Blocking the pop only while an ad is due keeps the iOS edge swipe
+      // the rest of the time.
+      canPop: !widget.ads.interstitialDue,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave(_back);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpace.s4),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpace.s4,
+                  children: [
+                    Text(
+                      l10n.solved,
+                      style: AppText.display,
+                      textAlign: TextAlign.center,
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: 0.8,
+                      child: ExcludeSemantics(
+                        child: ToyShell(
+                          color: shellColor,
+                          size: result.size,
+                          scratches: scratches,
+                          preview: picture,
+                          // The row above the picture, with the Parking slot,
+                          // stays empty.
+                          board: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: AspectRatio(aspectRatio: 1, child: picture),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (result.stars case final stars?)
-                    Center(
-                      child: StarRow(
-                        stars: stars,
-                        label: l10n.starsLabel(stars),
-                        animate: true,
+                    if (result.stars case final stars?)
+                      Center(
+                        child: StarRow(
+                          stars: stars,
+                          label: l10n.starsLabel(stars),
+                          animate: true,
+                        ),
                       ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: AppSpace.s2,
+                      children: [
+                        Counter(
+                          icon: Icons.swipe_rounded,
+                          label: l10n.moves,
+                          value: '${result.moves}',
+                        ),
+                        Counter(
+                          icon: Icons.timer_rounded,
+                          label: l10n.time,
+                          value: formatElapsed(result.elapsed),
+                        ),
+                      ],
                     ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: AppSpace.s2,
-                    children: [
-                      Counter(
-                        icon: Icons.swipe_rounded,
-                        label: l10n.moves,
-                        value: '${result.moves}',
+                    if (result.firstGame)
+                      ...const <Widget>[]
+                    else if (result.dailyDate != null)
+                      RaisedButton(
+                        label: l10n.backToDaily,
+                        variant: RaisedButtonVariant.primary,
+                        onPressed: () => _leave(() => context.go('/daily')),
+                      )
+                    else if (result.photoId case final id?)
+                      RaisedButton(
+                        label: l10n.playAgain,
+                        variant: RaisedButtonVariant.primary,
+                        // The same Photo at the same size, from a new seed.
+                        onPressed: () => _leave(
+                          () => context.pushReplacement(
+                            '/photos/$id/game/${result.size}',
+                          ),
+                        ),
+                      )
+                    else if (level == null)
+                      RaisedButton(
+                        label: l10n.playAgain,
+                        variant: RaisedButtonVariant.primary,
+                        onPressed: () => _leave(
+                          () => context.pushReplacement('/game/${result.size}'),
+                        ),
+                      )
+                    else ...[
+                      RaisedButton(
+                        label: l10n.next,
+                        variant: RaisedButtonVariant.primary,
+                        // The next Level, or the map at the end of the Stage.
+                        onPressed: () => _leave(
+                          () => next != null
+                              ? context.pushReplacement('/level/${next.id}')
+                              : context.go('/journey'),
+                        ),
                       ),
-                      Counter(
-                        icon: Icons.timer_rounded,
-                        label: l10n.time,
-                        value: formatElapsed(result.elapsed),
+                      RaisedButton(
+                        label: l10n.retry,
+                        onPressed: () => _leave(
+                          () => context.pushReplacement('/level/${level.id}'),
+                        ),
                       ),
                     ],
-                  ),
-                  if (result.firstGame)
-                    ...const <Widget>[]
-                  else if (result.dailyDate != null)
-                    RaisedButton(
-                      label: l10n.backToDaily,
-                      variant: RaisedButtonVariant.primary,
-                      onPressed: () => context.go('/daily'),
-                    )
-                  else if (result.photoId case final id?)
-                    RaisedButton(
-                      label: l10n.playAgain,
-                      variant: RaisedButtonVariant.primary,
-                      // The same Photo at the same size, from a new seed.
-                      onPressed: () => context.pushReplacement(
-                        '/photos/$id/game/${result.size}',
+                    if (!result.firstGame)
+                      Builder(
+                        builder: (button) => RaisedButton(
+                          label: l10n.share,
+                          icon: const Icon(Icons.share_rounded),
+                          onPressed: _sharing ? null : () => _share(button),
+                        ),
                       ),
-                    )
-                  else if (level == null)
                     RaisedButton(
-                      label: l10n.playAgain,
-                      variant: RaisedButtonVariant.primary,
-                      onPressed: () =>
-                          context.pushReplacement('/game/${result.size}'),
-                    )
-                  else ...[
-                    RaisedButton(
-                      label: l10n.next,
-                      variant: RaisedButtonVariant.primary,
-                      // The next Level, or the map at the end of the Stage.
-                      onPressed: () => next != null
-                          ? context.pushReplacement('/level/${next.id}')
-                          : context.go('/journey'),
-                    ),
-                    RaisedButton(
-                      label: l10n.retry,
-                      onPressed: () =>
-                          context.pushReplacement('/level/${level.id}'),
+                      label: l10n.home,
+                      variant: result.firstGame
+                          ? RaisedButtonVariant.primary
+                          : RaisedButtonVariant.secondary,
+                      onPressed: () => _leave(() => context.go('/')),
                     ),
                   ],
-                  if (!result.firstGame)
-                    Builder(
-                      builder: (button) => RaisedButton(
-                        label: l10n.share,
-                        icon: const Icon(Icons.share_rounded),
-                        onPressed: _sharing ? null : () => _share(button),
-                      ),
-                    ),
-                  RaisedButton(
-                    label: l10n.home,
-                    variant: result.firstGame
-                        ? RaisedButtonVariant.primary
-                        : RaisedButtonVariant.secondary,
-                    onPressed: () => context.go('/'),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
