@@ -53,7 +53,7 @@ android {
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Tile Toy")
+            resValue("string", "app_name", "Tile Toy: Sliding Puzzle")
             manifestPlaceholders["admobAppId"] = "ca-app-pub-6788084596628041~2747648803"
         }
     }
