@@ -89,6 +89,8 @@ dart run tool/build_legal_pages.dart
 
 Cloudflare Pages settings: connect the GitHub repository, production branch `main`, framework preset None, no build command, build output directory `website`, custom domain `tiletoy.xocami.com`. DNS needs a CNAME from `tiletoy` to the project's `<project>.pages.dev`; Cloudflare adds it itself when `xocami.com` is on Cloudflare. Every push to `main` deploys.
 
-Do not connect the site before #61 is closed. The Privacy Policy describes the behaviour after #61 (iOS: Firebase off before consent).
+The site is live. The Privacy Policy describes iOS as it will be after #61 (Firebase off before consent), so no iOS build ships before #61 is closed.
+
+Cloudflare's Email Address Obfuscation (Scrape Shield) replaces `support@xocami.com` with a script-decoded link on the live pages; without JavaScript the address shows as "[email protected]". Turn it off for the zone to serve the pages exactly as committed.
 
 The Shuffle is frozen. If a golden vector in `packages/puzzle_core/test/shuffle_test.dart` fails, read [ADR 0001](docs/adr/0001-32-bit-prng-and-frozen-shuffle.md) before changing anything.

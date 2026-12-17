@@ -44,7 +44,12 @@ String _page(String document, String language, String source) {
     RegExp(r'\]\((?:\.\./([a-z-]+)/)?([a-z]+)\.md\)'),
     (match) => '](${_pagePath(match[1] ?? document, match[2]!)})',
   );
-  final body = markdownToHtml(linked, extensionSet: ExtensionSet.gitHubFlavored);
+  // GitHub's block syntaxes for tables, without its autolinks, which would
+  // link `support@xocami.com` again inside its own link.
+  final body = markdownToHtml(
+    linked,
+    extensionSet: ExtensionSet(ExtensionSet.gitHubFlavored.blockSyntaxes, []),
+  );
   final alternates = [
     for (final other in _languages)
       '<link rel="alternate" hreflang="$other" '
