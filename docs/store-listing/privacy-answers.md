@@ -131,7 +131,7 @@ Terms of Use đặt tuổi tối thiểu 13, hoặc 16 ở EEA. Mức này khôn
 - **AdMob max ad content rating.** Đặt G (Blocking controls › Content rating). Chính sách §3.1 hứa quảng cáo phù hợp mọi đối tượng.
 - **Crashlytics.** Không đặt custom key, log hay user ID chứa tên hay đường dẫn ảnh.
 - **AdMob.** Bật thông báo UMP cho các bang Hoa Kỳ có luật quyền riêng tư (Privacy & messaging › US state regulations). Chính sách §3.1 và §8 hứa người dùng ở đó mở được "Ad privacy choices" trong Settings. Mục này chỉ hiện khi UMP báo `privacyOptionsRequired`.
-- **Chính sách công khai.** Bản tiếng Anh ở `docs/legal/privacy-policy/en.md` phải được đăng ở một URL công khai và mở được từ trong app (#63 cho website, #64 cho Settings).
+- **Chính sách công khai.** URL nộp cho cả hai store: `https://tiletoy.xocami.com/privacy/` (bản tiếng Anh, sinh từ `docs/legal/privacy-policy/en.md`; bản tiếng Việt ở `/privacy/vi/`). Terms of Use ở `https://tiletoy.xocami.com/terms/`. Trang được đăng qua Cloudflare Pages (README, mục Website). Chính sách phải mở được từ trong app (#64).
 - Form Data safety phải nộp trước closed testing. Chỉ internal testing được miễn.
 
 ## Nguồn

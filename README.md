@@ -19,6 +19,7 @@ A sliding tile game styled as the plastic sliding tile toy, for Android and iOS.
 | `lib/features/game/` | Game controller and clock, Game screen, Results screen |
 | `lib/features/home/` | Home |
 | `lib/l10n/` | English and Vietnamese strings (ARB) |
+| `website/` | The public site at `tiletoy.xocami.com`, served as is by Cloudflare Pages |
 
 ## Run
 
@@ -70,5 +71,24 @@ adb shell bmgr restore <package>
 Expected: progress and the Full Version come back, My Collection has no Photos.
 
 iOS: add a Photo, launch the app, and check that the `photos` folder in Application Support has `isExcludedFromBackup` set (it is set again at each launch).
+
+## Website
+
+`website/` is the site at `https://tiletoy.xocami.com`. It has no build step: Cloudflare Pages serves the folder as it is committed.
+
+- Privacy Policy: `/privacy/` (English), `/privacy/vi/` (Vietnamese).
+- Terms of Use: `/terms/` (English), `/terms/vi/` (Vietnamese).
+
+These four pages are generated from `docs/legal`. After editing a file there, run this from the repository root and commit the result:
+
+```
+dart run tool/build_legal_pages.dart
+```
+
+`flutter test` fails while the committed pages differ from `docs/legal` (`test/legal_pages_test.dart`).
+
+Cloudflare Pages settings: connect the GitHub repository, production branch `main`, framework preset None, no build command, build output directory `website`, custom domain `tiletoy.xocami.com`. DNS needs a CNAME from `tiletoy` to the project's `<project>.pages.dev`; Cloudflare adds it itself when `xocami.com` is on Cloudflare. Every push to `main` deploys.
+
+Do not connect the site before #61 is closed. The Privacy Policy describes the behaviour after #61 (iOS: Firebase off before consent).
 
 The Shuffle is frozen. If a golden vector in `packages/puzzle_core/test/shuffle_test.dart` fails, read [ADR 0001](docs/adr/0001-32-bit-prng-and-frozen-shuffle.md) before changing anything.
