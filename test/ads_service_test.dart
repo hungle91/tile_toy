@@ -59,6 +59,22 @@ void main() {
       expect(ads.consent.value, isTrue);
     });
 
+    test('ads allowed after a refusal still keep analytics off', () async {
+      platform.analyticsConsent = false;
+      await ads.start();
+      expect(ads.consent.value, isFalse);
+      expect(platform.loads, 1, reason: 'ads still load');
+    });
+
+    test('the privacy form turns analytics on once its purposes are '
+        'granted', () async {
+      platform.analyticsConsent = false;
+      await ads.start();
+      platform.analyticsConsent = true;
+      await ads.showPrivacyOptions();
+      expect(ads.consent.value, isTrue);
+    });
+
     test('a shown interstitial is logged, a skipped one is not', () async {
       await ads.start();
       platform.dropInterstitial();

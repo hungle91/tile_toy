@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_platform.dart';
+import 'tcf_consent.dart';
 
 /// [AdPlatform] over AdMob and its UMP consent SDK. Ad requests carry no
 /// consent flags of their own: the SDK reads the player's UMP choice and
@@ -99,6 +100,25 @@ class GoogleAdPlatform implements AdPlatform {
 
   @override
   Future<bool> canRequestAds() => ConsentInformation.instance.canRequestAds();
+
+  static const _consent = MethodChannel('tile_toy/consent');
+
+  /// Reads the TCF data the UMP form stored. If it cannot be read, analytics
+  /// stays off.
+  @override
+  Future<bool> analyticsAllowed() async {
+    if (!await canRequestAds()) return false;
+    try {
+      final tcf = await _consent.invokeMapMethod<String, Object?>('tcf');
+      return tcfAllowsAnalytics(
+        gdprApplies: tcf?['gdprApplies'] as int?,
+        purposeConsents: tcf?['purposeConsents'] as String?,
+      );
+    } on Exception catch (error) {
+      debugPrint('TCF data unreadable: $error');
+      return false;
+    }
+  }
 
   @override
   Future<bool> privacyOptionsRequired() async =>
