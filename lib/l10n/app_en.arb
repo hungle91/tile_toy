@@ -258,6 +258,18 @@
   "@adPrivacy": {
     "description": "The Settings entry that opens the ad consent form again."
   },
+  "privacyPolicy": "Privacy Policy",
+  "@privacyPolicy": {
+    "description": "The Settings entry that opens the Privacy Policy page in the browser."
+  },
+  "termsOfUse": "Terms of Use",
+  "@termsOfUse": {
+    "description": "The Settings entry that opens the Terms of Use page in the browser."
+  },
+  "linkFailed": "Could not open the page.",
+  "@linkFailed": {
+    "description": "Shown when no browser could open a Settings link."
+  },
   "back": "Back",
   "sound": "Sound",
   "haptics": "Haptics",

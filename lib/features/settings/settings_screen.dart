@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/monetization/ads_service.dart';
@@ -9,13 +10,47 @@ import '../../core/widgets/app_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/shell_picker.dart';
 
+/// Opens [uri] in the browser. False when nothing could open it.
+Future<bool> openInBrowser(Uri uri) async {
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } on Exception {
+    return false;
+  }
+}
+
+/// The page of the website for [page], `privacy` or `terms`, in
+/// [languageCode]. Built from `docs/legal` (README, Website).
+Uri legalPageUrl(String page, String languageCode) => Uri.parse(
+  'https://tiletoy.xocami.com/$page/${languageCode == 'vi' ? 'vi/' : ''}',
+);
+
 /// Sound, haptics, tile numbers, shell scratches and language. Every change
 /// is saved at once. Ad consent shows only where the consent SDK requires it.
+/// The Privacy Policy and Terms of Use open in the browser.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.save, required this.ads});
+  const SettingsScreen({
+    super.key,
+    required this.save,
+    required this.ads,
+    this.openLink = openInBrowser,
+  });
 
   final SaveService save;
   final AdsService ads;
+  final Future<bool> Function(Uri uri) openLink;
+
+  Future<void> _open(BuildContext context, String page) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context)!.linkFailed;
+    final uri = legalPageUrl(
+      page,
+      Localizations.localeOf(context).languageCode,
+    );
+    if (!await openLink(uri)) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +172,21 @@ class SettingsScreen extends StatelessWidget {
                           onTap: ads.showPrivacyOptions,
                         ),
                       ),
+                    AppCard(
+                      child: Column(
+                        children: [
+                          for (final (page, title) in [
+                            ('privacy', l10n.privacyPolicy),
+                            ('terms', l10n.termsOfUse),
+                          ])
+                            ListTile(
+                              title: Text(title),
+                              trailing: const Icon(Icons.open_in_new_rounded),
+                              onTap: () => _open(context, page),
+                            ),
+                        ],
+                      ),
+                    ),
                   ],
                 );
               },
