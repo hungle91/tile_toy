@@ -27,6 +27,17 @@ void main() {
     expect(pages['terms/vi/index.html'], contains('href="/privacy/vi/"'));
   });
 
+  test('a link around an email address is not linked twice', () {
+    for (final MapEntry(:key, :value) in pages.entries) {
+      expect(value, isNot(contains(RegExp('<a [^>]*><a '))), reason: key);
+      expect(
+        value,
+        contains('<a href="mailto:support@xocami.com">support@xocami.com</a>'),
+        reason: key,
+      );
+    }
+  });
+
   test('a page declares its language and title, and renders tables', () {
     final vi = pages['privacy/vi/index.html']!;
     expect(vi, contains('<html lang="vi">'));
