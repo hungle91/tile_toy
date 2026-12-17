@@ -51,4 +51,5 @@ Two packages:
 - Product spec (modes, planned modules like solver, progress, monetization): [docs/tile-toy-spec.md](docs/tile-toy-spec.md); "Technical architecture" section is the target module map.
 - Design system: [docs/design/design-system.md](docs/design/design-system.md).
 - Decisions: [docs/adr/](docs/adr/). Surface any change that contradicts an ADR explicitly.
+- Store copy and privacy form drafts: [docs/store-listing/](docs/store-listing/README.md). Privacy Policy and Terms of Use: `docs/legal/{privacy-policy,terms-of-use}/{en,vi}.md`, `en.md` authoritative. When an SDK, permission, analytics event, Full Version perk or free limit changes, update `privacy-answers.md`, both policies and the listings together.
 - Issues live on GitHub (`gh`); conventions and triage labels in [docs/agents/](docs/agents/).
