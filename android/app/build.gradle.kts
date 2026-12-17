@@ -73,6 +73,7 @@ android {
         release {
             // Without key.properties (other machines, CI) fall back to the debug key so `flutter run --release` works.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
