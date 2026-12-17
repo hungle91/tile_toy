@@ -125,13 +125,13 @@ Terms of Use đặt tuổi tối thiểu 13, hoặc 16 ở EEA. Mức này khôn
 
 ## 5. Điều kiện để các câu trả lời trên đúng
 
-- **Đồng ý ở EEA, Anh, Thụy Sĩ.** Firebase Analytics và Crashlytics hiện bật theo `ConsentInformation.canRequestAds()` (`lib/core/monetization/ads_service.dart`). Hàm này trả `true` cả khi người dùng từ chối trong form UMP. Phải gate theo consent purpose của TCF trước khi đăng chính sách (issue riêng, sub-issue của #9).
+- **Đồng ý ở EEA, Anh, Thụy Sĩ.** Firebase Analytics và Crashlytics hiện bật theo `ConsentInformation.canRequestAds()` (`lib/core/monetization/ads_service.dart`). Hàm này trả `true` cả khi người dùng từ chối trong form UMP. Phải gate theo consent purpose của TCF trước khi đăng chính sách (#62).
 - **iOS.** `Info.plist` chưa tắt Analytics, Crashlytics và việc Analytics thu advertising ID trước khi có đồng ý (#61).
 - **Google Analytics.** Data retention 2 tháng (Admin › Data collection and modification › Data retention). Tắt mọi mục Data sharing settings. Tắt Google signals. Chính sách §3.3 và §7 dựa vào ba cài đặt này.
 - **AdMob max ad content rating.** Đặt G (Blocking controls › Content rating). Chính sách §3.1 hứa quảng cáo phù hợp mọi đối tượng.
 - **Crashlytics.** Không đặt custom key, log hay user ID chứa tên hay đường dẫn ảnh.
 - **AdMob.** Bật thông báo UMP cho các bang Hoa Kỳ có luật quyền riêng tư (Privacy & messaging › US state regulations). Chính sách §3.1 và §8 hứa người dùng ở đó mở được "Ad privacy choices" trong Settings. Mục này chỉ hiện khi UMP báo `privacyOptionsRequired`.
-- **Chính sách công khai.** Bản tiếng Anh ở `docs/legal/privacy-policy/en.md` phải được đăng ở một URL công khai và mở được từ trong app (issue riêng cho website và cho Settings).
+- **Chính sách công khai.** Bản tiếng Anh ở `docs/legal/privacy-policy/en.md` phải được đăng ở một URL công khai và mở được từ trong app (#63 cho website, #64 cho Settings).
 - Form Data safety phải nộp trước closed testing. Chỉ internal testing được miễn.
 
 ## Nguồn
