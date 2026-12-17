@@ -31,7 +31,8 @@ class AdsService {
   final privacyOptionsRequired = ValueNotifier(false);
 
   /// Whether the player's consent allows collecting analytics: false until
-  /// the consent check is done, and again if it fails.
+  /// the consent check is done, and again if it fails. Where GDPR applies,
+  /// ads may load while this stays false.
   final consent = ValueNotifier(false);
 
   /// Runs on each cold launch. Without consent, or when the consent info
@@ -44,7 +45,7 @@ class AdsService {
     save.addListener(_dropForFullVersion);
     try {
       _canRequestAds = await platform.gatherConsent();
-      consent.value = _canRequestAds;
+      consent.value = await platform.analyticsAllowed();
       privacyOptionsRequired.value = await platform.privacyOptionsRequired();
     } on Exception catch (error) {
       debugPrint('Consent failed: $error');
@@ -58,7 +59,7 @@ class AdsService {
   Future<void> showPrivacyOptions() async {
     await platform.showPrivacyOptions();
     try {
-      consent.value = await platform.canRequestAds();
+      consent.value = await platform.analyticsAllowed();
     } on Exception catch (error) {
       debugPrint('Consent check failed: $error');
     }

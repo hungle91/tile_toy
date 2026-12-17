@@ -8,6 +8,9 @@ import 'package:tile_toy/core/progress/save_service.dart';
 /// An ad SDK whose answers the test sets.
 class FakeAdPlatform implements AdPlatform {
   bool consent = true;
+
+  /// Whether the consent's purposes allow analytics, when ads are allowed.
+  bool analyticsConsent = true;
   bool privacyOptions = false;
   bool trackingAsked = true;
   bool loaded = false;
@@ -42,6 +45,9 @@ class FakeAdPlatform implements AdPlatform {
 
   @override
   Future<bool> canRequestAds() async => consent;
+
+  @override
+  Future<bool> analyticsAllowed() async => consent && analyticsConsent;
 
   @override
   Future<bool> privacyOptionsRequired() async => privacyOptions;

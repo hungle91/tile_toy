@@ -31,5 +31,21 @@ import UIKit
           }
         }
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "TileToyConsent") {
+      // The TCF data the UMP form stores in the standard user defaults.
+      FlutterMethodChannel(name: "tile_toy/consent", binaryMessenger: registrar.messenger())
+        .setMethodCallHandler { call, result in
+          guard call.method == "tcf" else {
+            result(FlutterMethodNotImplemented)
+            return
+          }
+          let defaults = UserDefaults.standard
+          var tcf: [String: Any] = [:]
+          // string(forKey:) also reads a number, which is what the TCF spec stores.
+          tcf["gdprApplies"] = Int(defaults.string(forKey: "IABTCF_gdprApplies") ?? "")
+          tcf["purposeConsents"] = defaults.string(forKey: "IABTCF_PurposeConsents")
+          result(tcf)
+        }
+    }
   }
 }
