@@ -230,7 +230,7 @@ String _layout({
       '<link rel="alternate" hreflang="x-default" '
           'href="$siteUrl${_path(page, 'en')}">',
       '<meta property="og:type" content="website">',
-      '<meta property="og:site_name" content="Tile Toy">',
+      '<meta property="og:site_name" content="${t('appName')}">',
       '<meta property="og:title" content="${_escape(title)}">',
       if (description != null)
         '<meta property="og:description" content="${_escape(description)}">',
@@ -278,8 +278,8 @@ ${head.join('\n')}
 <a class="skip" href="#main">${t('skip')}</a>
 <header class="site-header">
 <div class="wrap header-row">
-<a class="brand" href="$home"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>Tile Toy</span></a>
-<nav class="site-nav" aria-label="${t('navLabel')}"><a href="$home#play">${t('navPlay')}</a><a href="$home#features">${t('navFeatures')}</a><a href="$home#screens">${t('navScreens')}</a></nav>
+<a class="brand" href="$home"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>${t('appName')}</span></a>
+<nav class="site-nav" aria-label="${t('navLabel')}"><a href="$home#play">${t('navPlay')}</a><a href="$home#features">${t('navFeatures')}</a></nav>
 $switcher
 </div>
 </header>
@@ -289,14 +289,14 @@ $main
 <footer class="site-footer">
 <div class="wrap footer-row">
 <div>
-<a class="brand" href="$home"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>Tile Toy</span></a>
+<a class="brand" href="$home"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>${t('appName')}</span></a>
 <p>${t('footerTagline')}</p>
 </div>
 <nav aria-label="${t('footerNav')}"><a href="${_path('privacy', language)}">${t('privacy')}</a><a href="${_path('terms', language)}">${t('terms')}</a><a href="mailto:support@xocami.com">${t('contact')}: support@xocami.com</a></nav>
-<p class="copyright">© 2026 Xocami Studio</p>
+<p class="copyright">© 2026 <a href="https://xocami.com/">Xocami Studio</a></p>
 </div>
 </footer>
-${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('</', r'<\/')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n' : ''}</body>
+${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('</', r'<\/')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n<script src="/assets/showcase.js" defer></script>\n' : ''}</body>
 </html>
 ''';
 }

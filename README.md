@@ -94,7 +94,7 @@ dart run tool/build_website.dart
 
 - `tool/website/home.html`: the home page body, with `{{key}}` placeholders filled from `tool/website/strings/<language>.json`. A missing key stops the build.
 - `tool/build_website.dart`: the page frame, the language script, and `_storeUrls`. While a store URL is empty its button reads Coming soon.
-- `website/assets/site.css` and `website/assets/play.js` are written by hand. The CSS takes its values from `docs/design/tokens.json`; the board follows `lib/features/board/` and `lib/features/shell/`.
+- `website/assets/site.css`, `website/assets/play.js` (the board) and `website/assets/showcase.js` (the features beside one phone) are written by hand. The CSS takes its values from `docs/design/tokens.json`; the board follows `lib/features/board/` and `lib/features/shell/`.
 
 To add a language, add `tool/website/strings/<code>.json` (every key of `en.json` but `notFound*`, which only the English 404 page uses), `docs/legal/privacy-policy/<code>.md` and `docs/legal/terms-of-use/<code>.md`, then build. Screenshots in `website/assets/img/screens/<code>/` are optional; the English ones are used otherwise. The fonts cover Latin and Vietnamese; other scripts use the system font.
 

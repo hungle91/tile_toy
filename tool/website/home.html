@@ -59,6 +59,10 @@
           <button id="sound" class="btn btn-secondary" type="button" aria-pressed="true">{{playSound}}</button>
         </div>
         <p class="note">{{playParked}}</p>
+        <div class="shells">
+          <span class="swatches" aria-hidden="true"><i style="--c:#F7C948"></i><i style="--c:#F59BB7"></i><i style="--c:#6DB7F2"></i><i style="--c:#8CCB6B"></i><i style="--c:#F6A15A"></i><i class="clear" style="--c:#E3F0F2"></i></span>
+          <p><strong>{{shellsTitle}}.</strong> {{shellsText}}</p>
+        </div>
       </div>
     </div>
   </div>
@@ -70,32 +74,28 @@
       <h2 id="features-title">{{featuresTitle}}</h2>
       <p>{{featuresLead}}</p>
     </div>
-    <ul class="feature-grid">
-      <li class="card feature"><img src="/assets/img/icons/journey.webp" width="56" height="56" alt="" loading="lazy"><h3>{{journeyTitle}}</h3><p>{{journeyText}}</p></li>
-      <li class="card feature"><img src="/assets/img/icons/daily.webp" width="56" height="56" alt="" loading="lazy"><h3>{{dailyTitle}}</h3><p>{{dailyText}}</p></li>
-      <li class="card feature"><img src="/assets/img/icons/photos.webp" width="56" height="56" alt="" loading="lazy"><h3>{{photosTitle}}</h3><p>{{photosText}}</p></li>
-      <li class="card feature"><img src="/assets/img/icons/toybox.webp" width="56" height="56" alt="" loading="lazy"><h3>{{toyBoxTitle}}</h3><p>{{toyBoxText}}</p></li>
-      <li class="card feature">
-        <span class="swatches" aria-hidden="true"><i style="--c:#F7C948"></i><i style="--c:#F59BB7"></i><i style="--c:#6DB7F2"></i><i style="--c:#8CCB6B"></i><i style="--c:#F6A15A"></i><i class="clear" style="--c:#E3F0F2"></i></span>
-        <h3>{{shellsTitle}}</h3><p>{{shellsText}}</p>
-      </li>
-      <li class="card feature"><img src="/assets/img/icons/star.webp" width="56" height="56" alt="" loading="lazy"><h3>{{moreTitle}}</h3><p>{{moreText}}</p></li>
-    </ul>
-  </div>
-</section>
-
-<section id="screens" class="section" aria-labelledby="screens-title">
-  <div class="wrap">
-    <div class="section-head">
-      <h2 id="screens-title">{{screensTitle}}</h2>
+    <div class="showcase">
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/journey.webp" width="56" height="56" alt="" loading="lazy"><h3>{{journeyTitle}}</h3><p>{{journeyText}}</p></div>
+        <img class="phone shot is-active" src="/assets/img/screens/{{screens}}/03-journey-400.webp" srcset="/assets/img/screens/{{screens}}/03-journey-400.webp 400w, /assets/img/screens/{{screens}}/03-journey-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenJourneyAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/daily.webp" width="56" height="56" alt="" loading="lazy"><h3>{{dailyTitle}}</h3><p>{{dailyText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/04-daily-400.webp" srcset="/assets/img/screens/{{screens}}/04-daily-400.webp 400w, /assets/img/screens/{{screens}}/04-daily-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenDailyAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/photos.webp" width="56" height="56" alt="" loading="lazy"><h3>{{photosTitle}}</h3><p>{{photosText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/08-crop-400.webp" srcset="/assets/img/screens/{{screens}}/08-crop-400.webp 400w, /assets/img/screens/{{screens}}/08-crop-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenCropAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/toybox.webp" width="56" height="56" alt="" loading="lazy"><h3>{{toyBoxTitle}}</h3><p>{{toyBoxText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/07-album-400.webp" srcset="/assets/img/screens/{{screens}}/07-album-400.webp 400w, /assets/img/screens/{{screens}}/07-album-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenAlbumAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/star.webp" width="56" height="56" alt="" loading="lazy"><h3>{{moreTitle}}</h3><p>{{moreText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/02-home-400.webp" srcset="/assets/img/screens/{{screens}}/02-home-400.webp 400w, /assets/img/screens/{{screens}}/02-home-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenHomeAlt}}">
+      </div>
     </div>
-    <ul class="screens" tabindex="0" aria-label="{{screensLabel}}">
-      <li><figure><img class="phone" src="/assets/img/screens/{{screens}}/02-home-400.webp" srcset="/assets/img/screens/{{screens}}/02-home-400.webp 400w, /assets/img/screens/{{screens}}/02-home-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="{{screenHomeAlt}}"><figcaption>{{screenHome}}</figcaption></figure></li>
-      <li><figure><img class="phone" src="/assets/img/screens/{{screens}}/03-journey-400.webp" srcset="/assets/img/screens/{{screens}}/03-journey-400.webp 400w, /assets/img/screens/{{screens}}/03-journey-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="{{screenJourneyAlt}}"><figcaption>{{screenJourney}}</figcaption></figure></li>
-      <li><figure><img class="phone" src="/assets/img/screens/{{screens}}/04-daily-400.webp" srcset="/assets/img/screens/{{screens}}/04-daily-400.webp 400w, /assets/img/screens/{{screens}}/04-daily-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="{{screenDailyAlt}}"><figcaption>{{screenDaily}}</figcaption></figure></li>
-      <li><figure><img class="phone" src="/assets/img/screens/{{screens}}/07-album-400.webp" srcset="/assets/img/screens/{{screens}}/07-album-400.webp 400w, /assets/img/screens/{{screens}}/07-album-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="{{screenAlbumAlt}}"><figcaption>{{screenAlbum}}</figcaption></figure></li>
-      <li><figure><img class="phone" src="/assets/img/screens/{{screens}}/08-crop-400.webp" srcset="/assets/img/screens/{{screens}}/08-crop-400.webp 400w, /assets/img/screens/{{screens}}/08-crop-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="{{screenCropAlt}}"><figcaption>{{screenCrop}}</figcaption></figure></li>
-    </ul>
   </div>
 </section>
 
