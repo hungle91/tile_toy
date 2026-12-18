@@ -18,6 +18,7 @@ Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the
 | B10 | The share image keeps the plain `page` color. | Whoever receives it does not know about the room backgrounds, and the solved picture stands out more. |
 | B11 | Text that sits straight on a room background is in `text`, never `textMuted`. Text on cards, chips and buttons keeps its colors. Chosen on 2026-12-18 over a stronger veil. | The wood of the desk and the shelf stays dark after the blur. For `textMuted` to reach 4.5:1 the veil had to reach 88%, which hid the room. With `text`, 60% is enough. |
 | B12 | Each room background is blended 35% toward the color of its moment when it is exported (section 3.2). Chosen by the owner on 2026-12-18, after seeing the seven with and without the tint. | Under the blur and the veil only the window told the seven apart, and it is too small: the days looked the same. A lower veil did not help and failed the contrast. Tinted, each day has its own color, and the darkest pixel gets lighter. |
+| B13 | The room backgrounds are exported at the full width of the original (864 px) with a light blur of 2 px (section 3.2). Chosen by the owner on 2026-12-18, after seeing four levels on a phone-sized mock, over the first export (540 px, blur 12). | At 540 px and blur 12 the room could not be told apart from a smear of color: a phone stretched it about 3.5 times over the blur. At 864 px with blur 2 the window, the shelf and the chair read as a room, still soft behind the content. The darkest pixel still reaches 5.03:1 with `text`; without any blur it fell to 4.68:1 and the files grew to about 67 KB. |
 
 ## 2. Rules for the code
 
@@ -57,14 +58,14 @@ Reference sentence for the other six: "Same room, same camera angle, same furnit
 | `background_06` | Late afternoon: golden sunlight falling across the bookshelf, long soft warm light |
 | `background_07` | Sunset: a peach and pink sky outside the window, a warm glow in the room, the round paper lamp switched on |
 
-In these pictures the light comes from the window, not from the top-left as design-system section 10 asks of every illustration. The blur makes the difference invisible; section 10 notes the exception.
+In these pictures the light comes from the window, not from the top-left as design-system section 10 asks of every illustration. The veil keeps the difference quiet; section 10 notes the exception.
 
 ### 3.2 Export
 
-1. Resize the original to 540 px wide, keeping its aspect.
-2. Gaussian blur, radius 12 px at that size, as a start. Tune by eye on a phone: the window, the shelf and the chair stay recognizable as shapes, while no edge or object detail remains.
+1. Keep the original at its full size, 864 by 1152 px (B13).
+2. Gaussian blur, radius 2 px. The window, the shelf and the chair stay recognizable as a room; fine edges soften.
 3. Blend 35% toward the tint of the moment (B12): `background_01` `#C4D3E6`, `02` `#FFE2A0`, `03` `#BFE0F5`, `04` `#AEBBCB`, `05` `#C2E8CF`, `06` `#F8C27A`, `07` `#F6ACA6`.
-4. WebP, quality 90, to `assets/images/backgrounds/background_01.webp` to `background_07.webp`. No 2x or 3x variants: a blurred picture scales up without showing it. Each file is about 6 to 7 KB.
+4. WebP, quality 90, to `assets/images/backgrounds/background_01.webp` to `background_07.webp`. No 2x or 3x variants: under the veil and the blur, the scale-up does not show. Each file is about 28 to 30 KB.
 
 The sharp originals stay in Asset House.
 
@@ -133,7 +134,7 @@ Round 1 prompt: "A wide view of the top of a light honey wooden study desk, seen
 ## 5. Order of work
 
 1. This brief. Done on 2026-12-18.
-2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code makes them through Asset House while its desktop app is open, in the project `tile_toy_interface`, canvas `backgrounds`. Done on 2026-12-18. For `background_03`, three noon candidates were made and the second, with the lightest desk, was picked; it also shows the desk and its two props at the bottom, which ties the room to Home. The other six had two candidates each; the one with the clearest moment was picked (the thicker mist, the visible sun stripes, the visible rain, the clearer rainbow, the warmer gold, the pinker sunset). After the tint, the darkest pixel under the veil reaches 5.75:1 with `text`.
+2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code makes them through Asset House while its desktop app is open, in the project `tile_toy_interface`, canvas `backgrounds`. Done on 2026-12-18. For `background_03`, three noon candidates were made and the second, with the lightest desk, was picked; it also shows the desk and its two props at the bottom, which ties the room to Home. The other six had two candidates each; the one with the clearest moment was picked (the thicker mist, the visible sun stripes, the visible rain, the clearer rainbow, the warmer gold, the pinker sunset). After the tint, the darkest pixel under the veil reaches 5.75:1 with `text`; after the sharper export of B13, 5.03:1.
 3. Done on 2026-12-18, in one change:
    - The code of section 2, with `assets/images/backgrounds/` added to `pubspec.yaml` and `home_scene.png` removed from its three folders.
    - `pageVeil` in `tokens.json` and `tokens.dart`, and the contrast test.

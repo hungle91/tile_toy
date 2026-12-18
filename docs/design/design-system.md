@@ -101,7 +101,7 @@ WCAG 2 ratios, computed on 2026-12-13. Target: 4.5:1 for text.
 | `onChip` on `chip` | 4.9 |
 | `textMuted` on `selected` | 5.4 |
 | `onDanger` on `danger` | 5.2 |
-| `text` on a room background under `pageVeil` | 5.7 at its darkest pixel |
+| `text` on a room background under `pageVeil` | 5.0 at its darkest pixel |
 
 Text that sits straight on a room background is in `text`, never `textMuted`; text on cards, chips and buttons keeps its colors ([backgrounds.md](backgrounds.md), B11). `test/room_background_test.dart` checks `text` against every pixel of every room background under the veil.
 
@@ -219,7 +219,7 @@ Rules:
 
 One scene: the top of a wooden study desk in soft daylight, with room in the middle for the toy. It appears on Home only and fades out at the bottom, where the cards begin on the room background.
 
-Seven room backgrounds: the study room behind that desk at seven moments of the day and weather, one per day in turn, blurred and tinted toward the color of their moment. Their light comes from the window, not from the top-left; the blur hides the difference. Brief and rules: [backgrounds.md](backgrounds.md).
+Seven room backgrounds: the study room behind that desk at seven moments of the day and weather, one per day in turn, lightly blurred and tinted toward the color of their moment. Their light comes from the window, not from the top-left; the veil keeps the difference quiet. Brief and rules: [backgrounds.md](backgrounds.md).
 
 Twelve illustrated icons, drawn with volume and a soft top-left light, on a transparent background: Home, Journey, Daily, Photos, Toy Box, Shop, star, Hint, Undo, Streak, Streak freeze, lock.
 
