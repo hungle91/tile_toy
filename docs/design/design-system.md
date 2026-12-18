@@ -27,7 +27,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D11 | Six hand-picked shell colors. Rim, well and highlight are derived from each base by one rule. | A new shell needs one color. |
 | D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards cast a soft shadow. | The shape language of the reference. |
 | D13 | A five-tile tab bar: Home, Journey, Daily, Photos, Toy Box. Shop and Settings are icons at the top of Home. The bar is hidden on the Game screen. | Every mode is one tap away. This replaces the spec's mode cards. |
-| D14 | The scene is the corner of a wooden study desk and appears on Home only. Game and Results use the plain cream page. | Keeps the spec's wooden table; the board must stay clear. |
+| D14 | The scene is the corner of a wooden study desk and appears on Home only. Game and Results use the plain cream page. Replaced by B1 of [backgrounds.md](backgrounds.md) once its pictures land. | Keeps the spec's wooden table; the board must stay clear. |
 | D15 | The image covers the whole tile face. Tiles have a slight radius, a 1 px light top edge and dark bottom edge, and a 3 px gap. The preview keeps a red frame. | Reads as molded plastic; the red frame is the toy's own mark. |
 | D16 | Fourteen components, listed in section 9. | Enough for every 1.0 screen in the spec. |
 | D17 | The interface bounces; the toy does not. No confetti. With "reduce motion" on, movement becomes a fade. | A bouncing tile would stop feeling like hard plastic. |
