@@ -19,10 +19,11 @@ Future<bool> openInBrowser(Uri uri) async {
   }
 }
 
-/// The page of the website for [page], `privacy` or `terms`, in
-/// [languageCode]. Built from `docs/legal` (README, Website).
-Uri legalPageUrl(String page, String languageCode) => Uri.parse(
-  'https://tiletoy.xocami.com/$page/${languageCode == 'vi' ? 'vi/' : ''}',
+/// The page of the website for [page], `privacy` or `terms`. The site, not
+/// the app, maps [locale] to a translation and falls back to English, so
+/// this URL keeps working as languages are added (README, Website).
+Uri legalPageUrl(String page, Locale locale) => Uri.parse(
+  'https://tiletoy.xocami.com/$page/?language=${locale.toLanguageTag()}',
 );
 
 /// Sound, haptics, tile numbers, shell scratches and language. Every change
@@ -43,10 +44,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _open(BuildContext context, String page) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = AppLocalizations.of(context)!.linkFailed;
-    final uri = legalPageUrl(
-      page,
-      Localizations.localeOf(context).languageCode,
-    );
+    final uri = legalPageUrl(page, Localizations.localeOf(context));
     if (!await openLink(uri)) {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     }

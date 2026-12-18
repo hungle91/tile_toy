@@ -1,0 +1,127 @@
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">{{heroEyebrow}}</p>
+      <h1>{{heroTitle}}</h1>
+      <p class="lead">{{heroLead}}</p>
+      <a class="btn btn-primary" href="#play">{{heroPlay}}</a>
+      {{stores}}
+    </div>
+    <img class="hero-logo" src="/assets/img/logo.webp" width="560" height="559" alt="Tile Toy" fetchpriority="high">
+  </div>
+</section>
+
+<section id="play" class="section play" aria-labelledby="play-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="play-title">{{playTitle}}</h2>
+      <p id="play-help">{{playLead}}</p>
+    </div>
+    <div class="play-grid">
+      <div class="play-stage">
+        <div class="stats">
+          <p class="pill"><span class="pill-label">{{playMoves}}</span> <span id="moves" class="pill-value">0</span></p>
+          <p class="pill"><span class="pill-label">{{playTime}}</span> <span id="clock" class="pill-value">0:00</span></p>
+        </div>
+        <div class="toy-frame">
+          <div id="toy" class="toy" role="group" aria-label="{{playBoard}}">
+            <noscript><p class="noscript">{{playNoScript}}</p></noscript>
+          </div>
+          <div id="win" class="win card" role="dialog" aria-labelledby="win-title" hidden>
+            <h3 id="win-title">{{playSolved}}</h3>
+            <p id="win-result" class="win-result"></p>
+            <p>{{playMore}}</p>
+            <button id="again" class="btn btn-primary" type="button">{{playAgain}}</button>
+            {{stores}}
+          </div>
+        </div>
+      </div>
+      <div class="play-panel card">
+        <fieldset class="field">
+          <legend>{{playSize}}</legend>
+          <div class="segmented">
+            <label><input type="radio" name="size" value="3" checked><span>3x3</span></label>
+            <label><input type="radio" name="size" value="4"><span>4x4</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>{{playPicture}}</legend>
+          <div class="pictures">
+            <label><input type="radio" name="picture" value="journey_01"><img src="/assets/pictures/journey_01-thumb.webp" width="56" height="56" alt="{{picture01}}"></label>
+            <label><input type="radio" name="picture" value="journey_09"><img src="/assets/pictures/journey_09-thumb.webp" width="56" height="56" alt="{{picture09}}"></label>
+            <label><input type="radio" name="picture" value="journey_17"><img src="/assets/pictures/journey_17-thumb.webp" width="56" height="56" alt="{{picture17}}"></label>
+            <label><input type="radio" name="picture" value="journey_25"><img src="/assets/pictures/journey_25-thumb.webp" width="56" height="56" alt="{{picture25}}"></label>
+            <label><input type="radio" name="picture" value="journey_33"><img src="/assets/pictures/journey_33-thumb.webp" width="56" height="56" alt="{{picture33}}"></label>
+          </div>
+        </fieldset>
+        <div class="play-buttons">
+          <button id="new" class="btn btn-secondary" type="button">{{playNew}}</button>
+          <button id="sound" class="btn btn-secondary" type="button" aria-pressed="true">{{playSound}}</button>
+        </div>
+        <p class="note">{{playParked}}</p>
+        <div class="shells">
+          <span class="swatches" aria-hidden="true"><i style="--c:#F7C948"></i><i style="--c:#F59BB7"></i><i style="--c:#6DB7F2"></i><i style="--c:#8CCB6B"></i><i style="--c:#F6A15A"></i><i class="clear" style="--c:#E3F0F2"></i></span>
+          <p><strong>{{shellsTitle}}.</strong> {{shellsText}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="features-title">{{featuresTitle}}</h2>
+      <p>{{featuresLead}}</p>
+    </div>
+    <div class="showcase">
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/journey.webp" width="56" height="56" alt="" loading="lazy"><h3>{{journeyTitle}}</h3><p>{{journeyText}}</p></div>
+        <img class="phone shot is-active" src="/assets/img/screens/{{screens}}/03-journey-400.webp" srcset="/assets/img/screens/{{screens}}/03-journey-400.webp 400w, /assets/img/screens/{{screens}}/03-journey-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenJourneyAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/daily.webp" width="56" height="56" alt="" loading="lazy"><h3>{{dailyTitle}}</h3><p>{{dailyText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/04-daily-400.webp" srcset="/assets/img/screens/{{screens}}/04-daily-400.webp 400w, /assets/img/screens/{{screens}}/04-daily-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenDailyAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/photos.webp" width="56" height="56" alt="" loading="lazy"><h3>{{photosTitle}}</h3><p>{{photosText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/08-crop-400.webp" srcset="/assets/img/screens/{{screens}}/08-crop-400.webp 400w, /assets/img/screens/{{screens}}/08-crop-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenCropAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/toybox.webp" width="56" height="56" alt="" loading="lazy"><h3>{{toyBoxTitle}}</h3><p>{{toyBoxText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/07-album-400.webp" srcset="/assets/img/screens/{{screens}}/07-album-400.webp 400w, /assets/img/screens/{{screens}}/07-album-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenAlbumAlt}}">
+      </div>
+      <div class="step">
+        <div class="step-text"><img class="step-icon" src="/assets/img/icons/star.webp" width="56" height="56" alt="" loading="lazy"><h3>{{moreTitle}}</h3><p>{{moreText}}</p></div>
+        <img class="phone shot" src="/assets/img/screens/{{screens}}/02-home-400.webp" srcset="/assets/img/screens/{{screens}}/02-home-400.webp 400w, /assets/img/screens/{{screens}}/02-home-800.webp 800w" sizes="(min-width: 900px) 320px, 70vw" width="400" height="711" loading="lazy" alt="{{screenHomeAlt}}">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="versions-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="versions-title">{{versionsTitle}}</h2>
+      <p>{{versionsLead}}</p>
+    </div>
+    <div class="versions">
+      <div class="card version">
+        <h3>{{freeTitle}}</h3>
+        <ul class="checks"><li>{{free1}}</li><li>{{free2}}</li><li>{{free3}}</li></ul>
+      </div>
+      <div class="card version version-full">
+        <h3>{{fullTitle}} <span class="tag">{{fullTag}}</span></h3>
+        <ul class="checks"><li>{{full1}}</li><li>{{full2}}</li><li>{{full3}}</li><li>{{full4}}</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section cta" aria-labelledby="cta-title">
+  <div class="wrap cta-inner">
+    <h2 id="cta-title">{{ctaTitle}}</h2>
+    <p>{{ctaText}}</p>
+    {{stores}}
+  </div>
+</section>

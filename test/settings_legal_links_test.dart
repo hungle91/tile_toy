@@ -52,24 +52,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the two rows open the English pages', (tester) async {
+  testWidgets('the two rows open the pages in the app language', (
+    tester,
+  ) async {
     await pump(tester);
     await tapRow(tester, 'Privacy Policy');
     await tapRow(tester, 'Terms of Use');
     expect(opened, [
-      Uri.parse('https://tiletoy.xocami.com/privacy/'),
-      Uri.parse('https://tiletoy.xocami.com/terms/'),
+      Uri.parse('https://tiletoy.xocami.com/privacy/?language=en'),
+      Uri.parse('https://tiletoy.xocami.com/terms/?language=en'),
     ]);
   });
 
-  testWidgets('in Vietnamese they open the Vietnamese pages', (tester) async {
+  testWidgets('in Vietnamese they ask for the Vietnamese pages', (
+    tester,
+  ) async {
     await pump(tester, locale: const Locale('vi'));
     await tapRow(tester, 'Chính sách quyền riêng tư');
     await tapRow(tester, 'Điều khoản sử dụng');
     expect(opened, [
-      Uri.parse('https://tiletoy.xocami.com/privacy/vi/'),
-      Uri.parse('https://tiletoy.xocami.com/terms/vi/'),
+      Uri.parse('https://tiletoy.xocami.com/privacy/?language=vi'),
+      Uri.parse('https://tiletoy.xocami.com/terms/?language=vi'),
     ]);
+  });
+
+  test('the language carries region and script, which the site maps', () {
+    expect(
+      legalPageUrl('privacy', const Locale('zh', 'TW')),
+      Uri.parse('https://tiletoy.xocami.com/privacy/?language=zh-TW'),
+    );
   });
 
   testWidgets('a link that cannot open shows a message', (tester) async {
