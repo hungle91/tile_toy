@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:puzzle_core/puzzle_core.dart';
@@ -11,6 +12,7 @@ import '../core/images/puzzle_images.dart';
 import '../core/monetization/ads_service.dart';
 import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
+import '../core/widgets/room_background.dart';
 import '../features/daily/daily_image.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/game/game_controller.dart';
@@ -50,9 +52,12 @@ GoRouter buildRouter({
   DateTime Function() now = DateTime.now,
   PhotoSource? photos,
   ShareImage? shareImage,
+  ValueListenable<String>? room,
 }) {
   photos ??= ImagePickerPhotoSource();
   shareImage ??= shareThroughSheet();
+  final dayRoom = room ?? ValueNotifier(roomBackgroundAsset(now()));
+  Widget inRoom(Widget page) => RoomBackground(room: dayRoom, child: page);
 
   /// Where the Level with [id] sits in [stages], or null.
   ({int stage, int level})? locate(String id) {
@@ -83,12 +88,14 @@ GoRouter buildRouter({
             state.extra is PickedPhoto ? null : '/photos',
         builder: (context, state) {
           final picked = state.extra! as PickedPhoto;
-          return CropScreen(
-            photo: picked.photo,
-            source: picked.source,
-            save: save,
-            store: photoStore,
-            analytics: analytics,
+          return inRoom(
+            CropScreen(
+              photo: picked.photo,
+              source: picked.source,
+              save: save,
+              store: photoStore,
+              analytics: analytics,
+            ),
           );
         },
       ),
@@ -109,18 +116,20 @@ GoRouter buildRouter({
           final unfinished = save.photoGameId == id
               ? save.unfinished(Mode.myPhotos)
               : null;
-          return GameScreen(
-            mode: Mode.myPhotos,
-            photoId: id,
-            resumed: unfinished?.size == size,
-            game: unfinished?.size == size ? unfinished! : startGame(size),
-            save: save,
-            ads: ads,
-            picture: photoStore.read(id),
-            solveHint: solveHint,
-            stuckAfter: stuckAfter,
-            feedback: feedback,
-            analytics: analytics,
+          return inRoom(
+            GameScreen(
+              mode: Mode.myPhotos,
+              photoId: id,
+              resumed: unfinished?.size == size,
+              game: unfinished?.size == size ? unfinished! : startGame(size),
+              save: save,
+              ads: ads,
+              picture: photoStore.read(id),
+              solveHint: solveHint,
+              stuckAfter: stuckAfter,
+              feedback: feedback,
+              analytics: analytics,
+            ),
           );
         },
       ),
@@ -131,23 +140,25 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/',
-                builder: (context, state) => HomeScreen(
-                  picture: picture,
-                  photoStore: photoStore,
-                  save: save,
-                  now: now,
+                builder: (context, state) => inRoom(
+                  HomeScreen(
+                    picture: picture,
+                    photoStore: photoStore,
+                    save: save,
+                    now: now,
+                  ),
                 ),
                 // Inside the Home tab, so the tab bar or rail stays.
                 routes: [
                   GoRoute(
                     path: 'settings',
                     builder: (context, state) =>
-                        SettingsScreen(save: save, ads: ads),
+                        inRoom(SettingsScreen(save: save, ads: ads)),
                   ),
                   GoRoute(
                     path: 'shop',
                     builder: (context, state) =>
-                        ShopScreen(fullVersion: fullVersion),
+                        inRoom(ShopScreen(fullVersion: fullVersion)),
                   ),
                 ],
               ),
@@ -157,8 +168,9 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/journey',
-                builder: (context, state) =>
-                    JourneyScreen(stages: stages, save: save, images: images),
+                builder: (context, state) => inRoom(
+                  JourneyScreen(stages: stages, save: save, images: images),
+                ),
               ),
             ],
           ),
@@ -166,8 +178,9 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/daily',
-                builder: (context, state) =>
-                    DailyScreen(save: save, now: now, images: images, ads: ads),
+                builder: (context, state) => inRoom(
+                  DailyScreen(save: save, now: now, images: images, ads: ads),
+                ),
               ),
             ],
           ),
@@ -175,11 +188,13 @@ GoRouter buildRouter({
             routes: [
               GoRoute(
                 path: '/photos',
-                builder: (context, state) => PhotosScreen(
-                  source: photos!,
-                  save: save,
-                  ads: ads,
-                  store: photoStore,
+                builder: (context, state) => inRoom(
+                  PhotosScreen(
+                    source: photos!,
+                    save: save,
+                    ads: ads,
+                    store: photoStore,
+                  ),
                 ),
                 routes: [
                   GoRoute(
@@ -188,10 +203,12 @@ GoRouter buildRouter({
                         save.photos.contains(state.pathParameters['id'])
                         ? null
                         : '/photos',
-                    builder: (context, state) => PhotoScreen(
-                      id: state.pathParameters['id']!,
-                      save: save,
-                      store: photoStore,
+                    builder: (context, state) => inRoom(
+                      PhotoScreen(
+                        id: state.pathParameters['id']!,
+                        save: save,
+                        store: photoStore,
+                      ),
                     ),
                   ),
                 ],
@@ -203,7 +220,7 @@ GoRouter buildRouter({
               GoRoute(
                 path: '/toy-box',
                 builder: (context, state) =>
-                    ToyBoxScreen(stages: stages, save: save),
+                    inRoom(ToyBoxScreen(stages: stages, save: save)),
                 routes: [
                   GoRoute(
                     path: ':album',
@@ -211,11 +228,13 @@ GoRouter buildRouter({
                         albumByName(state.pathParameters['album']!) == null
                         ? '/toy-box'
                         : null,
-                    builder: (context, state) => AlbumScreen(
-                      album: albumByName(state.pathParameters['album']!)!,
-                      stages: stages,
-                      save: save,
-                      images: images,
+                    builder: (context, state) => inRoom(
+                      AlbumScreen(
+                        album: albumByName(state.pathParameters['album']!)!,
+                        stages: stages,
+                        save: save,
+                        images: images,
+                      ),
                     ),
                   ),
                 ],
@@ -234,33 +253,37 @@ GoRouter buildRouter({
             : '/',
         // Home passes the unfinished Game to continue; without one, a new
         // Quick play Game starts.
-        builder: (context, state) => GameScreen(
-          mode: Mode.quickPlay,
-          resumed: state.extra is Game,
-          game: switch (state.extra) {
-            final Game unfinished => unfinished,
-            _ => startGame(int.parse(state.pathParameters['size']!)),
-          },
-          save: save,
-          ads: ads,
-          picture: picture,
-          solveHint: solveHint,
-          stuckAfter: stuckAfter,
-          feedback: feedback,
-          analytics: analytics,
+        builder: (context, state) => inRoom(
+          GameScreen(
+            mode: Mode.quickPlay,
+            resumed: state.extra is Game,
+            game: switch (state.extra) {
+              final Game unfinished => unfinished,
+              _ => startGame(int.parse(state.pathParameters['size']!)),
+            },
+            save: save,
+            ads: ads,
+            picture: picture,
+            solveHint: solveHint,
+            stuckAfter: stuckAfter,
+            feedback: feedback,
+            analytics: analytics,
+          ),
         ),
       ),
       GoRoute(
         path: '/first-game',
         redirect: (context, state) => save.firstGameDone ? '/' : null,
-        builder: (context, state) => GameScreen(
-          mode: null,
-          game: startFirstGame(),
-          save: save,
-          ads: ads,
-          picture: picture,
-          feedback: feedback,
-          analytics: analytics,
+        builder: (context, state) => inRoom(
+          GameScreen(
+            mode: null,
+            game: startFirstGame(),
+            save: save,
+            ads: ads,
+            picture: picture,
+            feedback: feedback,
+            analytics: analytics,
+          ),
         ),
       ),
       GoRoute(
@@ -271,22 +294,24 @@ GoRouter buildRouter({
         // The unfinished Journey Game continues when it is on this Level.
         builder: (context, state) {
           final level = openLevel(state.pathParameters['id']!)!;
-          return GameScreen(
-            // A new Level is a new screen, even when it replaces another.
-            key: ValueKey(level.id),
-            mode: Mode.journey,
-            level: level,
-            resumed: save.journeyLevelId == level.id,
-            game: save.journeyLevelId == level.id
-                ? save.unfinished(Mode.journey)!
-                : level.start(),
-            save: save,
-            ads: ads,
-            picture: images.full(level.imageId),
-            solveHint: solveHint,
-            stuckAfter: stuckAfter,
-            feedback: feedback,
-            analytics: analytics,
+          return inRoom(
+            GameScreen(
+              // A new Level is a new screen, even when it replaces another.
+              key: ValueKey(level.id),
+              mode: Mode.journey,
+              level: level,
+              resumed: save.journeyLevelId == level.id,
+              game: save.journeyLevelId == level.id
+                  ? save.unfinished(Mode.journey)!
+                  : level.start(),
+              save: save,
+              ads: ads,
+              picture: images.full(level.imageId),
+              solveHint: solveHint,
+              stuckAfter: stuckAfter,
+              feedback: feedback,
+              analytics: analytics,
+            ),
           );
         },
       ),
@@ -301,21 +326,23 @@ GoRouter buildRouter({
         },
         builder: (context, state) {
           final date = state.pathParameters['date']!;
-          return GameScreen(
-            key: ValueKey(date),
-            mode: Mode.daily,
-            dailyDate: date,
-            resumed: save.dailyDate == date,
-            game: save.dailyDate == date
-                ? save.unfinished(Mode.daily)!
-                : startDailyGame(DateTime.parse(date)),
-            save: save,
-            ads: ads,
-            picture: images.full(dailyImageId(date)),
-            solveHint: solveHint,
-            stuckAfter: stuckAfter,
-            feedback: feedback,
-            analytics: analytics,
+          return inRoom(
+            GameScreen(
+              key: ValueKey(date),
+              mode: Mode.daily,
+              dailyDate: date,
+              resumed: save.dailyDate == date,
+              game: save.dailyDate == date
+                  ? save.unfinished(Mode.daily)!
+                  : startDailyGame(DateTime.parse(date)),
+              save: save,
+              ads: ads,
+              picture: images.full(dailyImageId(date)),
+              solveHint: solveHint,
+              stuckAfter: stuckAfter,
+              feedback: feedback,
+              analytics: analytics,
+            ),
           );
         },
       ),
@@ -325,20 +352,22 @@ GoRouter buildRouter({
         redirect: (context, state) => state.extra is GameResult ? null : '/',
         builder: (context, state) {
           final result = state.extra! as GameResult;
-          return ResultsScreen(
-            result: result,
-            shareImage: shareImage!,
-            ads: ads,
-            analytics: analytics,
-            scratches: save.settings.scratches,
-            shellColor: save.settings.shellColor,
-            levels: switch (result.level?.id) {
-              final id? => switch (locate(id)) {
-                (:final stage, level: _) => stages[stage].levels,
+          return inRoom(
+            ResultsScreen(
+              result: result,
+              shareImage: shareImage!,
+              ads: ads,
+              analytics: analytics,
+              scratches: save.settings.scratches,
+              shellColor: save.settings.shellColor,
+              levels: switch (result.level?.id) {
+                final id? => switch (locate(id)) {
+                  (:final stage, level: _) => stages[stage].levels,
+                  null => const [],
+                },
                 null => const [],
               },
-              null => const [],
-            },
+            ),
           );
         },
       ),

@@ -165,6 +165,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         if (!didPop) _leave(_back);
       },
       child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(

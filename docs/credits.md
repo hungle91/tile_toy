@@ -10,7 +10,7 @@ Generated on 2026-12-13 with Nano Banana 3 (Google AI Studio API), driven throug
 
 | File | Subject |
 |---|---|
-| `home_scene.png` | Desk scene for Home |
+| `home_scene.webp` | Desk scene for Home, made again on 2026-12-18 (see the next section) |
 | `icon_home.png`, `icon_journey.png`, `icon_daily.png`, `icon_photos.png`, `icon_toybox.png`, `icon_shop.png` | Tab bar and Home icons |
 | `icon_star.png`, `icon_hint.png`, `icon_undo.png`, `icon_streak.png`, `icon_streak_freeze.png`, `icon_lock.png` | Reward and action icons |
 | `logo_tile_toy.png` | Tile Toy logo, 1024x1024 PNG with a transparent background, for the share image |
@@ -19,9 +19,34 @@ The hand pointer of the First Game (`icon_hand.png`) was generated on 2026-12-16
 
 The logo was generated on 2026-12-15 (Nano Banana 3 with transparency on, 1:1, 1K), picked from 3 candidates (the one in a square brown frame). It has no 2x or 3x variants. The app icons (`android/app/src/main/res/mipmap-*/ic_launcher.png`, `ios/Runner/Assets.xcassets/AppIcon.appiconset/`) are this logo on the cream page color, resized. Prompt: "Tile Toy game logo, the wordmark 'Tile Toy' in chunky rounded soft 3D clay toy letters, warm honey yellow (#F6C445) letters with a darker honey (#D99E1B) edge and cocoa brown (#4A3626) accents, sitting on a small cluster of sliding puzzle tiles with one tile missing. Centered, flat front view, clean isolated logo on a fully transparent background, no shadow on the ground, no extra text, no characters from existing media."
 
-Variants: 1x in `assets/images/`, 2x in `2.0x/`, 3x in `3.0x/`, resized from the 1024 px (icons) and 1530x2720 (scene) originals.
+Variants: 1x in `assets/images/`, 2x in `2.0x/`, 3x in `3.0x/`, resized from the 1024 px originals. The desk scene has no variants (next section).
 
 License: commercial use is allowed. The Google AI Studio terms (https://aistudio.google.com/docs/terms, checked 2026-12-15) state that AI Studio and the Gemini API are meant for developers building with Google AI models for professional or business purposes, not for consumer use. Asset House only calls this API with our own key.
+
+## Room backgrounds and the desk scene (`assets/images/backgrounds/`, `assets/images/home_scene.webp`)
+
+Generated on 2026-12-18 with Nano Banana 3 (Google AI Studio API), driven through Asset House. Prompts are original and written for Tile Toy; no third-party artwork was used as input. License: see above. The layout rules and the reasons behind them are in [design/backgrounds.md](design/backgrounds.md).
+
+Desk scene: 21:9 at 2K (3059x1311), saved as WebP (quality 88) at that size, with no 2x or 3x variants. Round 1 used the earlier Home scene as the reference image and gave the right style with the props too far out; round 2 used the best round 1 picture as the style reference and a flat layout guide (plain wood with a cup shape and a plant shape where the props belong) as a second reference. The second of four round 2 candidates was picked. Round 2 prompt: "A wide view of the top of a light honey wooden study desk, seen from the front and slightly above, soft daylight from the top-left, fine wood grain running from left to right. Only two small props: a small terracotta pencil cup with three colored pencils and a small cream pot with a round green leafy plant. Place them exactly where the shapes are in the second reference image, at exactly that size and no bigger; use that image only for the layout, not for its flat style. The center of the desk is empty and softly lit, and everything apart from the two props is plain wood that continues to all four edges. Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette, gentle soft lighting. Same art style, wood, materials and lighting as the first reference image. No text, no writing, no logos, no people, no hands, no characters from existing media."
+
+Room backgrounds: 3:4 at 1K (864x1152), two or three candidates each. `background_03` has the desk scene as its reference image; the other six have `background_03`. Each prompt is `<room>. <moment>. <style> <reference sentence>`:
+
+- Room: "The inside of a cozy study room seen from just behind a wooden desk, looking toward a large window with sheer white curtains tied back at both sides and a cushioned window seat, in the middle of the far wall, a pale wooden bookshelf with books and small plants on the left wall, a hanging plant and a round paper lamp near the window, a soft armchair with a knitted blanket on the right, a light rug on the floor"
+- Style: "Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette with soft pastel accents, gentle soft lighting. Bright, airy, high-key image: light cream walls, pale honey wood, a light floor, no dark areas, no deep shadows, no black. Full-frame interior with no people and no animals. No text, no writing, no logos, no characters from existing media."
+- Reference sentence for `background_03`: "Same art style, wood, materials and palette as the reference image, which shows the top of the desk this room is seen from."
+- Reference sentence for the other six: "Same room, same camera angle, same furniture and same layout as the reference image; only the light, the weather and the view outside the window change."
+
+| File | Moment | Tint |
+|---|---|---|
+| `background_01.webp` | Early morning: soft pale mist outside the window, cool cream and pale blue light | `#C4D3E6` |
+| `background_02.webp` | Morning: bright sun streaming through the window and the sheer curtains, warm stripes of light on the floor and the armchair | `#FFE2A0` |
+| `background_03.webp` | Noon: a clear blue sky with white puffy clouds and green treetops outside, bright even daylight | `#BFE0F5` |
+| `background_04.webp` | Rainy afternoon: light rain drops on the window glass, soft grey-blue overcast light, the room still bright and cozy | `#AEBBCB` |
+| `background_05.webp` | Just after the rain: a soft rainbow in the sky outside, wet green leaves sparkling, fresh bright light | `#C2E8CF` |
+| `background_06.webp` | Late afternoon: golden sunlight falling across the bookshelf, long soft warm light | `#F8C27A` |
+| `background_07.webp` | Sunset: a peach and pink sky outside the window, a warm glow in the room, the round paper lamp switched on | `#F6ACA6` |
+
+Export: resized to 540 px wide, Gaussian blur of radius 12 px, blended 35% toward the tint of its moment, saved as WebP (quality 90). The sharp originals stay in Asset House.
 
 ## Journey images (`assets/images/journey/`)
 

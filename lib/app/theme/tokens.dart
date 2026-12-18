@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 /// Interface color roles (`role.*`).
 abstract final class AppColors {
   static const page = Color(0xFFF4EBD6);
+  static const pageVeil = Color(0x99F4EBD6);
   static const card = Color(0xFFFFF9EA);
   static const text = Color(0xFF4A3626);
   static const textMuted = Color(0xFF6F5B47);

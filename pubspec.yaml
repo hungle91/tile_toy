@@ -97,6 +97,7 @@ flutter:
     - assets/images/
     - assets/images/journey/
     - assets/images/daily/
+    - assets/images/backgrounds/
     - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:

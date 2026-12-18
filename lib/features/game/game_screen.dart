@@ -438,6 +438,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         size.width >= AppLayout.railMinWidth && size.width > size.height;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([_controller, widget.save]),
