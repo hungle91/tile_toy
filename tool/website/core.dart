@@ -9,8 +9,8 @@ import 'package:tile_toy/core/config.dart';
 /// `globalThis.tileToyCore`:
 ///
 /// - `start(size, seed)`: a new Quick play Puzzle; returns its tiles.
-/// - `slideLength(cell)`: the Moves a Slide from [cell] would make.
-/// - `slide(cell)`: Slides and returns the Moves made, 0 when not legal.
+/// - `canSlide(cell)`: whether the tile at [cell] is next to the empty space.
+/// - `slide(cell)`: Slides that tile; returns whether it moved.
 /// - `tiles()`, `moves()`, `isSolved()`: the Game now.
 void main() {
   late Game game;
@@ -29,8 +29,8 @@ void main() {
       }).toJS,
     )
     ..setProperty(
-      'slideLength'.toJS,
-      ((int cell) => game.board.slideLength(cell)).toJS,
+      'canSlide'.toJS,
+      ((int cell) => game.board.canSlide(cell)).toJS,
     )
     ..setProperty('slide'.toJS, ((int cell) => game.slide(cell)).toJS)
     ..setProperty('tiles'.toJS, tiles.toJS)

@@ -10,25 +10,36 @@ void main() {
     expect(board.manhattanDistance, 0);
   });
 
-  test('a Slide shifts the whole line and counts one Move per tile', () {
+  test('a Slide moves one tile next to the empty space into it', () {
     final board = BoardState.solved(3);
-    // Cell 0 is the left end of the top row; the empty space is at 2.
-    expect(board.slide(0), 2);
-    expect(board.tiles, [2, 0, 1, 3, 4, 5, 6, 7, 8]);
-    expect(board.blankIndex, 0);
-    // Cell 6 is the bottom of the left column.
-    expect(board.slide(6), 2);
-    expect(board.tiles, [3, 0, 1, 6, 4, 5, 2, 7, 8]);
-    expect(board.manhattanDistance, 4);
+    // The empty space is at 2, the right end of the top row.
+    expect(board.slide(1), isTrue);
+    expect(board.tiles, [0, 2, 1, 3, 4, 5, 6, 7, 8]);
+    expect(board.blankIndex, 1);
+    expect(board.slide(4), isTrue);
+    expect(board.tiles, [0, 4, 1, 3, 2, 5, 6, 7, 8]);
+    expect(board.manhattanDistance, 2);
   });
 
-  test('a Slide off the line of the empty space does nothing', () {
+  test('a tile not next to the empty space cannot slide, even in its line', () {
     final board = BoardState.solved(3);
-    expect(board.slide(4), 0);
-    expect(board.slide(6), 0);
-    expect(board.slide(-1), 0);
-    expect(board.slide(9), 0);
+    for (final cell in [0, 2, 3, 4, 6, 8, -1, 9]) {
+      expect(board.canSlide(cell), isFalse, reason: 'cell $cell');
+      expect(board.slide(cell), isFalse, reason: 'cell $cell');
+    }
     expect(board.isSolved, isTrue);
+  });
+
+  test('the right end of a row is not next to the left end of the next', () {
+    // The empty space is at 3, the left end of the middle row.
+    final board = BoardState.fromTiles(3, [0, 1, 3, 2, 4, 5, 6, 7, 8]);
+    expect(
+      [
+        for (var c = 0; c < 9; c++)
+          if (board.canSlide(c)) c,
+      ],
+      [0, 4, 6],
+    );
   });
 
   test('fromTiles rejects anything that is not a full permutation', () {

@@ -17,12 +17,12 @@ Khi app đổi tính năng, giới hạn bản miễn phí hay quyền lợi B�
 |---|---|---|---|---|
 | Google Play | Tên ứng dụng | 30 ký tự | 24 | 27 |
 | Google Play | Mô tả ngắn | 80 ký tự | 77 | 78 |
-| Google Play | Mô tả đầy đủ | 4000 ký tự | 2084 | 2140 |
+| Google Play | Mô tả đầy đủ | 4000 ký tự | 1980 | 2045 |
 | App Store | Name | 30 ký tự | 24 | 27 |
 | App Store | Subtitle | 30 ký tự | 26 | 27 |
 | App Store | Promotional text | 170 ký tự | 139 | 136 |
 | App Store | Keywords | 100 ký tự (giữ dưới 100 byte) | 93 | 72 ký tự, 98 byte |
-| App Store | Description | 4000 ký tự | 2142 | 2211 |
+| App Store | Description | 4000 ký tự | 2038 | 2116 |
 
 Keywords của App Store được tính theo byte UTF-8 ở một số trường hợp, nên bản `vi` được giữ dưới 100 byte. Sửa từ khoá thì phải đếm lại.
 

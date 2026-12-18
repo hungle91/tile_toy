@@ -156,16 +156,16 @@ class GameController extends ChangeNotifier {
     return _hintSlidesLeft > 0;
   }
 
-  /// Slides the line at [index]. Returns the number of Moves made.
+  /// Slides the tile at [index]. Returns whether it moved.
   /// The clock starts on the first touch, legal or not.
-  int slide(int index) {
-    if (isSolved) return 0;
+  bool slide(int index) {
+    if (isSolved) return false;
     _started = true;
     resume();
     final followed = index == _solution.firstOrNull;
     final wasStuck = stuck;
     final made = _game.slide(index);
-    if (made > 0) {
+    if (made) {
       if (wasStuck) _stuckDone = true;
       if (followed) {
         _solution = _solution.sublist(1);

@@ -236,7 +236,7 @@
     if (solved || event.button > 0) return;
     touched();
     board.setPointerCapture(event.pointerId);
-    drag = { cell: hitCell(event), x: event.clientX, y: event.clientY, moved: false, line: null, along: 0, speed: 0, t: event.timeStamp };
+    drag = { cell: hitCell(event), x: event.clientX, y: event.clientY, moved: false, tile: null, along: 0, speed: 0, t: event.timeStamp };
   }
 
   function onPointerMove(event) {
@@ -245,30 +245,26 @@
     if (!drag.moved) {
       if (Math.hypot(dx, dy) < DRAG_START) return;
       drag.moved = true;
-      startLine();
+      startDrag();
     }
-    if (!drag.line) return;
+    if (!drag.tile) return;
     var size = board.getBoundingClientRect().width / n;
     var along = Math.max(0, Math.min(size, dx * drag.dir[0] + dy * drag.dir[1]));
     var dt = event.timeStamp - drag.t;
     if (dt > 0) drag.speed = (along - drag.along) / dt * 1000;
     drag.along = along;
     drag.t = event.timeStamp;
-    drag.line.forEach(function (tile) {
-      tile.style.translate = drag.dir[0] * along + "px " + drag.dir[1] * along + "px";
-    });
+    drag.tile.style.translate = drag.dir[0] * along + "px " + drag.dir[1] * along + "px";
   }
 
-  // The tiles from the pressed one up to the empty space follow the finger.
-  function startLine() {
+  // The pressed tile follows the finger, if it is next to the empty space.
+  function startDrag() {
     var cell = drag.cell;
-    if (cell === null || cell === -1 || parkedHome || !core.slideLength(cell)) return;
-    var blank = blankCell();
-    var step = blank % n === cell % n ? (blank > cell ? n : -n) : (blank > cell ? 1 : -1);
-    drag.dir = Math.abs(step) === 1 ? [Math.sign(step), 0] : [0, Math.sign(step)];
-    drag.line = [];
-    for (var c = cell; c !== blank; c += step) drag.line.push(tileEls[cells[c]]);
-    drag.line.forEach(function (tile) { tile.classList.add("dragging"); });
+    if (cell === null || cell === -1 || parkedHome || !core.canSlide(cell)) return;
+    var step = blankCell() - cell;
+    drag.dir = Math.abs(step) === 1 ? [step, 0] : [0, Math.sign(step)];
+    drag.tile = tileEls[cells[cell]];
+    drag.tile.classList.add("dragging");
   }
 
   function onPointerUp(event) {
@@ -276,29 +272,27 @@
     var current = drag;
     drag = null;
     if (!current.moved) return activate(current.cell);
-    if (!current.line) {
+    if (!current.tile) {
       if (current.cell === -1 || (parkedHome && current.cell === n - 1)) toggleParked();
       return;
     }
     var size = board.getBoundingClientRect().width / n;
-    release(current.line);
+    release(current.tile);
     if ((current.along > size / 2 || current.speed > SWIPE_SPEED) && core.slide(current.cell)) return slid();
     play("clack", 1);
   }
 
   function springBack() {
-    if (drag && drag.line) {
-      release(drag.line);
+    if (drag && drag.tile) {
+      release(drag.tile);
       play("clack", 1);
     }
     drag = null;
   }
 
-  function release(line) {
-    line.forEach(function (tile) {
-      tile.classList.remove("dragging");
-      tile.style.translate = "";
-    });
+  function release(tile) {
+    tile.classList.remove("dragging");
+    tile.style.translate = "";
   }
 
   // Arrow keys move the tile beside the empty space into it, as on a

@@ -25,7 +25,7 @@ Tile Toy: Xếp Hình Tuổi Thơ
 ```text
 Bạn còn nhớ món đồ chơi xếp hình bằng nhựa, có một ô trống để trượt các ô còn lại? Tile Toy mang nó trở lại: vẫn cái vỏ nhựa ấy, vẫn tiếng tách dưới ngón tay, và bức tranh liền lại sau từng lần trượt.
 
-Chạm vào ô cạnh ô trống, ô đó trượt vào. Chạm vào một ô xa hơn trên cùng hàng hoặc cột, cả dãy ô trượt theo, đúng như món đồ chơi thật. Bạn cũng có thể kéo hoặc vuốt. Câu đố nào cũng giải được.
+Chạm vào ô cạnh ô trống, ô đó trượt vào. Bạn cũng có thể kéo hoặc vuốt. Câu đố nào cũng giải được.
 
 MÓN ĐỒ CHƠI GẦN NHƯ CẦM ĐƯỢC
 • Vỏ nhựa, tiếng tách và rung nhẹ theo từng lần trượt.
@@ -95,7 +95,7 @@ xếp hình,trượt,đồ chơi xưa,hoài niệm,ghép tranh,xếp số,15,câ
 ```text
 Bạn còn nhớ món đồ chơi xếp hình bằng nhựa, có một ô trống để trượt các ô còn lại? Tile Toy mang nó trở lại: vẫn cái vỏ nhựa ấy, vẫn tiếng tách dưới ngón tay, và bức tranh liền lại sau từng lần trượt.
 
-Chạm vào ô cạnh ô trống, ô đó trượt vào. Chạm vào một ô xa hơn trên cùng hàng hoặc cột, cả dãy ô trượt theo, đúng như món đồ chơi thật. Bạn cũng có thể kéo hoặc vuốt. Câu đố nào cũng giải được.
+Chạm vào ô cạnh ô trống, ô đó trượt vào. Bạn cũng có thể kéo hoặc vuốt. Câu đố nào cũng giải được.
 
 MÓN ĐỒ CHƠI GẦN NHƯ CẦM ĐƯỢC
 • Vỏ nhựa, tiếng tách và rung nhẹ theo từng lần trượt.

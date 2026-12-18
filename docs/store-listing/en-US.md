@@ -25,7 +25,7 @@ The sliding tile toy from your childhood: slide, click, solve. Plays offline.
 ```text
 Remember the little plastic sliding puzzle with one missing tile? Tile Toy brings it back: the same shell, the same click under your thumb, and a picture that comes together one slide at a time.
 
-Tap a tile next to the empty space and it slides. Tap a tile further along the same row or column and the whole line slides with it, just like the real toy. Drag or swipe if you prefer. Every Puzzle can be solved.
+Tap a tile next to the empty space and it slides in. Drag or swipe if you prefer. Every Puzzle can be solved.
 
 A TOY YOU CAN ALMOST HOLD
 • A plastic shell with clicky sounds and haptics that follow every slide.
@@ -95,7 +95,7 @@ Remember the plastic puzzle with one missing tile? Slide it again: 80 Levels, a 
 ```text
 Remember the little plastic sliding puzzle with one missing tile? Tile Toy brings it back: the same shell, the same click under your thumb, and a picture that comes together one slide at a time.
 
-Tap a tile next to the empty space and it slides. Tap a tile further along the same row or column and the whole line slides with it, just like the real toy. Drag or swipe if you prefer. Every Puzzle can be solved.
+Tap a tile next to the empty space and it slides in. Drag or swipe if you prefer. Every Puzzle can be solved.
 
 A TOY YOU CAN ALMOST HOLD
 • A plastic shell with clicky sounds and haptics that follow every slide.

@@ -68,11 +68,11 @@ The player slides tiles into the empty space until the picture is whole again. E
 
 **Controls**
 
-- A **slide** is one player action: the touched tile and every tile between it and the empty space shift one cell, like the real toy.
-- Tap a tile in the same row or column as the empty space to slide that line.
-- Drag with a finger: the line follows the finger; released past halfway it snaps into place, otherwise it springs back.
+- A **slide** is one player action: the touched tile, which must be next to the empty space, shifts one cell into it. A tile further along the same row or column cannot move until the tiles between it and the empty space have moved (see `docs/adr/0003-a-slide-moves-one-tile.md`).
+- Tap a tile next to the empty space to slide it.
+- Drag with a finger: the tile follows the finger; released past halfway it snaps into place, otherwise it springs back.
 - A swipe is a fast drag that starts on a tile: it completes the slide by velocity. There is no board-wide swipe.
-- Tap a tile not in line with the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted. A tap or drag on the Parked tile does the same, unless the top-right cell is empty.
+- Tap a tile not next to the empty space: the tile bumps slightly with a "stuck" vibration, and no move is counted. A tap or drag on the Parked tile does the same, unless the top-right cell is empty.
 - The board state updates as soon as an input is accepted and the animation follows, so a new input is never blocked while tiles are still sliding.
 
 **Shuffling**
@@ -86,12 +86,12 @@ The level tool picks seeds that pass step 3 first time, so Journey never reseeds
 
 **Moves and timing**
 
-- A **move** is one tile shifting one cell, so a slide of 3 tiles counts as 3 moves. Moves are the unit for the move counter, par and `shuffleMoves`, matching how optimal solutions are counted.
+- A **move** is one tile shifting one cell, so every slide is one move. Moves are the unit for the move counter, par and `shuffleMoves`, matching how optimal solutions are counted.
 - The clock starts on the first touch and stops when the app goes to the background or the pause menu opens.
 
 **In-game help**
 
-- Undo: step back the last slide, unlimited. The move count still goes up, by the number of tiles in that slide.
+- Undo: step back the last slide, unlimited. The move count still goes up, by one.
 - Hint: the solver guides the next 5 slides, making each tile blink in turn as the player follows; the hint ends early if the player slides anything else. The number of slides per hint lives in a config file. Hints do not affect stars. Usage limits follow the Monetization section.
 - Tap the preview picture to see the original image enlarged, as large as the screen allows, over a dimmed background. It closes with its Close button, a tap on the background or Back. The clock keeps running while it is open.
 - Until the player has opened the enlarged preview once, a tip under the preview points at it at the start of each Game except the First Game, and closes on the first Slide. The 5x5 tip goes first when both would show.
@@ -273,7 +273,7 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 > Needs a redesign before 1.1 design work starts: two empty spaces do not map onto one Parking slot. The rules below predate the slot.
 
 - 5x5 or 6x6 board with two empty spaces; the goal has the last two spaces on the right of the bottom row empty.
-- Tap a tile in line with an empty space: the line slides toward the nearer empty space. Swipe: the line slides toward the empty space in the swipe direction.
+- Tap a tile next to an empty space: it slides into that space. A tile next to both empty spaces slides toward the one in the swipe direction.
 - Relaxed play: no timer, stars by moves versus par.
 - Hints use the row-by-row/column solver, treating the second empty space as a tile to move to the last position.
 - 20 levels (10 at 5x5, 10 at 6x6).
@@ -373,7 +373,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 
 | Module | Responsibility | Depends on |
 | --- | --- | --- |
-| puzzle\_core/board | BoardState (an N×N board with one empty space resting at the top-right cell when solved, and no rotation in 1.0; the Parking slot is display only, not board state; two empty spaces and per-tile rotation arrive with Rotate and Two Blanks in 1.2), Slide (shift a whole line), IsSolved, move counting, undo | None |
+| puzzle\_core/board | BoardState (an N×N board with one empty space resting at the top-right cell when solved, and no rotation in 1.0; the Parking slot is display only, not board state; two empty spaces and per-tile rotation arrive with Rotate and Two Blanks in 1.2), Slide (move one tile next to the empty space into it), IsSolved, move counting, undo | None |
 | puzzle\_core/random | Deterministic PRNG (Mulberry32, 32-bit operations only) and seed hashing (FNV-1a 32-bit); not dart:math Random, whose sequence is not guaranteed to stay the same across SDK versions | None |
 | puzzle\_core/shuffle | Seeded random-walk shuffle by move count, minimum distance check; frozen and versioned with `shuffleVersion`, pinned by golden-vector tests | board, random |
 | puzzle\_core/solver | Optimal A\* for 3x3; IDA\* with Manhattan + linear conflict for 4x4, with timeout; row-by-row/column solver for 5x5 and up | board |

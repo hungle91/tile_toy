@@ -7,11 +7,11 @@ A sliding tile puzzle app styled as the plastic sliding tile toy. This glossary 
 ### Play
 
 **Slide**:
-One player action that shifts a line of one or more tiles one cell toward the empty space.
+One player action that moves one tile next to the empty space into it. A tile further along that row or column waits until the tiles between have moved.
 _Avoid_: Move (as an action), swipe, step
 
 **Move**:
-One tile shifting one cell. It is the only unit for the move counter, for Par and for Shuffle length, so a Slide of three tiles is three Moves.
+One tile shifting one cell. It is the only unit for the move counter, for Par and for Shuffle length. Every Slide is one Move.
 _Avoid_: Step, turn
 
 **Parking slot**:

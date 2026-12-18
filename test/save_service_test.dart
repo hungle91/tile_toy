@@ -12,10 +12,7 @@ Game playedGame({int seed = 7}) {
   final game = Game.start(size: 3, seed: seed, shuffleMoves: 40);
   for (var n = 0; n < 3; n++) {
     game.slide(
-      List.generate(
-        9,
-        (i) => i,
-      ).firstWhere((i) => game.board.slideLength(i) > 0),
+      List.generate(9, (i) => i).firstWhere((i) => game.board.canSlide(i)),
     );
   }
   game.undo();

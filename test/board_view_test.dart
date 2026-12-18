@@ -16,12 +16,14 @@ void main() {
   /// (250, 150), above the empty space.
   BoardState oneSlideFromSolved() => BoardState.solved(3)..slide(5);
 
-  /// Not solved, with the empty space in the top-right cell and tile 1 in
-  /// line with it at cell 0. The last Slide was made at cell 2.
+  /// Not solved, with the empty space in the top-right cell. The last Slide
+  /// was made at cell 2.
   BoardState emptyTopRight() => BoardState.solved(3)
     ..slide(5)
+    ..slide(4)
     ..slide(3)
     ..slide(0)
+    ..slide(1)
     ..slide(2);
 
   /// A 3x3 board of 100 px cells under one row for the Parking slot, so
@@ -61,7 +63,7 @@ void main() {
                     onStuck: () => stuck++,
                     onSlide: (index) {
                       final made = board.slide(index);
-                      setState(() => moves += made);
+                      if (made) setState(() => moves++);
                       return made;
                     },
                   );
@@ -78,15 +80,20 @@ void main() {
     }
   }
 
-  testWidgets('tapping a tile in line with the empty space slides the line', (
-    tester,
-  ) async {
+  testWidgets('tapping a tile next to the empty space slides it; one further '
+      'along the row bumps', (tester) async {
     await pumpBoard(tester);
     await tester.tapAt(const Offset(50, 150));
     await tester.pumpAndSettle();
-    expect(moves, 2);
-    expect(board.tiles, [2, 0, 1, 3, 4, 5, 6, 7, 8]);
-    expect(stuck, 0);
+    expect(moves, 0);
+    expect(stuck, 1);
+    expect(board.isSolved, isTrue);
+
+    await tester.tapAt(const Offset(150, 150));
+    await tester.pumpAndSettle();
+    expect(moves, 1);
+    expect(board.tiles, [0, 2, 1, 3, 4, 5, 6, 7, 8]);
+    expect(stuck, 1);
   });
 
   /// Matches a canvas that draws the picture's top-right piece, cut from a
@@ -129,7 +136,7 @@ void main() {
             child: BoardView(
               board: BoardState.solved(3),
               image: image,
-              onSlide: (_) => 0,
+              onSlide: (_) => false,
             ),
           ),
         ),
@@ -180,9 +187,9 @@ void main() {
     expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
     expect(moves, 0);
 
-    await tester.tapAt(const Offset(50, 150));
+    await tester.tapAt(const Offset(150, 150));
     await tester.pumpAndSettle();
-    expect(moves, 2);
+    expect(moves, 1);
   });
 
   testWidgets('an Undo while the Parked tile is down sends it back up', (
@@ -196,8 +203,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CustomPaint), drawsParkedTileIn(cornerCell));
 
-    // Undo the last Slide: the tiles at cells 0 and 1 shift back right.
-    rebuild(() => board.slide(0));
+    // Undo the last Slide: the tile at cell 1 shifts back right.
+    rebuild(() => board.slide(1));
     await tester.pumpAndSettle();
     expect(find.byType(CustomPaint), drawsParkedTileIn(slotCell));
   });
@@ -341,7 +348,7 @@ void main() {
       await pumpBoard(tester, pressFeedback: true);
       expect(viewState(tester).pressDepth, 0);
 
-      final gesture = await tester.startGesture(const Offset(50, 150));
+      final gesture = await tester.startGesture(const Offset(150, 150));
       await tester.pump();
       await tester.pump(AppMotion.tilePressIn);
       expect(viewState(tester).pressDepth, 1);
@@ -350,7 +357,7 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(viewState(tester).pressDepth, 0);
-      expect(moves, 2);
+      expect(moves, 1);
     });
 
     testWidgets('a quick tap still dips the tile', (tester) async {
@@ -402,7 +409,7 @@ void main() {
       expect(viewState(tester).pressDepth, 0);
     });
 
-    testWidgets('the whole line stays sunk while it is dragged', (
+    testWidgets('the dragged tile stays sunk while it is dragged', (
       tester,
     ) async {
       await pumpBoard(tester, pressFeedback: true);
@@ -499,7 +506,7 @@ void main() {
         textDirection: TextDirection.ltr,
         child: BoardView(
           board: BoardState.solved(3),
-          onSlide: (_) => 0,
+          onSlide: (_) => false,
           hintCell: hintCell,
         ),
       ),

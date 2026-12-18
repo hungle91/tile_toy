@@ -30,14 +30,21 @@ class Game {
       }
       final size = json['size'] as int;
       final history = (json['history'] as List).cast<int>().toList();
-      if (history.any((cell) => cell < 0 || cell >= size * size)) {
-        throw const FormatException('Invalid history');
+      final board = BoardState.fromTiles(
+        size,
+        (json['tiles'] as List).cast<int>(),
+      );
+      // Every saved Slide must undo, one tile at a time. Saves from before
+      // docs/adr/0003 can hold a Slide of a whole line, and are dropped.
+      final check = board.copy();
+      for (final cell in history.reversed) {
+        if (!check.slide(cell)) throw const FormatException('Invalid history');
       }
       return Game._(
         size,
         json['seed'] as int,
         json['shuffleMoves'] as int,
-        BoardState.fromTiles(size, (json['tiles'] as List).cast<int>()),
+        board,
         json['moves'] as int,
         Duration(milliseconds: json['elapsedMs'] as int),
         history,
@@ -64,25 +71,23 @@ class Game {
   bool get isSolved => board.isSolved;
   bool get canUndo => _history.isNotEmpty;
 
-  /// Slides the line from the tile at [index] toward the empty space.
-  /// Returns the number of Moves made, 0 when the Slide is not legal.
-  int slide(int index) {
+  /// Slides the tile at [index] into the empty space. Returns false when it
+  /// is not next to the empty space.
+  bool slide(int index) {
     final blankBefore = board.blankIndex;
-    final made = board.slide(index);
-    if (made > 0) {
-      _history.add(blankBefore);
-      moves += made;
-    }
-    return made;
+    if (!board.slide(index)) return false;
+    _history.add(blankBefore);
+    moves++;
+    return true;
   }
 
-  /// Steps back the last Slide. Its Moves are added to [moves] again.
-  /// Returns the number of Moves made, 0 when there is nothing to undo.
-  int undo() {
-    if (_history.isEmpty) return 0;
-    final made = board.slide(_history.removeLast());
-    moves += made;
-    return made;
+  /// Steps back the last Slide. That is one more Move. Returns false when
+  /// there is nothing to undo.
+  bool undo() {
+    if (_history.isEmpty) return false;
+    board.slide(_history.removeLast());
+    moves++;
+    return true;
   }
 
   Map<String, dynamic> toJson() => {

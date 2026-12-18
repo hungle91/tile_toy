@@ -269,9 +269,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     });
   }
 
-  int _slide(int index) {
+  bool _slide(int index) {
     final made = _controller.slide(index);
-    if (made > 0) {
+    if (made) {
       _fiveTipOpen = false;
       widget.feedback.slid();
     }

@@ -32,7 +32,7 @@ Localization is generated (`generate: true`, `l10n.yaml`): edit `lib/l10n/app_en
 
 Two packages:
 
-- **`packages/puzzle_core/`**: pure Dart, no Flutter. Board rules (`BoardState`, Slide moves a whole line), `Game` (moves, undo, JSON), deterministic random (Mulberry32 + FNV-1a 32-bit), and the Shuffle. Planned to be portable to a backend that replays Daily Puzzle moves, so keep it Flutter-free and 32-bit-only.
+- **`packages/puzzle_core/`**: pure Dart, no Flutter. Board rules (`BoardState`, a Slide moves one tile next to the empty space), `Game` (moves, undo, JSON), deterministic random (Mulberry32 + FNV-1a 32-bit), and the Shuffle. Planned to be portable to a backend that replays Daily Puzzle moves, so keep it Flutter-free and 32-bit-only.
 - **App (`lib/`)**, organized by feature:
   - `lib/main.dart` is the composition root. Shared objects are built there and passed down through constructors. No state-management package: screens listen to `ChangeNotifier`/`ValueNotifier` (e.g. `GameController` wraps a `Game` plus its clock).
   - `lib/app/router.dart`: go_router. Five tabs live in a `StatefulShellRoute` (`TabScaffold`); `/game/:size` and `/results` sit outside it so the tab bar hides while playing. `/results` gets its `GameResult` via `state.extra` and redirects Home without one. Valid board sizes come from `AppConfig.shuffleMovesBySize` in `lib/core/config.dart`.

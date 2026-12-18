@@ -61,7 +61,7 @@ if(typeof a=="function")return J.G.prototype
 if(typeof a=="object"){if(a instanceof A.c){return a}else{return J.v.prototype}}return a},
 aE(a,b){if(a==null)return b==null
 if(typeof a!="object")return b!=null&&a===b
-return J.r(a).n(a,b)},
+return J.r(a).l(a,b)},
 aF(a){return J.r(a).gi(a)},
 bu(a){return J.r(a).gj(a)},
 R(a){return J.r(a).h(a)},
@@ -168,25 +168,25 @@ o["<non-identifier-key>"]=o
 delete o["<non-identifier-key>"]
 b.b=o
 p=o}n=p[r]
-if(n==null)p[r]=b.p(r,q)
+if(n==null)p[r]=b.q(r,q)
 else n.b=q}else if(typeof r=="number"&&(r&0x3fffffff)===r){m=b.c
 if(m==null){o=Object.create(null)
 o["<non-identifier-key>"]=o
 delete o["<non-identifier-key>"]
 b.c=o
 m=o}n=m[r]
-if(n==null)m[r]=b.p(r,q)
+if(n==null)m[r]=b.q(r,q)
 else n.b=q}else{l=b.d
 if(l==null){o=Object.create(null)
 o["<non-identifier-key>"]=o
 delete o["<non-identifier-key>"]
 b.d=o
-l=o}k=b.v(r)
+l=o}k=b.A(r)
 j=l[k]
-if(j==null)l[k]=[b.p(r,q)]
-else{s=b.A(j,r)
+if(j==null)l[k]=[b.q(r,q)]
+else{s=b.B(j,r)
 if(s>=0)j[s].b=q
-else j.push(b.p(r,q))}}}return b},
+else j.push(b.q(r,q))}}}return b},
 bC(a1){var t,s,r,q,p,o,n,m,l,k,j=a1.co,i=a1.iS,h=a1.iI,g=a1.nDA,f=a1.aI,e=a1.fs,d=a1.cs,c=e[0],b=d[0],a=j[c],a0=a1.fT
 a0.toString
 t=i?Object.create(new A.ap().constructor.prototype):Object.create(new A.C(null,null).constructor.prototype)
@@ -984,23 +984,23 @@ try{s={}
 $.Q.push(a)
 t.a+="{"
 s.a=!0
-a.u(0,new A.am(s,t))
+a.v(0,new A.am(s,t))
 t.a+="}"}finally{$.Q.pop()}s=t.a
 return s.charCodeAt(0)==0?s:s},
 J:function J(){},
 am:function am(a,b){this.a=a
 this.b=b},
-bE(a,b,c){var t,s,r=A.m([],c.t("e<0>"))
+bE(a,b,c){var t,s,r=A.m([],c.u("e<0>"))
 for(t=a.length,s=0;s<a.length;a.length===t||(0,A.bp)(a),++s)r.push(a[s])
 r.$flags=1
 return r},
-bH(a,b,c){var t,s=A.aM(b),r=new J.S(b,b.length,s.t("S<1>"))
-if(!r.B())return a
+bH(a,b,c){var t,s=A.aM(b),r=new J.S(b,b.length,s.u("S<1>"))
+if(!r.C())return a
 if(c.length===0){s=s.c
 do{t=r.d
-a+=A.k(t==null?s.a(t):t)}while(r.B())}else{t=r.d
+a+=A.k(t==null?s.a(t):t)}while(r.C())}else{t=r.d
 a+=A.k(t==null?s.c.a(t):t)
-for(s=s.c;r.B();){t=r.d
+for(s=s.c;r.C();){t=r.d
 a=a+c+A.k(t==null?s.a(t):t)}}return a},
 ai(a){if(typeof a=="number"||A.aP(a)||a==null)return J.R(a)
 if(typeof a=="string")return JSON.stringify(a)
@@ -1046,7 +1046,7 @@ if(typeof p=="function")A.aD(A.B("Attempting to rewrap a JS function."))
 t=function(a,b){return function(c,d){return a(b,c,d,arguments.length)}}(A.ch,p)
 t[$.aa()]=p
 q.start=t
-q.slideLength=A.bc(new A.ay(s))
+q.canSlide=A.bc(new A.ay(s))
 q.slide=A.bc(new A.az(s))
 q.tiles=A.aN(r)
 q.moves=A.aN(new A.aA(s))
@@ -1090,7 +1090,7 @@ for(t=a-1,s=a*t,r=u.t,q=b,p=-1,o=0;o<c;++o,p=n){n=j.c
 m=A.m([],r)
 if(n>=a)m.push(n-a)
 if(n<s)m.push(n+a)
-l=B.a.k(n,a)
+l=B.a.m(n,a)
 if(l>0)m.push(n-1)
 if(l<t)m.push(n+1)
 B.d.N(m,p)
@@ -1098,12 +1098,12 @@ l=m.length
 q=q+1831565813>>>0
 k=A.bd((q^q>>>15)>>>0,(q|1)>>>0)
 k=k+A.bd((k^k>>>7)>>>0,(k|61)>>>0)>>>0^k
-j.C(m[B.a.k((k^k>>>14)>>>0,l)])}return j}},B={}
+j.n(m[B.a.m((k^k>>>14)>>>0,l)])}return j}},B={}
 var w=[A,J,B]
 var $={}
 A.aG.prototype={}
 J.W.prototype={
-n(a,b){return a===b},
+l(a,b){return a===b},
 gi(a){return A.L(a)},
 h(a){return"Instance of '"+A.a2(a)+"'"},
 gj(a){return A.x(A.aO(this))}}
@@ -1113,7 +1113,7 @@ gi(a){return a?519018:218159},
 gj(a){return A.x(u.y)},
 $ij:1}
 J.E.prototype={
-n(a,b){return null==b},
+l(a,b){return null==b},
 h(a){return"null"},
 gi(a){return 0},
 $ij:1}
@@ -1147,7 +1147,7 @@ if(s==="")return r
 return r+" ("+s+"length: "+a.length+")"}}
 J.ak.prototype={}
 J.S.prototype={
-B(){var t,s=this,r=s.a,q=r.length
+C(){var t,s=this,r=s.a,q=r.length
 if(s.b!==q)throw A.d(A.bp(r))
 t=s.c
 if(t>=q){s.d=null
@@ -1164,12 +1164,12 @@ s=Math.log(t)/0.6931471805599453|0
 r=Math.pow(2,s)
 q=t<1?t/r:r/t
 return((q*9007199254740992|0)+(q*3542243181176521|0))*599197+s*1259&536870911},
-k(a,b){var t=a%b
+m(a,b){var t=a%b
 if(t===0)return 0
 if(t>0)return t
 if(b<0)return t-b
 else return t+b},
-l(a,b){if((a|0)===a)if(b>=1||b<-1)return a/b|0
+p(a,b){if((a|0)===a)if(b>=1||b<-1)return a/b|0
 return this.J(a,b)},
 J(a,b){var t=a/b
 if(t>=-2147483648&&t<=2147483647)return t|0
@@ -1200,12 +1200,12 @@ h(a){return"LateInitializationError: "+this.a}}
 A.U.prototype={
 h(a){return A.aH(this)}}
 A.V.prototype={
-E(){var t=this,s=t.$map
-if(s==null){s=new A.H(t.$ti.t("H<1,2>"))
+D(){var t=this,s=t.$map
+if(s==null){s=new A.H(t.$ti.u("H<1,2>"))
 A.cL(t.a,s)
 t.$map=s}return s},
-q(a,b){return this.E().q(0,b)},
-u(a,b){this.E().u(0,b)}}
+t(a,b){return this.D().t(0,b)},
+v(a,b){this.D().v(0,b)}}
 A.M.prototype={}
 A.n.prototype={
 h(a){var t=this.constructor,s=t==null?null:t.name
@@ -1222,7 +1222,7 @@ h(a){var t=this.$static_name
 if(t==null)return"Closure of unknown static method"
 return"Closure '"+A.br(t)+"'"}}
 A.C.prototype={
-n(a,b){if(b==null)return!1
+l(a,b){if(b==null)return!1
 if(this===b)return!0
 if(!(b instanceof A.C))return!1
 return this.$_target===b.$_target&&this.a===b.a},
@@ -1231,7 +1231,7 @@ h(a){return"Closure '"+this.$_name+"' of "+("Instance of '"+A.a2(this.a)+"'")}}
 A.ao.prototype={
 h(a){return"RuntimeError: "+this.a}}
 A.I.prototype={
-q(a,b){var t,s,r,q,p=null
+t(a,b){var t,s,r,q,p=null
 if(typeof b=="string"){t=this.b
 if(t==null)return p
 s=t[b]
@@ -1243,21 +1243,21 @@ r=s==null?p:s.b
 return r}else return this.K(b)},
 K(a){var t,s,r=this.d
 if(r==null)return null
-t=r[this.v(a)]
-s=this.A(t,a)
+t=r[this.A(a)]
+s=this.B(t,a)
 if(s<0)return null
 return t[s].b},
-u(a,b){var t=this,s=t.e,r=t.r
+v(a,b){var t=this,s=t.e,r=t.r
 while(s!=null){b.$2(s.a,s.b)
 if(r!==t.r)throw A.d(A.aW(t))
 s=s.c}},
-p(a,b){var t=this,s=new A.al(a,b)
+q(a,b){var t=this,s=new A.al(a,b)
 if(t.e==null)t.e=t.f=s
 else t.f=t.f.c=s;++t.a
 t.r=t.r+1&1073741823
 return s},
-v(a){return J.aF(a)&1073741823},
-A(a,b){var t,s
+A(a){return J.aF(a)&1073741823},
+B(a,b){var t,s
 if(a==null)return-1
 t=a.length
 for(s=0;s<t;++s)if(J.aE(a[s].a,b))return s
@@ -1265,18 +1265,18 @@ return-1},
 h(a){return A.aH(this)}}
 A.al.prototype={}
 A.H.prototype={
-v(a){return A.cJ(a)&1073741823},
-A(a,b){var t,s
+A(a){return A.cJ(a)&1073741823},
+B(a,b){var t,s
 if(a==null)return-1
 t=a.length
 for(s=0;s<t;++s)if(J.aE(a[s].a,b))return s
 return-1}}
 A.as.prototype={
-m(){var t=this.b
+k(){var t=this.b
 if(t===this)throw A.d(new A.a0("Local '' has not been initialized."))
 return t}}
 A.i.prototype={
-t(a){return A.au(v.typeUniverse,this,a)},
+u(a){return A.au(v.typeUniverse,this,a)},
 R(a){return A.bZ(v.typeUniverse,this,a)}}
 A.a6.prototype={}
 A.a7.prototype={
@@ -1318,7 +1318,7 @@ A.K.prototype={
 gi(a){return A.c.prototype.gi.call(this,0)},
 h(a){return"null"}}
 A.c.prototype={$ic:1,
-n(a,b){return this===b},
+l(a,b){return this===b},
 gi(a){return A.L(this)},
 h(a){return"Instance of '"+A.a2(this)+"'"},
 gj(a){return A.cM(this)},
@@ -1330,29 +1330,32 @@ A.ad.prototype={
 gF(){var t,s,r
 for(t=this.b,s=t.length,r=0;r<s;++r)if(t[r]!==r)return!1
 return!0},
-D(a){var t,s,r,q=this
-if(a<0||a>=q.b.length||a===q.c)return 0
-t=q.a
-s=B.a.l(a,t)
-r=q.c
-if(s===B.a.l(r,t))return Math.abs(a-r)
-if(B.a.k(a,t)===B.a.k(r,t))return B.a.l(Math.abs(a-r),t)
-return 0},
-C(a){var t,s,r,q,p=this,o=p.D(a)
-if(o===0)return 0
-t=p.c
-s=B.a.l(a-t,o)
-for(r=p.b;t!==a;t=q){q=t+s
-r[t]=r[q]}r[a]=p.a-1
-p.c=a
-return o},
+E(a){var t,s,r
+if(a<0||a>=this.b.length)return!1
+t=this.c
+s=Math.abs(a-t)
+r=this.a
+if(s!==r)t=s===1&&B.a.p(a,r)===B.a.p(t,r)
+else t=!0
+return t},
+n(a){var t,s=this
+if(!s.E(a))return!1
+t=s.b
+t[s.c]=t[a]
+t[a]=s.a-1
+s.c=a
+return!0},
 gM(){var t,s,r,q,p,o,n
 for(t=this.b,s=t.length,r=this.a,q=r-1,p=0,o=0;o<s;++o){n=t[o]
 if(n===q)continue
-p+=Math.abs(B.a.l(o,r)-B.a.l(n,r))+Math.abs(B.a.k(o,r)-B.a.k(n,r))}return p}}
-A.aj.prototype={}
+p+=Math.abs(B.a.p(o,r)-B.a.p(n,r))+Math.abs(B.a.m(o,r)-B.a.m(n,r))}return p}}
+A.aj.prototype={
+n(a){var t=this.d,s=t.c
+if(!t.n(a))return!1
+this.r.push(s);++this.e
+return!0}}
 A.aC.prototype={
-$0(){var t,s,r,q=A.m([],u.n),p=A.bE(this.a.m().d.b,!1,u.S)
+$0(){var t,s,r,q=A.m([],u.n),p=A.bE(this.a.k().d.b,!1,u.S)
 p.$flags=3
 t=p
 s=t.length
@@ -1360,20 +1363,18 @@ r=0
 for(;r<s;++r)q.push(t[r])
 return q}}
 A.ax.prototype={
-$2(a,b){var t=B.h.q(0,a)
+$2(a,b){var t=B.h.t(0,a)
 t.toString
 this.a.b=new A.aj(A.cR(b,t,a),A.m([],u.t))
 return this.b.$0()}}
 A.ay.prototype={
-$1(a){return this.a.m().d.D(a)}}
+$1(a){return this.a.k().d.E(a)}}
 A.az.prototype={
-$1(a){var t=this.a.m(),s=t.d,r=s.c,q=s.C(a)
-if(q>0){t.r.push(r)
-t.e+=q}return q}}
+$1(a){return this.a.k().n(a)}}
 A.aA.prototype={
-$0(){return this.a.m().e}}
+$0(){return this.a.k().e}}
 A.aB.prototype={
-$0(){return this.a.m().d.gF()}};(function aliases(){var t=J.o.prototype
+$0(){return this.a.k().d.gF()}};(function aliases(){var t=J.o.prototype
 t.G=t.h})();(function inheritance(){var t=hunkHelpers.inherit,s=hunkHelpers.inheritMany
 t(A.c,null)
 s(A.c,[A.aG,J.W,A.M,J.S,A.ah,A.U,A.n,A.J,A.al,A.as,A.i,A.a6,A.a7,A.K,A.a4,A.ad,A.aj])

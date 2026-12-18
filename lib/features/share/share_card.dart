@@ -58,7 +58,7 @@ class ShareCard extends StatelessWidget {
                   board: BoardView(
                     board: BoardState.solved(result.size),
                     image: result.image,
-                    onSlide: (_) => 0,
+                    onSlide: (_) => false,
                   ),
                 ),
               ),

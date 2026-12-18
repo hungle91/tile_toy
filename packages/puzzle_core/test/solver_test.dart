@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 
 Iterable<int> singleMoveCells(BoardState board) => [
   for (var cell = 0; cell < board.size * board.size; cell++)
-    if (board.slideLength(cell) == 1) cell,
+    if (board.canSlide(cell)) cell,
 ];
 
 /// The optimal number of Moves for every board of [size] within [maxDepth]
@@ -60,7 +60,7 @@ void expectSolvedIn(int moves, BoardState board, {Duration? timeLimit}) {
   final solution = solveOptimal(board, timeLimit: timeLimit)!;
   expect(solution, hasLength(moves), reason: reason);
   for (final cell in solution) {
-    expect(board.slide(cell), 1, reason: reason);
+    expect(board.slide(cell), isTrue, reason: reason);
   }
   expect(board.isSolved, isTrue, reason: reason);
 }
@@ -188,7 +188,7 @@ void main() {
         final solution = solveRowByRow(board);
         expect(solution, isNotNull, reason: reason);
         for (final cell in solution!) {
-          expect(board.slide(cell), 1, reason: reason);
+          expect(board.slide(cell), isTrue, reason: reason);
         }
         expect(board.isSolved, isTrue, reason: reason);
       }

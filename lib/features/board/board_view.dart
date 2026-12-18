@@ -35,9 +35,8 @@ class BoardView extends StatefulWidget {
 
   final BoardState board;
 
-  /// Asks for a Slide started at a cell. Returns the number of Moves made,
-  /// 0 when the Slide was not legal.
-  final int Function(int index) onSlide;
+  /// Asks for a Slide of the tile at a cell. Returns whether it moved.
+  final bool Function(int index) onSlide;
 
   /// The picture on the tiles. Without one, tiles show their number.
   final ui.Image? image;
@@ -52,8 +51,8 @@ class BoardView extends StatefulWidget {
   /// ignored.
   final bool solved;
 
-  /// Sinks the tile under the finger, and the line being dragged. For
-  /// boards that can be played.
+  /// Sinks the tile under the finger, or the one being dragged. For boards
+  /// that can be played.
   final bool pressFeedback;
 
   /// Seeds the small per-tile offset, chosen once per Game.
@@ -101,12 +100,12 @@ class _TileAnimation {
   }
 }
 
-/// A line of tiles following the finger toward the empty space.
+/// A tile following the finger toward the empty space.
 class _Drag {
-  _Drag(this.index, this.tiles, this.direction);
+  _Drag(this.index, this.tile, this.direction);
 
   final int index;
-  final Set<int> tiles;
+  final int tile;
   final Offset direction;
   double distance = 0;
 }
@@ -315,7 +314,7 @@ class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   Offset _offsetOf(int tile) {
     var offset = _animations[tile]?.valueAt(_now) ?? Offset.zero;
     final drag = _drag;
-    if (drag != null && drag.tiles.contains(tile)) {
+    if (drag != null && drag.tile == tile) {
       offset += drag.direction * drag.distance;
     }
     return offset;
@@ -340,8 +339,8 @@ class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     final cell = _cellAt(position);
     if (_onParked(position, cell)) return _moveParked();
     if (cell == null || cell == widget.board.blankIndex) return;
-    // A full grid, or a tile not in line with the empty space.
-    if (_parkedHome || widget.onSlide(cell) == 0) _bump(_shown[cell]);
+    // A full grid, or a tile not next to the empty space.
+    if (_parkedHome || !widget.onSlide(cell)) _bump(_shown[cell]);
   }
 
   bool _onParked(Offset position, int? cell) =>
@@ -385,17 +384,14 @@ class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     final position = details.localPosition;
     final cell = _cellAt(position);
     if (_onParked(position, cell)) return _moveParked();
-    if (cell == null || _parkedHome) return;
-    final length = widget.board.slideLength(cell);
-    if (length == 0) return;
-    final step = (widget.board.blankIndex - cell) ~/ length;
-    _drag = _Drag(
+    if (cell == null || _parkedHome || !widget.board.canSlide(cell)) return;
+    final drag = _drag = _Drag(
       cell,
-      {for (var i = 0; i < length; i++) _shown[cell + i * step]},
+      _shown[cell],
       // Unit vector from the touched cell toward the empty space.
-      (_cellOrigin(cell + step) - _cellOrigin(cell)) / _cell,
+      (_cellOrigin(widget.board.blankIndex) - _cellOrigin(cell)) / _cell,
     );
-    if (_pressPointer != null) setState(() => _pressed = _drag!.tiles);
+    if (_pressPointer != null) setState(() => _pressed = {drag.tile});
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
@@ -416,9 +412,9 @@ class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     final speed =
         velocity.dx * drag.direction.dx + velocity.dy * drag.direction.dy;
     // Past halfway, or a swipe: complete the Slide. didUpdateWidget then
-    // animates the rest of the way from where the finger left the tiles.
+    // animates the rest of the way from where the finger left the tile.
     final commit = drag.distance > _cell / 2 || speed > 300;
-    if (commit && widget.onSlide(drag.index) > 0) return;
+    if (commit && widget.onSlide(drag.index)) return;
     _springBack();
   }
 
@@ -427,13 +423,11 @@ class BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     if (drag == null) return;
     widget.onBounce?.call();
     setState(() {
-      for (final tile in drag.tiles) {
-        _animations[tile] = _TileAnimation(
-          drag.direction * drag.distance,
-          _now,
-          AppMotion.snapBack,
-        );
-      }
+      _animations[drag.tile] = _TileAnimation(
+        drag.direction * drag.distance,
+        _now,
+        AppMotion.snapBack,
+      );
       _drag = null;
     });
     _startTicker();

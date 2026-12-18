@@ -48,33 +48,23 @@ class BoardState {
     return true;
   }
 
-  /// How many Moves a Slide started at [index] would make: the tiles from
-  /// [index] to the empty space. 0 when [index] is the empty space or not in
-  /// its row or column.
-  int slideLength(int index) {
-    if (index < 0 || index >= _tiles.length || index == _blankIndex) return 0;
-    if (index ~/ size == _blankIndex ~/ size) {
-      return (index - _blankIndex).abs();
-    }
-    if (index % size == _blankIndex % size) {
-      return (index - _blankIndex).abs() ~/ size;
-    }
-    return 0;
+  /// Whether the tile at [index] is next to the empty space, so a Slide can
+  /// move it. A tile further along the same row or column cannot.
+  bool canSlide(int index) {
+    if (index < 0 || index >= _tiles.length) return false;
+    final distance = (index - _blankIndex).abs();
+    return distance == size ||
+        (distance == 1 && index ~/ size == _blankIndex ~/ size);
   }
 
-  /// Slides the tile at [index], and every tile between it and the empty
-  /// space, one cell toward the empty space. Returns the number of Moves made,
-  /// 0 when the Slide is not legal.
-  int slide(int index) {
-    final length = slideLength(index);
-    if (length == 0) return 0;
-    final step = (index - _blankIndex) ~/ length;
-    for (var cell = _blankIndex; cell != index; cell += step) {
-      _tiles[cell] = _tiles[cell + step];
-    }
+  /// Slides the tile at [index] into the empty space: one Move. Returns false,
+  /// changing nothing, when the tile is not next to the empty space.
+  bool slide(int index) {
+    if (!canSlide(index)) return false;
+    _tiles[_blankIndex] = _tiles[index];
     _tiles[index] = blank;
     _blankIndex = index;
-    return length;
+    return true;
   }
 
   /// Sum over all tiles of the row and column distance to their home cell.

@@ -134,8 +134,8 @@ void main() {
     final cell = List.generate(
       cells,
       (i) => i,
-    ).firstWhere((i) => view.board.slideLength(i) == 1);
-    expect(view.onSlide(cell), 1);
+    ).firstWhere((i) => view.board.canSlide(i));
+    expect(view.onSlide(cell), isTrue);
     await tester.pump();
   }
 
@@ -292,8 +292,8 @@ void main() {
     final cell = List.generate(
       9,
       (i) => i,
-    ).firstWhere((i) => view.board.slideLength(i) == 1);
-    expect(view.onSlide(cell), 1);
+    ).firstWhere((i) => view.board.canSlide(i));
+    expect(view.onSlide(cell), isTrue);
     await tester.pump();
     expect(find.text('1'), findsWidgets);
 
@@ -549,7 +549,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       final view = boardView(tester);
-      expect(view.board.slideLength(view.hintCell!), 1);
+      expect(view.board.canSlide(view.hintCell!), isTrue);
       // No second Hint while one is running.
       expect(hintButton(tester, left - 1).onPressed, isNull);
 
@@ -557,7 +557,7 @@ void main() {
       final other = List.generate(
         9,
         (i) => i,
-      ).firstWhere((i) => i != view.hintCell && view.board.slideLength(i) > 0);
+      ).firstWhere((i) => i != view.hintCell && view.board.canSlide(i));
       view.onSlide(other);
       await tester.pump();
       expect(boardView(tester).hintCell, isNull);
@@ -589,14 +589,14 @@ void main() {
       await tester.pump();
       await tester.pump();
       final view = boardView(tester);
-      expect(view.board.slideLength(view.hintCell!), 1);
+      expect(view.board.canSlide(view.hintCell!), isTrue);
       expect(hintButton(tester, 2).onPressed, isNull);
 
       // The blink never settles, so end the Hint before leaving.
       final other = List.generate(
         view.board.tiles.length,
         (i) => i,
-      ).firstWhere((i) => i != view.hintCell && view.board.slideLength(i) > 0);
+      ).firstWhere((i) => i != view.hintCell && view.board.canSlide(i));
       view.onSlide(other);
       await tester.pump();
       await leaveThroughPauseMenu(tester);
@@ -748,7 +748,7 @@ void main() {
         List.generate(
           view.board.tiles.length,
           (i) => i,
-        ).firstWhere((i) => view.board.slideLength(i) == 1),
+        ).firstWhere((i) => view.board.canSlide(i)),
       );
     }
     for (final cell in solveRowByRow(view.board)!) {
@@ -789,14 +789,14 @@ void main() {
     final cells = List.generate(board.tiles.length, (i) => i);
 
     final stuck = cells.firstWhere(
-      (i) => i != board.blankIndex && board.slideLength(i) == 0,
+      (i) => i != board.blankIndex && !board.canSlide(i),
     );
     await tester.tapAt(cellCenter(tester, stuck));
     await tester.pumpAndSettle();
     expect(audio.calls, ['stuck']);
     expect(haptics.calls, ['medium']);
 
-    final movable = cells.firstWhere((i) => board.slideLength(i) == 1);
+    final movable = cells.firstWhere((i) => board.canSlide(i));
     final toward =
         cellCenter(tester, board.blankIndex) - cellCenter(tester, movable);
     await tester.timedDragFrom(

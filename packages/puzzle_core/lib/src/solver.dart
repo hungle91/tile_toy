@@ -91,7 +91,7 @@ List<int> _aStar(BoardState board, void Function() checkTime) {
       }
       checkTime();
       for (var cell = 0; cell < current.size * current.size; cell++) {
-        if (current.slideLength(cell) != 1) continue;
+        if (!current.canSlide(cell)) continue;
         final next = current.copy()..slide(cell);
         final nextKey = keyOf(next);
         final known = cost[nextKey];

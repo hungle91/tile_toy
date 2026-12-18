@@ -21,9 +21,7 @@ Game almostSolved() => Game.fromJson({
 /// A legal Slide that is not the one at [next], the hinted cell by default.
 int otherSlide(GameController controller, {int? next}) =>
     List.generate(controller.board.tiles.length, (i) => i).firstWhere(
-      (i) =>
-          i != (next ?? controller.hintCell) &&
-          controller.board.slideLength(i) > 0,
+      (i) => i != (next ?? controller.hintCell) && controller.board.canSlide(i),
     );
 
 void main() {
@@ -37,7 +35,7 @@ void main() {
     expect(await controller.hint(), isTrue);
     expect(controller.canHint, isFalse);
     for (var n = 0; n < 5; n++) {
-      expect(controller.slide(controller.hintCell!), 1);
+      expect(controller.slide(controller.hintCell!), isTrue);
     }
     expect(controller.hintCell, isNull);
     expect(controller.canHint, isTrue);
@@ -103,11 +101,9 @@ void main() {
     await controller.hint();
     final hinted = controller.hintCell;
     final stuck = List.generate(9, (i) => i).firstWhere(
-      (i) =>
-          i != controller.board.blankIndex &&
-          controller.board.slideLength(i) == 0,
+      (i) => i != controller.board.blankIndex && !controller.board.canSlide(i),
     );
-    expect(controller.slide(stuck), 0);
+    expect(controller.slide(stuck), isFalse);
     expect(controller.hintCell, hinted);
     controller.dispose();
   });
@@ -138,7 +134,7 @@ void main() {
   bool solves(BoardState board, List<int> solution) {
     final copy = board.copy();
     for (final cell in solution) {
-      if (copy.slide(cell) != 1) return false;
+      if (!copy.slide(cell)) return false;
     }
     return copy.isSolved;
   }
@@ -346,7 +342,7 @@ void main() {
       final controller = GameController(startFirstGame(), firstGame: true);
       for (var left = 6; left > 0; left--) {
         final cell = controller.pointerCell!;
-        expect(controller.board.slideLength(cell), 1);
+        expect(controller.board.canSlide(cell), isTrue);
         final next = controller.board.copy()..slide(cell);
         expect(solveOptimal(next)!.length, left - 1);
         controller.slide(cell);

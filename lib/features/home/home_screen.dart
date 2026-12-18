@@ -260,7 +260,7 @@ class _HomeToyState extends State<_HomeToy> {
               board: board,
               image: snapshot.data,
               jitterSeed: game?.seed ?? 0,
-              onSlide: (_) => 0,
+              onSlide: (_) => false,
             ),
           ),
         );
