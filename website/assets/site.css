@@ -42,7 +42,7 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
 }
 
 .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
@@ -110,7 +110,18 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 .hero-grid { display: grid; gap: 24px; align-items: center; }
 .eyebrow { display: inline-block; margin-bottom: 16px; padding: 4px 16px; background: var(--selected); border-radius: 999px; font-weight: 600; font-size: 0.875rem; }
 .lead { max-width: 36rem; font-size: 1.25rem; color: var(--text-muted); margin-bottom: 28px; }
-.hero-logo { order: -1; width: min(200px, 50vw); transform: rotate(-3deg); filter: drop-shadow(0 12px 16px var(--shadow-color)); }
+.hero-logo {
+  order: -1; width: min(200px, 50vw); rotate: -3deg; filter: drop-shadow(0 12px 16px var(--shadow-color));
+  animation: logo-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both, float 6s ease-in-out 900ms infinite;
+}
+.hero-copy > * { animation: rise 500ms ease-out both; }
+.hero-copy > :nth-child(2) { animation-delay: 80ms; }
+.hero-copy > :nth-child(3) { animation-delay: 160ms; }
+.hero-copy > :nth-child(4) { animation-delay: 240ms; }
+.hero-copy > :nth-child(5) { animation-delay: 320ms; }
+@keyframes logo-in { from { opacity: 0; scale: 0.6; rotate: -14deg; } }
+@keyframes float { 50% { translate: 0 -10px; } }
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
 @media (min-width: 900px) {
   .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 48px; }
   .hero-logo { order: 0; width: 100%; max-width: 420px; justify-self: center; }
@@ -122,6 +133,16 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 .play-stage { width: 100%; max-width: 460px; margin: 0 auto; }
 .stats { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
 .toy-frame { position: relative; }
+.burst { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.burst > * { position: absolute; left: 50%; top: 55%; }
+.confetti { width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 2px; background: var(--c); }
+.burst img { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+.toy.won .board::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: var(--cell); pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, #FFFFFF8C 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%; animation: shine 900ms ease-out both;
+}
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -60% 0; } }
 .play-panel { padding: 24px; }
 .field { margin: 0 0 20px; padding: 0; border: 0; }
 .field legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
@@ -133,7 +154,8 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 .segmented input:focus-visible + span, .pictures input:focus-visible + img { outline: 3px solid var(--text); outline-offset: 2px; }
 .pictures { display: flex; flex-wrap: wrap; gap: 12px; }
 .pictures label { position: relative; display: block; }
-.pictures img { display: block; width: 56px; height: 56px; border-radius: var(--radius-thumb); border: 3px solid transparent; cursor: pointer; }
+.pictures img { display: block; width: 56px; height: 56px; border-radius: var(--radius-thumb); border: 3px solid transparent; cursor: pointer; transition: scale 150ms ease-out; }
+.pictures label:hover img { scale: 1.06; }
 .pictures input:checked + img { border-color: var(--text); }
 .play-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 20px; }
 .note { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
@@ -178,7 +200,7 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 
 .win {
   position: absolute; left: 8%; right: 8%; bottom: 6%;
-  padding: 20px 24px; text-align: center; animation: pop 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 2; padding: 20px 24px; text-align: center; animation: pop 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .win[hidden] { display: none; }
 .win h3 { font-size: 1.5rem; margin-bottom: 4px; }
@@ -188,7 +210,7 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 @keyframes pop { from { opacity: 0; transform: scale(0.92); } }
 
 /* Features: on wide screens one phone stays in view and shows the screen of
-   the feature being read (showcase.js); on phones each screen follows its text. */
+   the feature being read (home.js); on phones each screen follows its text. */
 .showcase { display: grid; gap: 48px; }
 .step-text { max-width: 30rem; }
 .step-icon { display: block; margin-bottom: 12px; }
@@ -223,7 +245,8 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 
 .versions { display: grid; gap: 20px; }
 @media (min-width: 760px) { .versions { grid-template-columns: 1fr 1fr; } }
-.version { padding: 28px; }
+.version { padding: 28px; transition: translate 200ms ease-out, box-shadow 200ms ease-out; }
+.version:hover, .reveals .version.reveal.is-in:hover { translate: 0 -4px; box-shadow: 0 12px 24px var(--shadow-color); }
 .version-full { background: var(--selected); border-color: var(--primary); }
 .tag { display: inline-block; margin-left: 8px; padding: 4px 12px; border-radius: 999px; background: var(--primary); font-size: 0.875rem; vertical-align: middle; }
 .checks { margin: 0; padding: 0; list-style: none; }
@@ -237,6 +260,11 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
 .cta-inner p { max-width: 40rem; margin: 0 auto; font-size: 1.25rem; }
 .cta .stores { justify-content: center; }
 .cta .store.is-soon { background: var(--card); }
+
+/* Blocks rise into view once, as they are scrolled to (home.js). */
+.reveals .reveal { opacity: 0; translate: 0 12px; transition: opacity 500ms ease-out, translate 500ms ease-out; }
+.reveals .reveal.is-in { opacity: 1; translate: 0 0; }
+.reveals .version.reveal.is-in { transition: opacity 500ms ease-out, translate 200ms ease-out, box-shadow 200ms ease-out; }
 
 /* Legal pages and the 404 page */
 .prose { max-width: 46rem; padding-top: 16px; }

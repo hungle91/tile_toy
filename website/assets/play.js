@@ -12,6 +12,8 @@
   var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   var SLIDE = 120;
   var CLOSE_GAPS = 300;
+  var CELEBRATE = 700;
+  var CONFETTI = ["#F7C948", "#F59BB7", "#6DB7F2", "#8CCB6B", "#F6A15A", "#FFFDF6"];
   var DRAG_START = 8;
   var SWIPE_SPEED = 300;
   var SCRATCHES = [
@@ -115,6 +117,7 @@
   function newGame() {
     timers.forEach(clearTimeout);
     timers = [];
+    root.parentNode.querySelectorAll(".burst").forEach(function (burst) { burst.remove(); });
     stopClock();
     elapsed = 0;
     n = Number(document.querySelector('input[name="size"]:checked').value);
@@ -171,14 +174,52 @@
         root.classList.add("won");
         play("snap", 1);
         wait(CLOSE_GAPS, function () {
-          winResult.textContent = text.playResult
-            .replace("{moves}", core.moves())
-            .replace("{time}", clockEl.textContent);
-          winEl.hidden = false;
-          againButton.focus();
+          celebrate();
+          wait(CELEBRATE, showResult);
         });
       });
     });
+  }
+
+  function showResult() {
+    winResult.textContent = text.playResult
+      .replace("{moves}", core.moves())
+      .replace("{time}", clockEl.textContent);
+    winEl.hidden = false;
+    againButton.focus();
+  }
+
+  // Stars and paper bits burst out of the solved picture. The app has no
+  // such effect; the website plays it once per win.
+  function celebrate() {
+    if (reducedMotion.matches || !Element.prototype.animate) return;
+    var burst = document.createElement("div");
+    burst.className = "burst";
+    burst.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 30; i++) {
+      var bit;
+      if (i < 6) {
+        bit = document.createElement("img");
+        bit.src = "/assets/img/icons/star.webp";
+        bit.alt = "";
+      } else {
+        bit = document.createElement("span");
+        bit.className = "confetti";
+        bit.style.setProperty("--c", CONFETTI[i % CONFETTI.length]);
+      }
+      var angle = Math.random() * Math.PI * 2;
+      var reach = 120 + Math.random() * 140;
+      var x = Math.cos(angle) * reach, y = Math.sin(angle) * reach - 40;
+      var spin = (Math.random() - 0.5) * 720;
+      bit.animate([
+        { transform: "translate(0, 0) rotate(0deg) scale(0.4)", opacity: 1 },
+        { transform: "translate(" + x + "px, " + y + "px) rotate(" + spin + "deg) scale(1)", opacity: 1, offset: 0.6 },
+        { transform: "translate(" + x * 1.15 + "px, " + (y + 90) + "px) rotate(" + spin * 1.4 + "deg) scale(0.9)", opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "forwards" });
+      burst.appendChild(bit);
+    }
+    root.parentNode.appendChild(burst);
+    timers.push(setTimeout(function () { burst.remove(); }, 1800));
   }
 
   function hitCell(event) {

@@ -296,7 +296,7 @@ $main
 <p class="copyright">© 2026 <a href="https://xocami.com/">Xocami Studio</a></p>
 </div>
 </footer>
-${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('</', r'<\/')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n<script src="/assets/showcase.js" defer></script>\n' : ''}</body>
+${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('</', r'<\/')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n<script src="/assets/home.js" defer></script>\n' : ''}</body>
 </html>
 ''';
 }
