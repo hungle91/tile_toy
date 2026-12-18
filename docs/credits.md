@@ -46,7 +46,7 @@ Room backgrounds: 3:4 at 1K (864x1152), two or three candidates each. `backgroun
 | `background_06.webp` | Late afternoon: golden sunlight falling across the bookshelf, long soft warm light | `#F8C27A` |
 | `background_07.webp` | Sunset: a peach and pink sky outside the window, a warm glow in the room, the round paper lamp switched on | `#F6ACA6` |
 
-Export: resized to 540 px wide, Gaussian blur of radius 12 px, blended 35% toward the tint of its moment, saved as WebP (quality 90). The sharp originals stay in Asset House.
+Export: kept at 864 px wide, Gaussian blur of radius 2 px, blended 35% toward the tint of its moment, saved as WebP (quality 90). The sharp originals stay in Asset House.
 
 ## Journey images (`assets/images/journey/`)
 
