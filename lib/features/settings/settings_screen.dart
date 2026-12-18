@@ -10,10 +10,11 @@ import '../../core/widgets/app_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/shell_picker.dart';
 
-/// Opens [uri] in the browser. False when nothing could open it.
-Future<bool> openInBrowser(Uri uri) async {
+/// Opens [uri] in an in-app browser view (Custom Tabs on Android, Safari view
+/// on iOS), falling back to the browser. False when nothing could open it.
+Future<bool> openInApp(Uri uri) async {
   try {
-    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    return await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
   } on Exception {
     return false;
   }
@@ -28,13 +29,13 @@ Uri legalPageUrl(String page, Locale locale) => Uri.parse(
 
 /// Sound, haptics, tile numbers, shell scratches and language. Every change
 /// is saved at once. Ad consent shows only where the consent SDK requires it.
-/// The Privacy Policy and Terms of Use open in the browser.
+/// The Privacy Policy and Terms of Use open inside the app.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.save,
     required this.ads,
-    this.openLink = openInBrowser,
+    this.openLink = openInApp,
   });
 
   final SaveService save;
@@ -179,7 +180,7 @@ class SettingsScreen extends StatelessWidget {
                           ])
                             ListTile(
                               title: Text(title),
-                              trailing: const Icon(Icons.open_in_new_rounded),
+                              trailing: const Icon(Icons.chevron_right_rounded),
                               onTap: () => _open(context, page),
                             ),
                         ],
