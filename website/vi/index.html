@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tile Toy: Xếp Hình Tuổi Thơ, đồ chơi xếp hình trượt</title>
+<meta name="description" content="Đồ chơi xếp hình trượt tuổi thơ: trượt ô, nghe tách tách, ghép xong bức tranh. Chơi không cần mạng. Chơi thử ngay trên trình duyệt, sắp có trên Android và iOS.">
+<link rel="canonical" href="https://tiletoy.xocami.com/vi/">
+<link rel="alternate" hreflang="en" href="https://tiletoy.xocami.com/">
+<link rel="alternate" hreflang="vi" href="https://tiletoy.xocami.com/vi/">
+<link rel="alternate" hreflang="x-default" href="https://tiletoy.xocami.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tile Toy">
+<meta property="og:title" content="Tile Toy: Xếp Hình Tuổi Thơ, đồ chơi xếp hình trượt">
+<meta property="og:description" content="Đồ chơi xếp hình trượt tuổi thơ: trượt ô, nghe tách tách, ghép xong bức tranh. Chơi không cần mạng. Chơi thử ngay trên trình duyệt, sắp có trên Android và iOS.">
+<meta property="og:url" content="https://tiletoy.xocami.com/vi/">
+<meta property="og:image" content="https://tiletoy.xocami.com/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F4EBD6">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/baloo2-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/baloo2-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua, đến nội dung</a>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="brand" href="/vi/"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>Tile Toy</span></a>
+<nav class="site-nav" aria-label="Chính"><a href="/vi/#play">Chơi thử</a><a href="/vi/#features">Tính năng</a><a href="/vi/#screens">Hình ảnh</a></nav>
+<nav class="languages" aria-label="Ngôn ngữ"><a href="/" hreflang="en" lang="en">English</a><a href="/vi/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a></nav>
+</div>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Xếp hình trượt cho Android và iOS</p>
+      <h1>Món đồ chơi xếp hình trượt của tuổi thơ</h1>
+      <p class="lead">Bạn còn nhớ món đồ chơi xếp hình bằng nhựa, có một ô trống để trượt các ô còn lại? Tile Toy mang nó trở lại: vẫn cái vỏ nhựa ấy, vẫn tiếng tách dưới ngón tay, và bức tranh liền lại sau từng lần trượt.</p>
+      <a class="btn btn-primary" href="#play">Chơi thử ngay</a>
+      <div class="stores" role="group" aria-label="Tải ứng dụng"><span class="store is-soon"><span class="store-name">Google Play</span> <span class="store-note">Sắp ra mắt</span></span><span class="store is-soon"><span class="store-name">App Store</span> <span class="store-note">Sắp ra mắt</span></span></div>
+    </div>
+    <img class="hero-logo" src="/assets/img/logo.webp" width="560" height="559" alt="Tile Toy" fetchpriority="high">
+  </div>
+</section>
+
+<section id="play" class="section play" aria-labelledby="play-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="play-title">Chơi thử ở đây</h2>
+      <p id="play-help">Chạm vào ô cạnh ô trống, ô đó trượt vào. Chạm vào một ô xa hơn trên cùng hàng hoặc cột, cả dãy ô trượt theo, đúng như món đồ chơi thật. Bạn cũng có thể kéo, vuốt hoặc dùng phím mũi tên.</p>
+    </div>
+    <div class="play-grid">
+      <div class="play-stage">
+        <div class="stats">
+          <p class="pill"><span class="pill-label">Số bước</span> <span id="moves" class="pill-value">0</span></p>
+          <p class="pill"><span class="pill-label">Thời gian</span> <span id="clock" class="pill-value">0:00</span></p>
+        </div>
+        <div class="toy-frame">
+          <div id="toy" class="toy" role="group" aria-label="Bàn xếp hình">
+            <noscript><p class="noscript">Hãy bật JavaScript để chơi thử ở đây.</p></noscript>
+          </div>
+          <div id="win" class="win card" role="dialog" aria-labelledby="win-title" hidden>
+            <h3 id="win-title">Hoàn thành!</h3>
+            <p id="win-result" class="win-result"></p>
+            <p>80 màn, mỗi ngày một câu đố mới, và ảnh của bạn biến thành câu đố đang chờ trong ứng dụng.</p>
+            <button id="again" class="btn btn-primary" type="button">Chơi ván mới</button>
+          </div>
+        </div>
+      </div>
+      <div class="play-panel card">
+        <fieldset class="field">
+          <legend>Bàn</legend>
+          <div class="segmented">
+            <label><input type="radio" name="size" value="3" checked><span>3x3</span></label>
+            <label><input type="radio" name="size" value="4"><span>4x4</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Tranh</legend>
+          <div class="pictures">
+            <label><input type="radio" name="picture" value="journey_01"><img src="/assets/pictures/journey_01-thumb.webp" width="56" height="56" alt="Chú cáo trong rừng thu"></label>
+            <label><input type="radio" name="picture" value="journey_09"><img src="/assets/pictures/journey_09-thumb.webp" width="56" height="56" alt="Sushi trên bàn gỗ"></label>
+            <label><input type="radio" name="picture" value="journey_17"><img src="/assets/pictures/journey_17-thumb.webp" width="56" height="56" alt="Làng núi phủ tuyết"></label>
+            <label><input type="radio" name="picture" value="journey_25"><img src="/assets/pictures/journey_25-thumb.webp" width="56" height="56" alt="Ngày Tết trong một gia đình Việt"></label>
+            <label><input type="radio" name="picture" value="journey_33"><img src="/assets/pictures/journey_33-thumb.webp" width="56" height="56" alt="Quảng trường phố cổ châu Âu"></label>
+          </div>
+        </fieldset>
+        <div class="play-buttons">
+          <button id="new" class="btn btn-secondary" type="button">Câu đố mới</button>
+          <button id="sound" class="btn btn-secondary" type="button" aria-pressed="true">Âm thanh</button>
+        </div>
+        <p class="note">Mảnh góc trên bên phải nằm chờ trong khe phía trên bàn. Khi ô trống tới góc trên bên phải, bạn có thể trượt mảnh đó xuống rồi đẩy lên lại. Xếp xong phần còn lại, mảnh đó tự trượt vào chỗ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="features-title">Trong ứng dụng có gì</h2>
+      <p>Mọi chế độ đều chơi được khi không có mạng. Không cần tài khoản, không cần đăng nhập.</p>
+    </div>
+    <ul class="feature-grid">
+      <li class="card feature"><img src="/assets/img/icons/journey.webp" width="56" height="56" alt="" loading="lazy"><h3>Chặng</h3><p>80 màn chia làm 3 vòng: 3x3, rồi 4x4, rồi 5x5. Mỗi màn đạt tối đa 3 sao, xếp càng ít bước càng nhiều sao. Bí rồi? Dùng Gợi ý hoặc Hoàn tác một bước.</p></li>
+      <li class="card feature"><img src="/assets/img/icons/daily.webp" width="56" height="56" alt="" loading="lazy"><h3>Câu đố hôm nay</h3><p>Mỗi ngày một câu đố mới, mọi người chơi cùng một câu đố: ngày thường 4x4, cuối tuần 5x5. Giữ chuỗi ngày chơi liên tục, lượt đóng băng giữ chuỗi khi bạn lỡ một ngày.</p></li>
+      <li class="card feature"><img src="/assets/img/icons/photos.webp" width="56" height="56" alt="" loading="lazy"><h3>Ảnh của tôi</h3><p>Biến ảnh gia đình, thú cưng hay góc vườn của bạn thành câu đố. Cắt ảnh, chọn 3x3, 4x4 hoặc 5x5, rồi chơi. Ảnh chỉ nằm trên máy của bạn.</p></li>
+      <li class="card feature"><img src="/assets/img/icons/toybox.webp" width="56" height="56" alt="" loading="lazy"><h3>Hộp đồ</h3><p>Mỗi bức tranh bạn giải xong được cất vào bộ sưu tập: Động vật, Ẩm thực, Phong cảnh, Lễ hội, Thành phố và Hằng ngày. Tranh chưa giải bị làm mờ, chờ bạn giải.</p></li>
+      <li class="card feature">
+        <span class="swatches" aria-hidden="true"><i style="--c:#F7C948"></i><i style="--c:#F59BB7"></i><i style="--c:#6DB7F2"></i><i style="--c:#8CCB6B"></i><i style="--c:#F6A15A"></i><i class="clear" style="--c:#E3F0F2"></i></span>
+        <h3>Sáu màu vỏ</h3><p>Có sẵn màu vàng, chơi để mở thêm hồng, xanh dương, xanh lá, cam và trong suốt. Tiếng tách và rung nhẹ theo từng lần trượt.</p>
+      </li>
+      <li class="card feature"><img src="/assets/img/icons/star.webp" width="56" height="56" alt="" loading="lazy"><h3>Một phút hay cả buổi tối</h3><p>Chơi nhanh 3x3, 4x4 hoặc 5x5, và chia sẻ ảnh bức tranh đã xếp xong. Tiếng Việt và tiếng Anh, trên điện thoại và máy tính bảng.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="screens" class="section" aria-labelledby="screens-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="screens-title">Xem kỹ hơn</h2>
+    </div>
+    <ul class="screens" tabindex="0" aria-label="Ảnh chụp màn hình">
+      <li><figure><img class="phone" src="/assets/img/screens/vi/02-home-400.webp" srcset="/assets/img/screens/vi/02-home-400.webp 400w, /assets/img/screens/vi/02-home-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="Trang chủ của Tile Toy với Chặng, Câu đố hôm nay và Chơi nhanh"><figcaption>Trang chủ</figcaption></figure></li>
+      <li><figure><img class="phone" src="/assets/img/screens/vi/03-journey-400.webp" srcset="/assets/img/screens/vi/03-journey-400.webp 400w, /assets/img/screens/vi/03-journey-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="Bản đồ Chặng với các màn và số sao"><figcaption>Chặng</figcaption></figure></li>
+      <li><figure><img class="phone" src="/assets/img/screens/vi/04-daily-400.webp" srcset="/assets/img/screens/vi/04-daily-400.webp 400w, /assets/img/screens/vi/04-daily-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="Màn hình Câu đố hôm nay với lịch tháng và chuỗi ngày chơi"><figcaption>Câu đố hôm nay</figcaption></figure></li>
+      <li><figure><img class="phone" src="/assets/img/screens/vi/07-album-400.webp" srcset="/assets/img/screens/vi/07-album-400.webp 400w, /assets/img/screens/vi/07-album-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="Một bộ sưu tập trong Hộp đồ với tranh đã giải và tranh còn mờ"><figcaption>Hộp đồ</figcaption></figure></li>
+      <li><figure><img class="phone" src="/assets/img/screens/vi/08-crop-400.webp" srcset="/assets/img/screens/vi/08-crop-400.webp 400w, /assets/img/screens/vi/08-crop-800.webp 800w" sizes="(min-width: 1100px) 200px, 62vw" width="400" height="711" loading="lazy" alt="Cắt một bức ảnh thành câu đố hình vuông"><figcaption>Ảnh của tôi</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="versions-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="versions-title">Miễn phí, có Bản đầy đủ</h2>
+      <p>Quảng cáo không bao giờ xuất hiện khi bạn đang chơi.</p>
+    </div>
+    <div class="versions">
+      <div class="card version">
+        <h3>Miễn phí</h3>
+        <ul class="checks"><li>Toàn bộ các màn và câu đố hằng ngày</li><li>3 Gợi ý và 1 ảnh mới mỗi ngày</li><li>Khi muốn, xem một quảng cáo ngắn để có thêm Gợi ý, thêm một ảnh hoặc một lượt đóng băng</li></ul>
+      </div>
+      <div class="card version version-full">
+        <h3>Bản đầy đủ <span class="tag">Mua một lần</span></h3>
+        <ul class="checks"><li>Không có quảng cáo xen giữa</li><li>Gợi ý không giới hạn</li><li>Thêm ảnh của bạn không giới hạn</li><li>Vỏ Trong suốt</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section cta" aria-labelledby="cta-title">
+  <div class="wrap cta-inner">
+    <h2 id="cta-title">Trượt lại nào</h2>
+    <p>Còn nhớ món đồ chơi xếp hình bằng nhựa có một ô trống? Trượt lại nào: 80 màn, mỗi ngày một câu đố mới, và biến ảnh của bạn thành câu đố.</p>
+    <div class="stores" role="group" aria-label="Tải ứng dụng"><span class="store is-soon"><span class="store-name">Google Play</span> <span class="store-note">Sắp ra mắt</span></span><span class="store is-soon"><span class="store-name">App Store</span> <span class="store-note">Sắp ra mắt</span></span></div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="wrap footer-row">
+<div>
+<a class="brand" href="/vi/"><img src="/assets/img/logo-96.webp" width="40" height="40" alt=""><span>Tile Toy</span></a>
+<p>Đồ chơi xếp hình trượt tuổi thơ, của Xocami Studio.</p>
+</div>
+<nav aria-label="Pháp lý và liên hệ"><a href="/privacy/vi/">Chính sách quyền riêng tư</a><a href="/terms/vi/">Điều khoản sử dụng</a><a href="mailto:support@xocami.com">Liên hệ: support@xocami.com</a></nav>
+<p class="copyright">© 2026 Xocami Studio</p>
+</div>
+</footer>
+<script type="application/json" id="play-text">{"playTitle":"Chơi thử ở đây","playLead":"Chạm vào ô cạnh ô trống, ô đó trượt vào. Chạm vào một ô xa hơn trên cùng hàng hoặc cột, cả dãy ô trượt theo, đúng như món đồ chơi thật. Bạn cũng có thể kéo, vuốt hoặc dùng phím mũi tên.","playParked":"Mảnh góc trên bên phải nằm chờ trong khe phía trên bàn. Khi ô trống tới góc trên bên phải, bạn có thể trượt mảnh đó xuống rồi đẩy lên lại. Xếp xong phần còn lại, mảnh đó tự trượt vào chỗ.","playSize":"Bàn","playPicture":"Tranh","playNew":"Câu đố mới","playSound":"Âm thanh","playMoves":"Số bước","playTime":"Thời gian","playBoard":"Bàn xếp hình","playTile":"Ô {n}","playEmpty":"Ô trống","playParkedTile":"Mảnh góc trên bên phải","playSolved":"Hoàn thành!","playResult":"{moves} bước trong {time}","playMore":"80 màn, mỗi ngày một câu đố mới, và ảnh của bạn biến thành câu đố đang chờ trong ứng dụng.","playAgain":"Chơi ván mới","playNoScript":"Hãy bật JavaScript để chơi thử ở đây."}</script>
+<script src="/assets/core.js" defer></script>
+<script src="/assets/play.js" defer></script>
+</body>
+</html>

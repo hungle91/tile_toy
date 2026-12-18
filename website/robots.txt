@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tiletoy.xocami.com/sitemap.xml
