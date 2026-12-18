@@ -157,7 +157,7 @@ The Full Version unlocks only the Transparent shell; every other color is earned
 - Journey and Daily images are square, 1024x1024 px.
 - No third-party cartoon characters, mascots or logos.
 - Record the source and license of every image in the project's credits file.
-- The interface also needs one illustrated scene and 12 illustrated icons, listed in the design system. They follow the same rules and go in the same credits file.
+- The interface also needs one illustrated scene, seven room backgrounds and 12 illustrated icons, listed in the design system. They follow the same rules and go in the same credits file.
 
 ## Game modes
 
@@ -491,7 +491,7 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E6-1 | Level JSON format and Dart command-line tool to generate seed and par | 1.0 | E2-3, E3-1, E3-2, E3-3 |
 | E6-2 | Level map screen: stages, stars, unlocks | 1.0 | E6-1, E11-1 |
 | E6-3 | Content: 40 Journey images, 30 Daily images, 80 levels, license credits | 1.0 | E6-1 |
-| E6-4 | Interface art: 1 illustrated scene and 12 illustrated icons, with license credits | 1.0 | — |
+| E6-4 | Interface art: 1 illustrated scene, 7 room backgrounds and 12 illustrated icons, with license credits | 1.0 | — |
 | E7-1 | Pick and take photos with image\_picker | 1.0 | E1-1 |
 | E7-2 | Square crop screen, size and shell color selection; compress and save the photo | 1.0 | E7-1 |
 | E7-3 | My Collection: per-photo records, deleting photos, free-version limit | 1.0 | E7-2, E10-2 |

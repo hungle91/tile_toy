@@ -1,6 +1,6 @@
 # Room backgrounds and the desk scene
 
-Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the brief for the art and the rules for the code that shows it. When the art lands, [design-system.md](design-system.md) takes these rules over (section 5 lists where) and the prompts move to [../credits.md](../credits.md).
+Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the brief for the art and the rules for the code that shows it. The art landed on 2026-12-18: [design-system.md](design-system.md) now carries the rules (section 5 lists where) and [../credits.md](../credits.md) the prompts. This file keeps the reasons and the method.
 
 ## 1. Decisions
 
@@ -17,14 +17,15 @@ Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the
 | B9 | Home keeps the desk scene, one fixed picture that does not follow the day. It is made again (section 4). Below it, the cards sit on the room background, and the scene fades to transparent instead of to `page`. | The desk is Home's identity and is in the spec. Seven desks would cost seven more pictures for a difference that the fade hides. |
 | B10 | The share image keeps the plain `page` color. | Whoever receives it does not know about the room backgrounds, and the solved picture stands out more. |
 | B11 | Text that sits straight on a room background is in `text`, never `textMuted`. Text on cards, chips and buttons keeps its colors. Chosen on 2026-12-18 over a stronger veil. | The wood of the desk and the shelf stays dark after the blur. For `textMuted` to reach 4.5:1 the veil had to reach 88%, which hid the room. With `text`, 60% is enough. |
+| B12 | Each room background is blended 35% toward the color of its moment when it is exported (section 3.2). Chosen by the owner on 2026-12-18, after seeing the seven with and without the tint. | Under the blur and the veil only the window told the seven apart, and it is too small: the days looked the same. A lower veil did not help and failed the contrast. Tinted, each day has its own color, and the darkest pixel gets lighter. |
 
 ## 2. Rules for the code
 
 - Index of the day: `days % 7` as in B2, file `background_<index + 1>` (01 to 07). 1970-01-01 was a Thursday, so `background_01` shows on Thursdays.
-- The index lives in one notifier built in `main.dart`, set at launch and on `AppLifecycleState.resumed`. Every page reads it.
-- Each page paints, from the back: the picture with `BoxFit.cover` centered, then the veil, then its content. The picture does not scroll.
+- The index lives in one notifier, `RoomOfTheDay`, built in `main.dart` and passed to `buildRouter`. It is set at launch and each time the app is shown after being hidden (`onShow`), not when a system sheet such as the notification shade closes over a running Game.
+- Each page paints, from the back: `page` until the picture is decoded, the picture with `BoxFit.cover` centered, then the veil, then its content. The picture does not scroll. The router wraps every page in `RoomBackground` (`lib/core/widgets/room_background.dart`); the Game, Results and Crop screens have a transparent `Scaffold`.
 - Veil: a new role token `pageVeil`, `page` at 60% to start, in `tokens.json` and `tokens.dart`.
-- Contrast: text sits straight on the room background in titles, section headings, swatch names and their unlock conditions, and the hints of the Crop, Photos and Shop screens. Following B11, the `caption` and `label` styles there take the `text` color. A test decodes every room background, lays the veil over it as Flutter blends it, and checks that `text` (`#4A3626`) reaches 4.5:1 on every pixel. That needs a relative luminance of at least 0.366 after the veil; under a 60% veil, no blurred area may be darker than a grey of about `#363636`. If a picture fails, raise the veil or make the picture again; never lower the target.
+- Contrast: text sits straight on the room background in titles, section headings, the shell picker of the Toy Box (swatch names and unlock conditions) and the hint of the Crop screen. The messages of the Photos and Shop screens sit on cards. Following B11, the `caption` and `label` styles there take the `text` color. The shell picker takes it only in the Toy Box (its `textColor`); on the cards of Settings and the Photo screen it keeps `textMuted`. `test/room_background_test.dart` decodes every room background, lays the veil over it as Flutter blends it, and checks that `text` (`#4A3626`) reaches 4.5:1 on every pixel. That needs a relative luminance of at least 0.366 after the veil; under a 60% veil, no blurred area may be darker than a grey of about `#363636`. If a picture fails, raise the veil or make the picture again; never lower the target.
 - Home: the desk scene uses `Alignment.center` (section 4) and fades to transparent at the bottom 30% of its height.
 - The share card keeps `AppColors.page`.
 
@@ -62,7 +63,8 @@ In these pictures the light comes from the window, not from the top-left as desi
 
 1. Resize the original to 540 px wide, keeping its aspect.
 2. Gaussian blur, radius 12 px at that size, as a start. Tune by eye on a phone: the window, the shelf and the chair stay recognizable as shapes, while no edge or object detail remains.
-3. WebP, quality 90, to `assets/images/backgrounds/background_01.webp` to `background_07.webp`. No 2x or 3x variants: a blurred picture scales up without showing it. Each file should be about 20 to 40 KB.
+3. Blend 35% toward the tint of the moment (B12): `background_01` `#C4D3E6`, `02` `#FFE2A0`, `03` `#BFE0F5`, `04` `#AEBBCB`, `05` `#C2E8CF`, `06` `#F8C27A`, `07` `#F6ACA6`.
+4. WebP, quality 90, to `assets/images/backgrounds/background_01.webp` to `background_07.webp`. No 2x or 3x variants: a blurred picture scales up without showing it. Each file is about 6 to 7 KB.
 
 The sharp originals stay in Asset House.
 
@@ -131,14 +133,14 @@ Round 1 prompt: "A wide view of the top of a light honey wooden study desk, seen
 ## 5. Order of work
 
 1. This brief. Done on 2026-12-18.
-2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code makes them through Asset House while its desktop app is open, in the project `tile_toy_interface`, canvas `backgrounds`. On 2026-12-18 the desk scene and `background_03` were picked (three noon candidates; the second, with the lightest desk). `background_03` also shows the desk and its two props at the bottom, which ties the room to Home. Its blurred version reaches 4.93:1 with `text` under a 60% veil. The other six stopped there: the provider account ran out of balance.
-3. Once the pictures exist, one pull request with:
+2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code makes them through Asset House while its desktop app is open, in the project `tile_toy_interface`, canvas `backgrounds`. Done on 2026-12-18. For `background_03`, three noon candidates were made and the second, with the lightest desk, was picked; it also shows the desk and its two props at the bottom, which ties the room to Home. The other six had two candidates each; the one with the clearest moment was picked (the thicker mist, the visible sun stripes, the visible rain, the clearer rainbow, the warmer gold, the pinker sunset). After the tint, the darkest pixel under the veil reaches 5.75:1 with `text`.
+3. Done on 2026-12-18, in one change:
    - The code of section 2, with `assets/images/backgrounds/` added to `pubspec.yaml` and `home_scene.png` removed from its three folders.
    - `pageVeil` in `tokens.json` and `tokens.dart`, and the contrast test.
    - The `text` color for `caption` and `label` text that sits straight on a room background (B11).
    - design-system.md: D4 (one scene and seven room backgrounds), D14, B11 as a rule, section 4.1 (the `page` row and a `pageVeil` row), section 4.2 (`text` on a veiled room background), section 10 (the room backgrounds and their window light), section 13 (Game and Results on the room background) and the open item on the scene in section 14.
    - The spec: the line about the interface art and E6-4.
    - credits.md: a section with the date and prompts, and the `home_scene.png` row and the line about the scene's 1530x2720 originals brought up to date.
-   - New store screenshots in `docs/store/screens/`.
+   - New store screenshots in `docs/store/screens/`: still to do. The current ones show the earlier plain page and the earlier desk scene.
 
 The code waits for the pictures: no placeholder picture is committed.

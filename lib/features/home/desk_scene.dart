@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/tokens.dart';
-
-/// The corner of a wooden study desk behind the toy on Home. It fades into
-/// the page color at the bottom, where the cards begin.
+/// The top of a wooden study desk behind the toy on Home. It fades out at the
+/// bottom, where the cards begin on the room background.
 class DeskScene extends StatelessWidget {
   const DeskScene({super.key});
 
@@ -12,32 +10,19 @@ class DeskScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/images/home_scene.png',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          excludeFromSemantics: true,
-        ),
-        const Align(
-          alignment: Alignment.bottomCenter,
-          child: FractionallySizedBox(
-            heightFactor: _fadeFraction,
-            widthFactor: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00F4EBD6), AppColors.page],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+        stops: [1 - _fadeFraction, 1],
+      ).createShader(bounds),
+      child: Image.asset(
+        'assets/images/home_scene.webp',
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+      ),
     );
   }
 }

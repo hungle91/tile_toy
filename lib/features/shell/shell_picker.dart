@@ -10,9 +10,16 @@ import 'shell_names.dart';
 /// The six shell colors as swatches: the chosen one has a ring, a locked one
 /// a lock and what unlocks it. Choosing saves at once.
 class ShellPicker extends StatelessWidget {
-  const ShellPicker({super.key, required this.save});
+  const ShellPicker({
+    super.key,
+    required this.save,
+    this.textColor = AppColors.textMuted,
+  });
 
   final SaveService save;
+
+  /// [AppColors.text] where the picker sits straight on a room background.
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +36,7 @@ class ShellPicker extends StatelessWidget {
               unlocked: save.unlockedShells.contains(color),
               onChosen: () =>
                   save.saveSettings(save.settings.copyWith(shellColor: color)),
+              textColor: textColor,
             ),
         ],
       ),
@@ -42,6 +50,7 @@ class _Swatch extends StatelessWidget {
     required this.selected,
     required this.unlocked,
     required this.onChosen,
+    required this.textColor,
   });
 
   static const _width = 96.0;
@@ -50,6 +59,7 @@ class _Swatch extends StatelessWidget {
   final bool selected;
   final bool unlocked;
   final VoidCallback onChosen;
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -105,11 +115,15 @@ class _Swatch extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(name, style: AppText.label, textAlign: TextAlign.center),
+              Text(
+                name,
+                style: AppText.label.copyWith(color: textColor),
+                textAlign: TextAlign.center,
+              ),
               if (!unlocked && condition != null)
                 Text(
                   condition,
-                  style: AppText.caption,
+                  style: AppText.caption.copyWith(color: textColor),
                   textAlign: TextAlign.center,
                 ),
             ],

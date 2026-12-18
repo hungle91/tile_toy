@@ -17,7 +17,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D1 | Cozy casual style: illustrated scene behind a floating interface, cream cards with large corners, rounded bold type in warm brown, raised pill buttons, illustrated icons, a tab bar of rounded tiles. | The owner's chosen reference. |
 | D2 | Original art only. No drawing, character, sign or layout is copied from the reference. | The style is a family, not a source. |
 | D3 | The plastic toy is the hero, drawn in the same soft material, sitting on the illustrated scene. No mascot in 1.0. | The toy is the product's differentiator; a mascot adds drawing work. |
-| D4 | One illustrated scene and 12 illustrated icons are generated with the tool used for puzzle images. Small functional icons use Material rounded icons. The shell is still drawn with CustomPainter. | The style needs volume that code cannot draw cheaply; the shell needs six colors at any size. |
+| D4 | One illustrated scene, seven room backgrounds and 12 illustrated icons are generated with the tool used for puzzle images. Small functional icons use Material rounded icons. The shell is still drawn with CustomPainter. | The style needs volume that code cannot draw cheaply; the shell needs six colors at any size. |
 | D5 | Two source files here, plus a visual preview built from them. The preview's downloaded copy is kept beside this file. | The owner judges style by eye, so there must be something to look at. |
 | D6 | One theme. Tokens are split by role so a second theme needs no widget change. | A cream interface is a light interface; each theme doubles the contrast work. |
 | D7 | Baloo 2, bundled, for all text. | Round and heavy like the reference, and it has Vietnamese glyphs. Fredoka does not. |
@@ -27,7 +27,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D11 | Six hand-picked shell colors. Rim, well and highlight are derived from each base by one rule. | A new shell needs one color. |
 | D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards cast a soft shadow. | The shape language of the reference. |
 | D13 | A five-tile tab bar: Home, Journey, Daily, Photos, Toy Box. Shop and Settings are icons at the top of Home. The bar is hidden on the Game screen. | Every mode is one tap away. This replaces the spec's mode cards. |
-| D14 | The scene is the corner of a wooden study desk and appears on Home only. Game and Results use the plain cream page. Replaced by B1 of [backgrounds.md](backgrounds.md) once its pictures land. | Keeps the spec's wooden table; the board must stay clear. |
+| D14 | The scene is the top of a wooden study desk and appears on Home only. Every screen, Game and Results included, shows the room background of the day, blurred under a cream veil ([backgrounds.md](backgrounds.md), B1, which on 2026-12-18 replaced the plain page of Game and Results). | Keeps the spec's wooden table; the room makes the app one place, and the blur and the veil keep the board clear. |
 | D15 | The image covers the whole tile face. Tiles have a slight radius, a 1 px light top edge and dark bottom edge, and a 3 px gap. The preview keeps a red frame. | Reads as molded plastic; the red frame is the toy's own mark. |
 | D16 | Fourteen components, listed in section 9. | Enough for every 1.0 screen in the spec. |
 | D17 | The interface bounces; the toy does not. No confetti. With "reduce motion" on, movement becomes a fade. | A bouncing tile would stop feeling like hard plastic. |
@@ -66,7 +66,8 @@ Rules:
 
 | Role | Value | Use |
 |---|---|---|
-| `page` | `#F4EBD6` | Screen background outside the scene |
+| `page` | `#F4EBD6` | Under the room background until it is decoded; the share image |
+| `pageVeil` | `#F4EBD6` at 60% | Veil over the room background |
 | `card` | `#FFF9EA` | Cards, dialogs, sheets, tab tiles |
 | `text` | `#4A3626` | Titles and body text |
 | `textMuted` | `#6F5B47` | Secondary text, chip text, inactive tab labels |
@@ -100,6 +101,9 @@ WCAG 2 ratios, computed on 2026-12-13. Target: 4.5:1 for text.
 | `onChip` on `chip` | 4.9 |
 | `textMuted` on `selected` | 5.4 |
 | `onDanger` on `danger` | 5.2 |
+| `text` on a room background under `pageVeil` | 5.7 at its darkest pixel |
+
+Text that sits straight on a room background is in `text`, never `textMuted`; text on cards, chips and buttons keeps its colors ([backgrounds.md](backgrounds.md), B11). `test/room_background_test.dart` checks `text` against every pixel of every room background under the veil.
 
 Known exceptions:
 
@@ -213,7 +217,9 @@ Rules:
 
 ## 10. Illustrations and icons
 
-One scene: the corner of a wooden study desk in soft daylight, with room in the middle for the toy. It appears on Home only and fades into `page` at the bottom, where the cards begin.
+One scene: the top of a wooden study desk in soft daylight, with room in the middle for the toy. It appears on Home only and fades out at the bottom, where the cards begin on the room background.
+
+Seven room backgrounds: the study room behind that desk at seven moments of the day and weather, one per day in turn, blurred and tinted toward the color of their moment. Their light comes from the window, not from the top-left; the blur hides the difference. Brief and rules: [backgrounds.md](backgrounds.md).
 
 Twelve illustrated icons, drawn with volume and a soft top-left light, on a transparent background: Home, Journey, Daily, Photos, Toy Box, Shop, star, Hint, Undo, Streak, Streak freeze, lock.
 
@@ -255,7 +261,7 @@ Rules: nothing moves unless the player caused it, except the hint blink and the 
 Three screens, built only from the components above. The downloaded preview has a page for each: `ScreenHome`, `ScreenGame`, `ScreenResults`.
 
 - **Home**: the scene with the toy on top, Shop and Settings icon buttons above it; below, a Continue card when a game is unfinished, a Daily card with the streak chip, and a Journey card with a progress bar; the tab bar.
-- **Game**: Moves and Time counters and a pause icon button on top; the toy in the middle on the plain page; Undo and Hint buttons below, the Hint button with its remaining count.
+- **Game**: Moves and Time counters and a pause icon button on top; the toy in the middle on the room background; Undo and Hint buttons below, the Hint button with its remaining count.
 - **Results**: the solved toy, the star row, moves and time, then Next as the primary button and Retry, Share and Home as secondary ones.
 
 ## 14. Open items
@@ -264,4 +270,4 @@ Three screens, built only from the components above. The downloaded preview has 
 - [ ] Exact layout of the Game and Results screens: review by eye in the running app.
 - [ ] Type and spacing values are a first proposal; adjust after seeing them in the running app.
 - [x] Baloo 2 is bundled in `assets/fonts/` in weights 500, 600 and 700. Checked on 2026-12-13: all three files have the `tnum` feature and the Vietnamese glyphs.
-- [ ] The scene and the 12 icons are not made yet. They are content work, not part of this file.
+- [x] The scene, the seven room backgrounds and the 12 icons are made; see the [credits](../credits.md). The desk scene was made again on 2026-12-18 for the 320 px strip of Home ([backgrounds.md](backgrounds.md), section 4).

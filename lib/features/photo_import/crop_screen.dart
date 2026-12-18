@@ -152,12 +152,13 @@ class _CropScreenState extends State<CropScreen> {
       liveRegion: _problem != null,
       child: Text(
         _problem?.call(l10n) ?? l10n.cropHint,
-        style: AppText.caption,
+        style: AppText.caption.copyWith(color: AppColors.text),
         textAlign: TextAlign.center,
       ),
     );
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s4),

@@ -17,6 +17,7 @@ import 'core/monetization/google_ad_platform.dart';
 import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
+import 'core/widgets/room_background.dart';
 import 'features/board/placeholder_image.dart';
 import 'features/journey/level.dart';
 import 'features/photo_import/collection.dart';
@@ -65,6 +66,8 @@ Future<void> main() async {
     analytics: analytics,
   );
   followConsent(analytics, ads.consent);
+  // Lives as long as the app.
+  final room = RoomOfTheDay();
   runApp(
     TileToyApp(
       save: save,
@@ -84,6 +87,7 @@ Future<void> main() async {
         photoStore: photoStore,
         stages: stages,
         photos: ImagePickerPhotoSource(),
+        room: room,
       ),
     ),
   );
