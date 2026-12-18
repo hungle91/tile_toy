@@ -139,7 +139,13 @@ Map<String, String> websitePages() {
           [],
         ),
       );
-      add(page, language, title, '<div class="wrap prose">\n$body</div>');
+      add(
+        page,
+        language,
+        title,
+        '<div class="wrap prose">\n$body</div>',
+        description: strings[language]!['${page}Description'],
+      );
     }
   }
 
@@ -241,7 +247,7 @@ String _layout({
           'l=(q.get("language")||q.get("lang")||q.get("locale")||"")'
           '.toLowerCase().replace(/_/g,"-"),'
           'p=${jsonEncode({for (final other in languages.skip(1)) other.toLowerCase(): _path(page, other)})},'
-          't=p[l]||p[l.split("-")[0]];'
+          'b=l.split("-")[0],h=Object.hasOwn,t=h(p,l)?p[l]:h(p,b)?p[b]:0;'
           'if(t)location.replace(t+location.hash)})()</script>',
   ];
   final switcher = page == null
@@ -290,7 +296,7 @@ $main
 <p class="copyright">© 2026 Xocami Studio</p>
 </div>
 </footer>
-${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('<', r'<')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n' : ''}</body>
+${play ? '<script type="application/json" id="play-text">${jsonEncode(playText).replaceAll('</', r'<\/')}</script>\n<script src="/assets/core.js" defer></script>\n<script src="/assets/play.js" defer></script>\n' : ''}</body>
 </html>
 ''';
 }

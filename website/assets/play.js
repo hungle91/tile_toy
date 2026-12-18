@@ -9,7 +9,7 @@
   if (!core || !root) return;
 
   var text = JSON.parse(document.getElementById("play-text").textContent);
-  var still = matchMedia("(prefers-reduced-motion: reduce)");
+  var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   var SLIDE = 120;
   var CLOSE_GAPS = 300;
   var DRAG_START = 8;
@@ -31,7 +31,7 @@
   var audio = null, sounds = {}, soundOn = true, lastClick = -1;
 
   function wait(ms, then) {
-    timers.push(setTimeout(then, still.matches ? 0 : ms));
+    timers.push(setTimeout(then, reducedMotion.matches ? 0 : ms));
   }
 
   function shellSvg() {
@@ -133,7 +133,7 @@
   function activate(cell) {
     if (solved || cell === null) return;
     if (cell === -1 ? !parkedHome : parkedHome && cell === n - 1) return toggleParked();
-    if (cell === -1) return;
+    if (cell === -1 || (!parkedHome && cell === blankCell())) return;
     if (parkedHome || !core.slide(cell)) return bump(tileEls[cells[cell]]);
     slid();
   }
@@ -142,22 +142,22 @@
     if (!parkedHome && blankCell() !== n - 1) return bump(tileEls[n - 1]);
     parkedHome = !parkedHome;
     place();
-    playClick();
   }
 
   function slid() {
     place();
     playClick();
     movesEl.textContent = core.moves();
-    if (startedAt === null) startClock();
     if (core.isSolved()) win();
   }
 
+  // Sounds as in lib/core/feedback/game_feedback.dart: a tile that cannot
+  // move sounds stuck, a drag that springs back clacks.
   function bump(tile) {
     tile.classList.remove("bump");
     void tile.offsetWidth;
     tile.classList.add("bump");
-    play("clack", 1);
+    play("stuck", 1);
   }
 
   // As in the app: the last Slide lands, the parked tile slides home, the
@@ -193,7 +193,7 @@
 
   function onPointerDown(event) {
     if (solved || event.button > 0) return;
-    unlockAudio();
+    touched();
     board.setPointerCapture(event.pointerId);
     drag = { cell: hitCell(event), x: event.clientX, y: event.clientY, moved: false, line: null, along: 0, speed: 0, t: event.timeStamp };
   }
@@ -241,11 +241,15 @@
     }
     var size = board.getBoundingClientRect().width / n;
     release(current.line);
-    if ((current.along > size / 2 || current.speed > SWIPE_SPEED) && core.slide(current.cell)) slid();
+    if ((current.along > size / 2 || current.speed > SWIPE_SPEED) && core.slide(current.cell)) return slid();
+    play("clack", 1);
   }
 
   function springBack() {
-    if (drag && drag.line) release(drag.line);
+    if (drag && drag.line) {
+      release(drag.line);
+      play("clack", 1);
+    }
     drag = null;
   }
 
@@ -262,8 +266,8 @@
     var offset = { ArrowLeft: [0, 1], ArrowRight: [0, -1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[event.key];
     if (!offset) return;
     event.preventDefault();
-    unlockAudio();
     if (solved) return;
+    touched();
     if (parkedHome) return event.key === "ArrowUp" ? toggleParked() : bump(tileEls[n - 1]);
     var blank = blankCell();
     var row = Math.floor(blank / n) + offset[0], col = (blank % n) + offset[1];
@@ -275,8 +279,8 @@
   // clicks have detail > 0 and are handled by the pointer events.
   function onKeyboardClick(event) {
     var tile = event.target.closest(".tile");
-    if (event.detail !== 0 || !tile) return;
-    unlockAudio();
+    if (event.detail !== 0 || !tile || solved) return;
+    touched();
     var value = tileEls.indexOf(tile);
     activate(value === n - 1 && !parkedHome ? -1 : cells.indexOf(value));
   }
@@ -302,12 +306,13 @@
     tick();
   }
 
-  // Sounds load on the first touch or key, as browsers only play audio
-  // after one.
-  function unlockAudio() {
+  // The first touch or key starts the clock and loads the sounds, as
+  // browsers only play audio after one.
+  function touched() {
+    if (startedAt === null && !solved) startClock();
     if (audio || !window.AudioContext) return;
     audio = new AudioContext();
-    ["click_1", "click_2", "click_3", "click_4", "click_5", "clack", "snap"].forEach(function (name) {
+    ["click_1", "click_2", "click_3", "click_4", "click_5", "clack", "stuck", "snap"].forEach(function (name) {
       fetch("/assets/sounds/" + name + ".wav")
         .then(function (response) { return response.arrayBuffer(); })
         .then(function (data) { return audio.decodeAudioData(data); })

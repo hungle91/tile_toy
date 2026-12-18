@@ -40,7 +40,7 @@
   "featuresTitle": "What is in the app",
   "featuresLead": "Every mode plays offline. No account, no sign-in.",
   "journeyTitle": "Journey",
-  "journeyText": "80 Levels in 3 Stages: 3x3, then 4x4, then 5x5. Earn up to 3 stars per Level by solving in fewer Moves. Stuck? Use a Hint or Undo a Move.",
+  "journeyText": "80 Levels in 3 Stages: 3x3, then 4x4, then 5x5. Earn up to 3 stars per Level by solving in fewer Moves. Stuck? Use a Hint or Undo a Slide.",
   "dailyTitle": "Daily Puzzle",
   "dailyText": "A new Puzzle every day, the same for every player: 4x4 on weekdays, 5x5 at the weekend. Keep your Streak going, and a Streak freeze covers a missed day.",
   "photosTitle": "My Photos",
@@ -84,5 +84,7 @@
   "contact": "Contact",
   "notFoundTitle": "Page not found",
   "notFoundText": "This page slid out of the board.",
-  "notFoundHome": "Back to Tile Toy"
+  "notFoundHome": "Back to Tile Toy",
+  "privacyDescription": "What data Tile Toy handles, what leaves your device, and the choices you have.",
+  "termsDescription": "The terms for using Tile Toy, its Full Version and its ads."
 }

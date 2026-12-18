@@ -132,7 +132,7 @@ magick -size 1200x630 xc:'#F4EBD6' \( assets/images/logo_tile_toy.png -crop 680x
   -compose Over -geometry +660+95 -composite -quality 85 website/assets/img/og.jpg
 ```
 
-The sounds in `website/assets/sounds/` are copies of `assets/sounds/` (`click_1` to `click_5`, `clack`, `snap`).
+The sounds in `website/assets/sounds/` are copies of `assets/sounds/` (`click_1` to `click_5`, `clack`, `stuck`, `snap`).
 
 To look at the site locally, serve the folder, since the pages use paths from the site root:
 
