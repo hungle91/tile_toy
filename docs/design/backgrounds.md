@@ -16,6 +16,7 @@ Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the
 | B8 | One veil opacity for every screen. If the board looks busy in the running app, the screens where a Game is played get a stronger one. | One rule until the running app shows a need for two. |
 | B9 | Home keeps the desk scene, one fixed picture that does not follow the day. It is made again (section 4). Below it, the cards sit on the room background, and the scene fades to transparent instead of to `page`. | The desk is Home's identity and is in the spec. Seven desks would cost seven more pictures for a difference that the fade hides. |
 | B10 | The share image keeps the plain `page` color. | Whoever receives it does not know about the room backgrounds, and the solved picture stands out more. |
+| B11 | Text that sits straight on a room background is in `text`, never `textMuted`. Text on cards, chips and buttons keeps its colors. Chosen on 2026-12-18 over a stronger veil. | The wood of the desk and the shelf stays dark after the blur. For `textMuted` to reach 4.5:1 the veil had to reach 88%, which hid the room. With `text`, 60% is enough. |
 
 ## 2. Rules for the code
 
@@ -23,7 +24,7 @@ Written 2026-12-18. Agreed with the studio owner on 2026-12-18. This file is the
 - The index lives in one notifier built in `main.dart`, set at launch and on `AppLifecycleState.resumed`. Every page reads it.
 - Each page paints, from the back: the picture with `BoxFit.cover` centered, then the veil, then its content. The picture does not scroll.
 - Veil: a new role token `pageVeil`, `page` at 60% to start, in `tokens.json` and `tokens.dart`.
-- Contrast: text sits straight on the page in titles, section headings and swatch names. A test decodes every room background, lays the veil over it as Flutter blends it, and checks that `textMuted` (`#6F5B47`) reaches 4.5:1 on every pixel. That needs a relative luminance of at least 0.684 after the veil; under a 60% veil, no blurred area may be darker than a grey of about `#BBBBBB`. If a picture fails, raise the veil or make the picture again; never lower the target.
+- Contrast: text sits straight on the room background in titles, section headings, swatch names and their unlock conditions, and the hints of the Crop, Photos and Shop screens. Following B11, the `caption` and `label` styles there take the `text` color. A test decodes every room background, lays the veil over it as Flutter blends it, and checks that `text` (`#4A3626`) reaches 4.5:1 on every pixel. That needs a relative luminance of at least 0.366 after the veil; under a 60% veil, no blurred area may be darker than a grey of about `#363636`. If a picture fails, raise the veil or make the picture again; never lower the target.
 - Home: the desk scene uses `Alignment.center` (section 4) and fades to transparent at the bottom 30% of its height.
 - The share card keeps `AppColors.page`.
 
@@ -114,9 +115,13 @@ A candidate whose props are slightly off may be shifted or cropped, as long as t
 
 ### 4.3 Generation
 
-Nano Banana 3 through Asset House, 21:9 at 2K, with the current `home_scene.png` as the reference image.
+Nano Banana 3 through Asset House, 21:9 at 2K (3059x1311), in two rounds.
 
-Prompt: "A wide view of the top of a light honey wooden study desk, seen from the front and slightly above, soft daylight from the top-left, fine wood grain running from left to right. Only two small props, both standing in the middle band of the image height: a small terracotta pencil cup with three colored pencils, about one third of the way in from the left edge, and a small cream pot with a round green leafy plant, about one third of the way in from the right edge. Each prop is small, less than one tenth of the image width. The center of the desk is empty and softly lit, and everything apart from the two props is plain wood that continues to all four edges. Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette, gentle soft lighting. Same art style, wood, materials and lighting as the reference image, but this wide layout. No text, no writing, no logos, no people, no hands, no characters from existing media."
+Round 1, with the current `home_scene.png` as the reference image, gave the right style but put the props too far out (about x 0.20 and 0.78) and too large, so a narrow phone would barely show them. Round 2 used the best round 1 picture as the style reference and a flat layout guide as a second reference: plain wood color with a brown cup shape at x 0.305 to 0.355 and a green plant shape on a cream pot at x 0.63 to 0.70, both between y 0.43 and 0.68. All four round 2 candidates landed inside the zones of section 4.2; the second one was picked on 2026-12-18.
+
+Round 2 prompt: "A wide view of the top of a light honey wooden study desk, seen from the front and slightly above, soft daylight from the top-left, fine wood grain running from left to right. Only two small props: a small terracotta pencil cup with three colored pencils and a small cream pot with a round green leafy plant. Place them exactly where the shapes are in the second reference image, at exactly that size and no bigger; use that image only for the layout, not for its flat style. The center of the desk is empty and softly lit, and everything apart from the two props is plain wood that continues to all four edges. Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette, gentle soft lighting. Same art style, wood, materials and lighting as the first reference image. No text, no writing, no logos, no people, no hands, no characters from existing media."
+
+Round 1 prompt: "A wide view of the top of a light honey wooden study desk, seen from the front and slightly above, soft daylight from the top-left, fine wood grain running from left to right. Only two small props, both standing in the middle band of the image height: a small terracotta pencil cup with three colored pencils, about one third of the way in from the left edge, and a small cream pot with a round green leafy plant, about one third of the way in from the right edge. Each prop is small, less than one tenth of the image width. The center of the desk is empty and softly lit, and everything apart from the two props is plain wood that continues to all four edges. Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette, gentle soft lighting. Same art style, wood, materials and lighting as the reference image, but this wide layout. No text, no writing, no logos, no people, no hands, no characters from existing media."
 
 ### 4.4 Export and check
 
@@ -126,11 +131,12 @@ Prompt: "A wide view of the top of a light honey wooden study desk, seen from th
 ## 5. Order of work
 
 1. This brief. Done on 2026-12-18.
-2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code can make them through Asset House while its desktop app is open, as for the earlier batches.
+2. The 8 pictures: the desk scene first, then the 7 room backgrounds. Claude Code makes them through Asset House while its desktop app is open, in the project `tile_toy_interface`, canvas `backgrounds`. On 2026-12-18 the desk scene and `background_03` were picked (three noon candidates; the second, with the lightest desk). `background_03` also shows the desk and its two props at the bottom, which ties the room to Home. Its blurred version reaches 4.93:1 with `text` under a 60% veil. The other six stopped there: the provider account ran out of balance.
 3. Once the pictures exist, one pull request with:
    - The code of section 2, with `assets/images/backgrounds/` added to `pubspec.yaml` and `home_scene.png` removed from its three folders.
    - `pageVeil` in `tokens.json` and `tokens.dart`, and the contrast test.
-   - design-system.md: D4 (one scene and seven room backgrounds), D14, section 4.1 (the `page` row and a `pageVeil` row), section 4.2 (`textMuted` on a veiled room background), section 10 (the room backgrounds and their window light), section 13 (Game and Results on the room background) and the open item on the scene in section 14.
+   - The `text` color for `caption` and `label` text that sits straight on a room background (B11).
+   - design-system.md: D4 (one scene and seven room backgrounds), D14, B11 as a rule, section 4.1 (the `page` row and a `pageVeil` row), section 4.2 (`text` on a veiled room background), section 10 (the room backgrounds and their window light), section 13 (Game and Results on the room background) and the open item on the scene in section 14.
    - The spec: the line about the interface art and E6-4.
    - credits.md: a section with the date and prompts, and the `home_scene.png` row and the line about the scene's 1530x2720 originals brought up to date.
    - New store screenshots in `docs/store/screens/`.
