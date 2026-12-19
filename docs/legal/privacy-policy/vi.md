@@ -10,7 +10,7 @@ Tile Toy: Xếp Hình Tuổi Thơ ("Tile Toy") là trò chơi xếp hình trư�
 
 - Ảnh của bạn chỉ nằm trên thiết bị. Ảnh không bao giờ được tải lên và không nằm trong bản sao lưu của thiết bị.
 - Không có tài khoản, không cần đăng nhập. Chúng tôi không vận hành máy chủ riêng. Mọi chế độ đều chơi được khi không có mạng.
-- Dữ liệu chỉ rời khỏi thiết bị qua các dịch vụ của Google: quảng cáo, thống kê sử dụng và báo cáo lỗi. Giao dịch mua đi qua Google Play hoặc App Store.
+- Dữ liệu chỉ rời khỏi thiết bị qua các dịch vụ của Google (quảng cáo, thống kê sử dụng và báo cáo lỗi) và khi bạn mở chính sách này hoặc Điều khoản sử dụng, mà ứng dụng tải từ trang web của chúng tôi. Giao dịch mua đi qua Google Play hoặc App Store.
 - Ở Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ, thống kê sử dụng và báo cáo lỗi chỉ được gửi khi bạn đồng ý. Bạn có thể đổi lựa chọn quảng cáo trong Cài đặt › "Quyền riêng tư quảng cáo" khi mục này hiện ra, và trên iOS trong phần cài đặt theo dõi của thiết bị.
 
 ## 1. Chúng tôi là ai
@@ -84,6 +84,10 @@ Khi bạn bấm Chia sẻ sau khi giải xong một câu đố, ứng dụng t�
 
 Nếu bạn gửi email cho chúng tôi, chúng tôi nhận được địa chỉ email và nội dung bạn viết. Chúng tôi chỉ dùng chúng để trả lời bạn và sửa lỗi.
 
+### 3.6 Mở chính sách này và Điều khoản sử dụng
+
+Khi bạn mở chính sách này hoặc Điều khoản sử dụng trong Cài đặt, ứng dụng hỏi trang web của chúng tôi, tiletoy.xocami.com, để lấy bản mới nhất và giữ một bản trên thiết bị để hiện ở lần sau. Như mọi lượt truy cập trang web, yêu cầu này mang theo địa chỉ IP của thiết bị. Yêu cầu không mang mã nhận dạng, tài khoản hay dữ liệu chơi nào. Cloudflare lưu trữ trang web và xử lý yêu cầu với vai trò nhà cung cấp dịch vụ của chúng tôi. Chúng tôi không dùng các yêu cầu này để nhận diện bạn. Khi không có mạng, ứng dụng hiện bản đã có.
+
 ## 4. Cơ sở pháp lý (Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ)
 
 - **Sự đồng ý:** thống kê sử dụng và báo cáo lỗi; quảng cáo cá nhân hóa và việc lưu hoặc đọc dữ liệu quảng cáo trên thiết bị, qua biểu mẫu đồng ý của Google. Bạn có thể rút lại sự đồng ý bất cứ lúc nào, như mô tả ở trên.
@@ -93,11 +97,11 @@ Nếu bạn gửi email cho chúng tôi, chúng tôi nhận được địa ch�
 
 ## 5. Ai nhận dữ liệu
 
-Chúng tôi không bán dữ liệu của bạn để lấy tiền. Dữ liệu chỉ rời khỏi thiết bị tới Google và Apple, cho các mục đích ở mục 3: Google AdMob, Google Play và App Store với vai trò bên kiểm soát độc lập, và Google Firebase với vai trò nhà cung cấp dịch vụ của chúng tôi. Chúng tôi có thể tiết lộ dữ liệu nếu pháp luật yêu cầu.
+Chúng tôi không bán dữ liệu của bạn để lấy tiền. Dữ liệu chỉ rời khỏi thiết bị tới Google, Apple và Cloudflare, cho các mục đích ở mục 3: Google AdMob, Google Play và App Store với vai trò bên kiểm soát độc lập, và Google Firebase và Cloudflare với vai trò nhà cung cấp dịch vụ của chúng tôi. Chúng tôi có thể tiết lộ dữ liệu nếu pháp luật yêu cầu.
 
 ## 6. Chuyển dữ liệu ra nước ngoài
 
-Google và Apple xử lý dữ liệu trên máy chủ ở Hoa Kỳ và các nước khác. Khi pháp luật yêu cầu, việc chuyển dữ liệu này dựa trên các biện pháp bảo vệ như điều khoản hợp đồng tiêu chuẩn. Email bạn gửi cho chúng tôi được xử lý tại Việt Nam.
+Google, Apple và Cloudflare xử lý dữ liệu trên máy chủ ở Hoa Kỳ và các nước khác. Khi pháp luật yêu cầu, việc chuyển dữ liệu này dựa trên các biện pháp bảo vệ như điều khoản hợp đồng tiêu chuẩn. Email bạn gửi cho chúng tôi được xử lý tại Việt Nam.
 
 ## 7. Dữ liệu được giữ bao lâu
 
@@ -107,6 +111,7 @@ Google và Apple xử lý dữ liệu trên máy chủ ở Hoa Kỳ và các nư
 | Sự kiện sử dụng (Analytics) | 2 tháng; báo cáo tổng hợp không có mã nhận dạng có thể được giữ lâu hơn |
 | Báo cáo lỗi (Crashlytics) | 90 ngày |
 | Dữ liệu quảng cáo (AdMob) | Theo chính sách của Google |
+| Yêu cầu tới trang web của chúng tôi (Cloudflare) | Theo chính sách của Cloudflare |
 | Thông tin bán hàng | Trong thời hạn luật kế toán và thuế yêu cầu |
 | Email | Trong thời gian cần để xử lý yêu cầu của bạn |
 

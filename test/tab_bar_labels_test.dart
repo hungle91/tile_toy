@@ -16,6 +16,7 @@ import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_ad_platform.dart';
 import 'fake_store.dart';
+import 'fake_legal_loader.dart';
 
 void main() {
   setUpAll(() async {
@@ -49,6 +50,7 @@ void main() {
             fullVersion: fakeFullVersion(save),
             ads: fakeAds(save),
             photoStore: FakePhotoStore(),
+            legal: offlineLegalLoader(),
           ),
         ),
       );

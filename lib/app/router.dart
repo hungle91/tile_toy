@@ -22,6 +22,8 @@ import '../features/game/results_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/journey/journey_screen.dart';
 import '../features/journey/level.dart';
+import '../features/legal/legal_loader.dart';
+import '../features/legal/legal_page.dart';
 import '../features/photo_import/crop_screen.dart';
 import '../features/photo_import/photo_screen.dart';
 import '../features/photo_import/photo_source.dart';
@@ -47,6 +49,7 @@ GoRouter buildRouter({
   required FullVersion fullVersion,
   required AdsService ads,
   required PhotoStore photoStore,
+  required LegalLoader legal,
   AnalyticsService analytics = const NoopAnalyticsService(),
   List<Stage> stages = const [],
   HintSolver solveHint = solveHintInIsolate,
@@ -169,6 +172,23 @@ GoRouter buildRouter({
                         builder: (context, state) =>
                             inRoom(LanguageScreen(save: save)),
                       ),
+                      for (final document in LegalDocument.values)
+                        GoRoute(
+                          path: document.name,
+                          builder: (context, state) {
+                            final language =
+                                state.uri.queryParameters['language'];
+                            return inRoom(
+                              LegalPage(
+                                // Another language is another page.
+                                key: ValueKey(language),
+                                document: document,
+                                loader: legal,
+                                language: language,
+                              ),
+                            );
+                          },
+                        ),
                     ],
                   ),
                   GoRoute(

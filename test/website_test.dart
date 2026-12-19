@@ -15,6 +15,10 @@ void main() {
       'privacy/vi/index.html',
       'terms/index.html',
       'terms/vi/index.html',
+      'legal/privacy-policy/en.md',
+      'legal/privacy-policy/vi.md',
+      'legal/terms-of-use/en.md',
+      'legal/terms-of-use/vi.md',
       '404.html',
       'sitemap.xml',
       'robots.txt',
@@ -30,6 +34,15 @@ void main() {
     expect(pages['privacy/vi/index.html'], contains('href="/privacy/"'));
     expect(pages['privacy/vi/index.html'], contains('href="/terms/vi/"'));
     expect(pages['terms/vi/index.html'], contains('href="/privacy/vi/"'));
+  });
+
+  test('the app can fetch each document as it is in docs/legal', () {
+    expect(
+      pages['legal/terms-of-use/vi.md'],
+      File('docs/legal/terms-of-use/vi.md')
+          .readAsStringSync()
+          .replaceAll('\r\n', '\n'),
+    );
   });
 
   test('a link around an email address is not linked twice', () {

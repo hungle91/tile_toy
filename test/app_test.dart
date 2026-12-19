@@ -35,6 +35,7 @@ import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_ad_platform.dart';
 import 'fake_store.dart';
+import 'fake_legal_loader.dart';
 
 /// Gives [photo], acts as if the player cancelled when it is null, or fails
 /// with [problem].
@@ -112,6 +113,7 @@ void main() {
           ads: ads,
           analytics: analytics ?? FakeAnalyticsService(),
           photoStore: photoStore ?? FakePhotoStore(),
+          legal: offlineLegalLoader(),
           stages: journey ?? stages,
           // In the app the solver runs in an isolate, which a widget test
           // cannot wait for.
@@ -479,6 +481,36 @@ void main() {
   String? selectedLanguage(WidgetTester tester) => tester
       .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
       .groupValue;
+
+  testWidgets('the Privacy Policy and Terms of Use open inside the app, '
+      'and link to each other and their translations', (tester) async {
+    await pumpApp(tester);
+    await openSettings(tester);
+    await tester.scrollUntilVisible(find.text('Privacy Policy'), 100);
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tile Toy Privacy Policy'), findsOneWidget);
+    expect(find.text('1. Who we are'), findsOneWidget);
+
+    await tester.tapOnText(find.textRange.ofSubstring('Tiếng Việt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chính sách quyền riêng tư của Tile Toy'), findsOneWidget);
+
+    final seeAlso = find.textContaining('Xem thêm', findRichText: true);
+    await tester.ensureVisible(seeAlso);
+    await tester.pumpAndSettle();
+    await tester.tapOnText(
+      find.textRange
+          .ofSubstring('Điều khoản sử dụng', skipOffstage: false)
+          .last,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Điều khoản sử dụng Tile Toy'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Shell scratches'), findsOneWidget);
+  });
 
   testWidgets('Settings shows one Language row with the current choice, '
       'which opens a screen listing every supported language', (tester) async {

@@ -80,7 +80,11 @@ iOS: add a Photo, launch the app, and check that the `photos` folder in Applicat
 - Privacy Policy: `/privacy/`, `/privacy/vi/`.
 - Terms of Use: `/terms/`, `/terms/vi/`.
 
-The app opens `/privacy/?language=<locale>` and `/terms/?language=<locale>` (`legalPageUrl`). A script on every English page sends `language` (or `lang`, `locale`; `vi`, `vi-VN` and `VI` all match) on to the translation when the site has one, and stays in English otherwise. So the app never lists the site's languages, and released apps get new translations without an update. Keep these URLs working.
+- The documents as markdown, for the app: `/legal/privacy-policy/<language>.md`, `/legal/terms-of-use/<language>.md`.
+
+The app draws the Privacy Policy and the Terms of Use itself (`LegalPage`). It shows the copy it kept from last time, or the one built from `docs/legal` (an asset), then fetches `/legal/<document>/<language>.md` with the ETag of its copy and shows the newer text if there is one (`LegalLoader`). So an edit to `docs/legal` reaches released apps once the site is rebuilt and published; a new app build only refreshes the built-in fallback. Forget the rebuild and both the site and the app keep the old text.
+
+Earlier versions of the app opened `/privacy/?language=<locale>` and `/terms/?language=<locale>` in the browser. A script on every English page sends `language` (or `lang`, `locale`; `vi`, `vi-VN` and `VI` all match) on to the translation when the site has one, and stays in English otherwise. Keep these URLs and the `/legal/` files working: released apps depend on them.
 
 ### Building
 
