@@ -6,6 +6,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/config.dart';
+import '../../core/monetization/ads_service.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/art_icon.dart';
@@ -26,6 +27,7 @@ class HomeScreen extends StatelessWidget {
     required this.picture,
     required this.photoStore,
     required this.save,
+    required this.ads,
     required this.now,
   });
 
@@ -34,6 +36,9 @@ class HomeScreen extends StatelessWidget {
   /// Gives the picture of an unfinished Game on a Photo.
   final PhotoStore photoStore;
   final SaveService save;
+
+  /// Decides when the Shop icon wiggles: once a Session.
+  final AdsService ads;
   final DateTime Function() now;
 
   static const _sceneHeight = 320.0;
@@ -90,12 +95,9 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        AppIconButton(
-                          icon: const ArtIcon(
-                            Art.shop,
-                            size: AppSize.iconArtSmall,
-                          ),
-                          label: l10n.shop,
+                        _ShopButton(
+                          save: save,
+                          ads: ads,
                           onPressed: () => context.go('/shop'),
                         ),
                         AppIconButton(
@@ -207,6 +209,72 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The Shop icon button. It tilts left, right and back once when Home opens,
+/// at most once a Session, and not for the Full Version or under reduced
+/// motion.
+class _ShopButton extends StatefulWidget {
+  const _ShopButton({
+    required this.save,
+    required this.ads,
+    required this.onPressed,
+  });
+
+  final SaveService save;
+  final AdsService ads;
+  final VoidCallback onPressed;
+
+  @override
+  State<_ShopButton> createState() => _ShopButtonState();
+}
+
+class _ShopButtonState extends State<_ShopButton>
+    with SingleTickerProviderStateMixin {
+  static const _tilt = 0.02;
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.wiggle,
+  );
+  late final Animation<double> _turns = TweenSequence([
+    for (final (from, to) in [(0.0, _tilt), (_tilt, -_tilt), (-_tilt, 0.0)])
+      TweenSequenceItem(
+        tween: Tween(
+          begin: from,
+          end: to,
+        ).chain(CurveTween(curve: AppMotion.wiggleCurve)),
+        weight: 1,
+      ),
+  ]).animate(_controller);
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    if (widget.save.fullVersion || MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
+    if (widget.ads.takeShopWiggle()) _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _turns,
+    child: AppIconButton(
+      icon: const ArtIcon(Art.shop, size: AppSize.iconArtSmall),
+      label: AppLocalizations.of(context)!.shop,
+      onPressed: widget.onPressed,
+    ),
+  );
 }
 
 /// The toy on the desk: the unfinished Game as it was left, on its picture,

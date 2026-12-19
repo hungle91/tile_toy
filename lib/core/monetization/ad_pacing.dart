@@ -1,7 +1,8 @@
 import '../config.dart';
 
-/// The solved Games and ads the interstitial rules count. A Session lives in
-/// memory only, so a cold launch starts a new one.
+/// What one Session counts: the solved Games and ads the interstitial rules
+/// use, and whether the Shop icon has wiggled. A Session lives in memory only,
+/// so a cold launch starts a new one.
 class AdSession {
   AdSession({this._now = DateTime.now});
 
@@ -10,6 +11,7 @@ class AdSession {
   int? _solvedSinceInterstitial;
   DateTime? _lastAd;
   DateTime? _hiddenAt;
+  bool _shopWiggled = false;
 
   /// Solved Games in this Session, the First Game not counted.
   int get solved => _solved;
@@ -34,6 +36,12 @@ class AdSession {
 
   void rewardedShown() => _lastAd = _now();
 
+  /// True the first time it is asked in a Session: the Shop icon may wiggle.
+  bool takeShopWiggle() {
+    if (_shopWiggled) return false;
+    return _shopWiggled = true;
+  }
+
   void appHidden() => _hiddenAt = _now();
 
   void appShown() {
@@ -43,6 +51,7 @@ class AdSession {
         _now().difference(hiddenAt) > AppConfig.sessionEndsAfter) {
       _solved = 0;
       _solvedSinceInterstitial = null;
+      _shopWiggled = false;
     }
   }
 }

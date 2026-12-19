@@ -96,4 +96,24 @@ void main() {
     solve(1);
     expect(due(), isTrue);
   });
+
+  group('the Shop wiggle', () {
+    test('is due once a Session', () {
+      expect(session.takeShopWiggle(), isTrue);
+      expect(session.takeShopWiggle(), isFalse);
+    });
+
+    test('is due again after the app stayed hidden over 30 minutes', () {
+      session.takeShopWiggle();
+      session.appHidden();
+      now = now.add(const Duration(minutes: 30));
+      session.appShown();
+      expect(session.takeShopWiggle(), isFalse, reason: 'still the Session');
+
+      session.appHidden();
+      now = now.add(const Duration(minutes: 30, seconds: 1));
+      session.appShown();
+      expect(session.takeShopWiggle(), isTrue);
+    });
+  });
 }

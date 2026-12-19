@@ -114,6 +114,9 @@ class AdsService {
     return rewarded;
   }
 
+  /// True once a Session: the Shop icon on Home may wiggle now.
+  bool takeShopWiggle() => _session.takeShopWiggle();
+
   /// Counts a Game whose Results showed. The First Game does not count.
   void gameSolved() => _session.gameSolved();
 

@@ -183,12 +183,14 @@ abstract final class AppMotion {
   static const starStagger = Duration(milliseconds: 120);
   static const hintBlink = Duration(milliseconds: 600);
   static const pointerTap = Duration(milliseconds: 1000);
+  static const wiggle = Duration(milliseconds: 600);
 
   static const pressCurve = Curves.easeOut;
   static const slideCurve = Curves.easeOutCubic;
   static const popCurve = Curves.easeOutBack;
   static const fadeCurve = Curves.easeOut;
   static const pointerTapCurve = Curves.easeInOut;
+  static const wiggleCurve = Curves.easeInOut;
 }
 
 abstract final class AppLayout {

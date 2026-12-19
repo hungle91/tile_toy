@@ -146,6 +146,7 @@ GoRouter buildRouter({
                     picture: picture,
                     photoStore: photoStore,
                     save: save,
+                    ads: ads,
                     now: now,
                   ),
                 ),

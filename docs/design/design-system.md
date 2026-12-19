@@ -246,8 +246,9 @@ Rules:
 | `starStagger` | 120 ms | — | Delay between stars appearing on Results |
 | `hintBlink` | 600 ms | — | One blink cycle of a hinted tile |
 | `pointerTap` | 1000 ms | easeInOut | One tap of the hand that points at the next tile in the First Game |
+| `wiggle` | 600 ms | easeInOut | The Shop icon tilts left, right and back once, when Home opens |
 
-Rules: nothing moves unless the player caused it, except the hint blink and the First Game's hand. Under "reduce motion" both stand still. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board. A tile sinks and rises at once, with no animation.
+Rules: nothing moves unless the player caused it, except the hint blink, the First Game's hand and the Shop icon's wiggle. Under "reduce motion" all three stand still. The wiggle plays at most once a Session and never for the Full Version. There is no confetti. When the device asks for reduced motion, `pop`, `press` and `starStagger` become a `fade`, and `slide` stays, because it shows what happened on the board. A tile sinks and rises at once, with no animation.
 
 ## 12. Accessibility
 
