@@ -110,7 +110,7 @@ The plastic shell is the app's main differentiator, so every board sits inside t
 
 **Visuals**
 
-- Glossy plastic body, thick rim, rounded corners, a plastic key-ring loop and an embossed "PUZZLE" label, both placed clear of the Parking slot.
+- Glossy plastic body, thick rim, rounded corners, a plastic key-ring loop and an embossed "TILE TOY" label (two lines), both placed clear of the Parking slot.
 - The Parking slot is a recess in the well, one tile wide and one tile tall, above the last column. It joins the well like on the real toy and holds the Parked tile. Its size follows the board size.
 - The preview picture is a small red-bordered square in the top-left corner, just like the real toy.
 - Tiles are plastic with the image covering the whole face, a light top edge, a dark bottom edge and a 3 px gap. Each tile is offset randomly by about 1 px to look like the real thing.

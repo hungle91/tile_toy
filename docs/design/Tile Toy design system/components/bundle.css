@@ -59,7 +59,7 @@ body { margin: 0; background: var(--page, #f4ebd6); color: var(--text, #4a3626);
 .tt-shell-transparent { --tt-base: var(--shell-transparent, #e3f0f28c); --tt-rim: var(--shell-transparent-rim, #bac5c6); --tt-well: var(--shell-transparent-well, #848b8c); --tt-hi: var(--shell-transparent-highlight, #f0f7f8); }
 .tt-shell-top { display: flex; align-items: flex-end; justify-content: space-between; margin: 12px 2px 8px; }
 .tt-preview { width: 44px; aspect-ratio: 1; box-sizing: border-box; border: 3px solid var(--preview-frame, #e5533d); border-radius: 6px; background-image: var(--tt-img); background-size: cover; }
-.tt-emboss { font: 700 13px/16px var(--tt-font); letter-spacing: 0.12em; color: var(--tt-rim); text-shadow: 0 1px 0 var(--tt-hi); }
+.tt-emboss { text-align: center; font: 700 13px/13px var(--tt-font); letter-spacing: 0.12em; color: var(--tt-rim); text-shadow: 0 1px 0 var(--tt-hi); }
 .tt-loop { position: absolute; right: 10px; top: -17px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 5px solid var(--tt-rim); }
 .tt-well { background: var(--tt-well); border-radius: 10px; padding: 3px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
 .tt-tile { aspect-ratio: 1; border-radius: 8%; background-color: var(--tile-face, #fffdf6); background-image: var(--tt-img); background-size: 300% 300%; box-shadow: inset 0 1px 0 #ffffffb3, inset 0 -1px 0 #4a362640; }

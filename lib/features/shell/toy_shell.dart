@@ -91,7 +91,18 @@ class ShellGeometry {
     );
   }
 
-  double get labelFontSize => width * 0.07;
+  /// Two lines, so it stays large in the narrow box: one line would have to
+  /// shrink to about two thirds of this size.
+  static const labelText = 'TILE\nTOY';
+
+  TextStyle labelStyle(Color color) => TextStyle(
+    fontFamily: AppFont.family,
+    fontSize: width * 0.075,
+    fontWeight: FontWeight.w700,
+    height: 1,
+    letterSpacing: width * 0.01,
+    color: color,
+  );
 }
 
 /// The plastic toy: body, key-ring loop, embossed label, the preview picture
@@ -276,15 +287,10 @@ class _ShellPainter extends CustomPainter {
     for (final (shade, shift) in [(style.highlight, 1.0), (style.rim, 0.0)]) {
       final label = TextPainter(
         text: TextSpan(
-          text: 'PUZZLE',
-          style: TextStyle(
-            fontFamily: AppFont.family,
-            fontSize: g.labelFontSize,
-            fontWeight: FontWeight.w700,
-            letterSpacing: w * 0.01,
-            color: shade,
-          ),
+          text: ShellGeometry.labelText,
+          style: g.labelStyle(shade),
         ),
+        textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
       )..layout();
       label.paint(

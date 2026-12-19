@@ -36,6 +36,11 @@
     timers.push(setTimeout(then, reducedMotion.matches ? 0 : ms));
   }
 
+  function embossedLabel(x, y, color) {
+    return '<text x="' + x + '" text-anchor="middle" dominant-baseline="central" style="fill:var(--' + color + ')">' +
+      '<tspan x="' + x + '" y="' + (y - 37.5) + '">TILE</tspan><tspan x="' + x + '" y="' + (y + 37.5) + '">TOY</tspan></text>';
+  }
+
   function shellSvg() {
     var cell = 856 / n, left = 916 - cell, top = 420 - cell, r = 30;
     var arc = "A" + r + " " + r + " 0 0 ";
@@ -53,8 +58,7 @@
       '<line x1="100" y1="92" x2="460" y2="92" style="stroke:var(--highlight);stroke-opacity:.85;stroke-width:14;stroke-linecap:round"/>' +
       '<g style="stroke:var(--highlight);stroke-opacity:.35;stroke-width:4;stroke-linecap:round">' + scratches + "</g>" +
       '<path d="' + recess + '" style="fill:var(--well)"/>' +
-      '<text x="448" y="223" text-anchor="middle" dominant-baseline="central" style="fill:var(--highlight)">PUZZLE</text>' +
-      '<text x="445" y="220" text-anchor="middle" dominant-baseline="central" style="fill:var(--rim)">PUZZLE</text>' +
+      embossedLabel(448, 223, "highlight") + embossedLabel(445, 220, "rim") +
       "</svg>";
   }
 

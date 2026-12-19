@@ -168,7 +168,7 @@ a { color: var(--text); text-decoration-color: var(--primary-edge); text-decorat
   user-select: none; -webkit-user-select: none;
 }
 .toy .shell { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px var(--shadow-color)); }
-.toy .shell text { font: 700 70px var(--font); letter-spacing: 10px; }
+.toy .shell text { font: 700 75px var(--font); letter-spacing: 10px; }
 .toy .preview { position: absolute; left: 6cqw; top: 12cqw; width: 20cqw; height: 20cqw; border-radius: 1.7cqw; background: #FFFDF6; overflow: hidden; }
 .toy .preview::after { content: ""; position: absolute; inset: 0; border: 0.85cqw solid #E5533D; border-radius: inherit; }
 .toy .preview img { width: 100%; height: 100%; object-fit: cover; }
