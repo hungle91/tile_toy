@@ -69,7 +69,9 @@ Map<String, String> websitePages() {
         File('tool/website/strings/$language.json').readAsStringSync(),
       ) as Map<String, dynamic>).cast<String, String>(),
   };
-  final home = File('tool/website/home.html').readAsStringSync();
+  final home = File('tool/website/home.html')
+      .readAsStringSync()
+      .replaceAll('\r\n', '\n');
   final pages = <String, String>{};
   final urls = <String>[];
 

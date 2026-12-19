@@ -97,6 +97,10 @@ _Avoid_: Hint, message, help
 A Game that has gone 3 minutes of play time without the grid tiles at home (the empty space and the Parked tile not counted) exceeding their best so far in that Game. It happens at most once a Game, and a Tip then suggests the Hint button.
 _Avoid_: blocked, frustrated
 
+**Reminder**:
+A notification the device shows by itself 1, 3, 7 or 14 days after the player last opened the app: a new Daily Puzzle is ready, or the Streak is at risk. Reminders are off until the player turns them on, and opening the app starts the days again.
+_Avoid_: Push notification, alert, nudge
+
 **Session**:
 A stretch of app use that ends once the app has stayed in the background for more than 30 minutes.
 _Avoid_: Game, visit

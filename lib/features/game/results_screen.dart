@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../app/toast.dart';
 import '../../core/analytics/analytics_event.dart';
 import '../../core/analytics/analytics_mode.dart';
 import '../../core/analytics/analytics_service.dart';
 import '../../core/monetization/ads_service.dart';
 import '../../core/progress/save_service.dart';
+import '../../core/reminders/reminders.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/raised_button.dart';
 import '../../core/widgets/star_row.dart';
@@ -20,6 +22,7 @@ import '../share/share_image.dart';
 import '../shell/shell_style.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
+import 'new_game_dialog.dart';
 
 /// What a solved Game hands to the Results screen.
 class GameResult {
@@ -65,6 +68,7 @@ class ResultsScreen extends StatefulWidget {
     required this.shareImage,
     required this.ads,
     this.analytics = const NoopAnalyticsService(),
+    this.reminders,
     this.scratches = true,
     this.shellStyle = ShellStyle.yellow,
     this.levels = const [],
@@ -76,6 +80,9 @@ class ResultsScreen extends StatefulWidget {
   /// Counts this Game and may show an interstitial on the way out.
   final AdsService ads;
   final AnalyticsService analytics;
+
+  /// Offers Reminders once, after a solved Daily Puzzle.
+  final Reminders? reminders;
   final bool scratches;
   final ShellStyle shellStyle;
 
@@ -94,6 +101,28 @@ class _ResultsScreenState extends State<ResultsScreen> {
   void initState() {
     super.initState();
     if (!widget.result.firstGame) widget.ads.gameSolved();
+    if (widget.result.dailyDate != null &&
+        (widget.reminders?.shouldOffer ?? false)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerReminders());
+    }
+  }
+
+  Future<void> _offerReminders() async {
+    final reminders = widget.reminders!;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final accepted = await confirm(
+      context,
+      title: l10n.reminderOfferTitle,
+      body: l10n.reminderOfferBody,
+      action: l10n.reminderOfferAccept,
+      cancel: l10n.notNow,
+    );
+    if (!accepted) return reminders.decline();
+    if (!await reminders.turnOn()) {
+      showToast(messenger, l10n.remindersBlocked);
+    }
   }
 
   /// Every way out but Share, the back gesture included, goes through here,

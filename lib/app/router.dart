@@ -12,6 +12,7 @@ import '../core/images/puzzle_images.dart';
 import '../core/monetization/ads_service.dart';
 import '../core/monetization/full_version.dart';
 import '../core/progress/save_service.dart';
+import '../core/reminders/reminders.dart';
 import '../core/widgets/room_background.dart';
 import '../features/daily/daily_image.dart';
 import '../features/daily/daily_screen.dart';
@@ -54,6 +55,7 @@ GoRouter buildRouter({
   PhotoSource? photos,
   ShareImage? shareImage,
   ValueListenable<String>? room,
+  Reminders? reminders,
 }) {
   photos ??= ImagePickerPhotoSource();
   shareImage ??= shareThroughSheet();
@@ -154,8 +156,13 @@ GoRouter buildRouter({
                 routes: [
                   GoRoute(
                     path: 'settings',
-                    builder: (context, state) =>
-                        inRoom(SettingsScreen(save: save, ads: ads)),
+                    builder: (context, state) => inRoom(
+                      SettingsScreen(
+                        save: save,
+                        ads: ads,
+                        reminders: reminders,
+                      ),
+                    ),
                     routes: [
                       GoRoute(
                         path: 'language',
@@ -367,6 +374,7 @@ GoRouter buildRouter({
               shareImage: shareImage!,
               ads: ads,
               analytics: analytics,
+              reminders: reminders,
               scratches: save.settings.scratches,
               shellStyle: save.settings.shellStyle,
               levels: switch (result.level?.id) {

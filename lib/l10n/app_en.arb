@@ -317,5 +317,30 @@
   "@shellUnlocked": {
     "description": "The toast shown once when a shell unlocks.",
     "placeholders": {"name": {"type": "String"}}
+  },
+  "reminders": "Reminders",
+  "@reminders": {
+    "description": "The Settings switch for Reminders, and the name of their notification channel on Android."
+  },
+  "remindersHint": "A gentle reminder after days away. One a day at most.",
+  "remindersBlocked": "Allow notifications for Tile Toy in your device settings first.",
+  "@remindersBlocked": {
+    "description": "Shown when the player turns Reminders on but the system does not allow notifications."
+  },
+  "reminderOfferTitle": "Turn on reminders?",
+  "@reminderOfferTitle": {
+    "description": "The title of the one-time offer shown after a solved Daily Puzzle."
+  },
+  "reminderOfferBody": "We can tell you when a new Daily Puzzle is ready or your Streak is at risk. One a day at most.",
+  "reminderOfferAccept": "Turn on",
+  "notNow": "Not now",
+  "reminderDailyPuzzle": "A new Daily Puzzle is ready.",
+  "@reminderDailyPuzzle": {
+    "description": "The text of a Reminder notification."
+  },
+  "reminderStreakAtRisk": "Your {count}-day Streak ends tonight. Solve today's Daily Puzzle to keep it.",
+  "@reminderStreakAtRisk": {
+    "description": "The text of a Reminder notification on the day the Streak would be lost.",
+    "placeholders": {"count": {"type": "int"}}
   }
 }

@@ -2,7 +2,7 @@
 
 [English](en.md) · **Tiếng Việt**
 
-Cập nhật lần cuối: 17 tháng 12 năm 2026
+Cập nhật lần cuối: 19 tháng 12 năm 2026
 
 Tile Toy: Xếp Hình Tuổi Thơ ("Tile Toy") là trò chơi xếp hình trượt trên Android và iOS. Chính sách này giải thích ứng dụng xử lý dữ liệu nào, dữ liệu nào rời khỏi thiết bị của bạn, và bạn có những lựa chọn gì. Chính sách có bản tiếng Anh và tiếng Việt; bản tiếng Anh là bản có giá trị pháp lý.
 
@@ -23,14 +23,15 @@ Liên hệ: [support@xocami.com](mailto:support@xocami.com)
 
 ### 2.1 Quyền truy cập
 
-- **Android.** Ứng dụng không xin quyền nào trong lúc bạn chơi. Bạn chọn ảnh bằng trình chọn ảnh của Android, trình này chỉ đưa cho ứng dụng đúng tấm ảnh bạn chọn. Bạn chụp ảnh bằng ứng dụng máy ảnh của bạn. Ứng dụng không xin quyền truy cập bộ nhớ, máy ảnh, vị trí, danh bạ hay tài khoản.
-- **iOS.** Ứng dụng chỉ xin quyền dùng máy ảnh khi bạn chọn chụp ảnh. Ứng dụng có thể xin quyền truy cập thư viện ảnh chỉ khi bạn chọn một tấm ảnh hoặc lưu ảnh câu đố đã giải. Trên iOS 14.5 trở lên, ứng dụng có thể hỏi bạn có cho phép quảng cáo theo dõi bạn không (xem mục 3.1).
+- **Android.** Ứng dụng không xin quyền nào trong lúc bạn chơi. Trên Android 13 trở lên, ứng dụng chỉ xin quyền gửi thông báo khi bạn bật Nhắc nhở. Bạn chọn ảnh bằng trình chọn ảnh của Android, trình này chỉ đưa cho ứng dụng đúng tấm ảnh bạn chọn. Bạn chụp ảnh bằng ứng dụng máy ảnh của bạn. Ứng dụng không xin quyền truy cập bộ nhớ, máy ảnh, vị trí, danh bạ hay tài khoản.
+- **iOS.** Ứng dụng chỉ xin quyền dùng máy ảnh khi bạn chọn chụp ảnh. Ứng dụng có thể xin quyền truy cập thư viện ảnh chỉ khi bạn chọn một tấm ảnh hoặc lưu ảnh câu đố đã giải. Ứng dụng chỉ xin quyền gửi thông báo khi bạn bật Nhắc nhở. Trên iOS 14.5 trở lên, ứng dụng có thể hỏi bạn có cho phép quảng cáo theo dõi bạn không (xem mục 3.1).
 
 ### 2.2 Ứng dụng lưu gì trên thiết bị
 
 - **Ảnh của bạn.** Khi bạn biến một tấm ảnh thành câu đố, ứng dụng giữ một bản đã cắt, thu nhỏ về 1024 × 1024 điểm ảnh, trong thư mục riêng của ứng dụng, cùng số bước và thời gian tốt nhất của bạn với ảnh đó. Ảnh gốc không bị thay đổi. Các bản này không nằm trong bản sao lưu của Android và iCloud. Xóa ảnh trong ứng dụng sẽ xóa bản sao và kỷ lục của nó.
 - **Tiến trình chơi.** Các màn đã giải và số sao, các câu đố hằng ngày đã giải, chuỗi ngày và lượt đóng băng, Hộp đồ, các kiểu vỏ đã mở, ván đang chơi dở, số Gợi ý và số ảnh được thêm trong ngày.
-- **Cài đặt và trạng thái ứng dụng.** Âm thanh, rung, số trên ô, vết xước trên vỏ, ngôn ngữ, bạn đã có Bản đầy đủ chưa, thời điểm mở ứng dụng lần đầu và thời điểm quảng cáo gần nhất (để giãn cách quảng cáo), và các lựa chọn đồng ý do biểu mẫu đồng ý của Google lưu.
+- **Nhắc nhở.** Nhắc nhở tắt cho đến khi bạn bật. Khi bật, ứng dụng đặt lịch thông báo ngay trên thiết bị cho những ngày sau lần ghé gần nhất của bạn: có câu đố hôm nay mới, hoặc chuỗi ngày sắp mất. Tối đa một thông báo mỗi ngày. Thiết bị tự hiện thông báo; không có máy chủ hay dịch vụ đẩy thông báo nào tham gia, và không thông tin nào về chúng rời khỏi thiết bị. Tắt Nhắc nhở trong Cài đặt sẽ hủy các thông báo đã đặt.
+- **Cài đặt và trạng thái ứng dụng.** Âm thanh, rung, số trên ô, vết xước trên vỏ, Nhắc nhở, ngôn ngữ, bạn đã có Bản đầy đủ chưa, thời điểm mở ứng dụng lần đầu và thời điểm quảng cáo gần nhất (để giãn cách quảng cáo), và các lựa chọn đồng ý do biểu mẫu đồng ý của Google lưu.
 
 Không dữ liệu nào trong số này được gửi cho chúng tôi. Nếu thiết bị bật sao lưu, Android có thể sao lưu tệp tiến trình vào tài khoản Google của bạn, và iOS có thể đưa nó vào bản sao lưu iCloud hoặc máy tính, theo điều khoản của Google hoặc Apple. Ảnh của bạn không bao giờ nằm trong các bản sao lưu này.
 

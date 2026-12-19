@@ -42,6 +42,7 @@ CÂU ĐỐ HÔM NAY
 • Ngày thường 4x4, cuối tuần 5x5.
 • Giữ chuỗi ngày chơi liên tục. Lượt đóng băng giữ chuỗi khi bạn lỡ một ngày.
 • Lịch tháng đánh dấu những ngày bạn đã giải.
+• Nhắc nhở nhẹ nhàng nếu bạn muốn, tối đa một lần mỗi ngày. Chỉ bật khi bạn chọn.
 
 ẢNH CỦA TÔI
 • Biến ảnh gia đình, thú cưng hay góc vườn của bạn thành câu đố.
@@ -112,6 +113,7 @@ CÂU ĐỐ HÔM NAY
 • Ngày thường 4x4, cuối tuần 5x5.
 • Giữ chuỗi ngày chơi liên tục. Lượt đóng băng giữ chuỗi khi bạn lỡ một ngày.
 • Lịch tháng đánh dấu những ngày bạn đã giải.
+• Nhắc nhở nhẹ nhàng nếu bạn muốn, tối đa một lần mỗi ngày. Chỉ bật khi bạn chọn.
 
 ẢNH CỦA TÔI
 • Biến ảnh gia đình, thú cưng hay góc vườn của bạn thành câu đố.

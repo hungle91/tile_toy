@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme/tokens.dart';
+import '../../app/toast.dart';
 import '../../core/monetization/ads_service.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/progress/settings.dart';
+import '../../core/reminders/reminders.dart';
 import '../../core/widgets/app_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/shell_picker.dart';
@@ -28,19 +30,23 @@ Uri legalPageUrl(String page, Locale locale) => Uri.parse(
   'https://tiletoy.xocami.com/$page/?language=${locale.toLanguageTag()}',
 );
 
-/// Sound, haptics, tile numbers, shell scratches and language. Every change
-/// is saved at once. Ad consent shows only where the consent SDK requires it.
+/// Sound, haptics, tile numbers, shell scratches, Reminders and language.
+/// Every change is saved at once. Ad consent shows only where the consent SDK requires it.
 /// The Privacy Policy and Terms of Use open inside the app.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.save,
     required this.ads,
+    this.reminders,
     this.openLink = openInApp,
   });
 
   final SaveService save;
   final AdsService ads;
+
+  /// Null where the device schedules no Reminders; the switch is left out.
+  final Reminders? reminders;
   final Future<bool> Function(Uri uri) openLink;
 
   Future<void> _open(BuildContext context, String page) async {
@@ -49,6 +55,15 @@ class SettingsScreen extends StatelessWidget {
     final uri = legalPageUrl(page, Localizations.localeOf(context));
     if (!await openLink(uri)) {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  Future<void> _setReminders(BuildContext context, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final blocked = AppLocalizations.of(context)!.remindersBlocked;
+    if (!on) return reminders!.turnOff();
+    if (!await reminders!.turnOn()) {
+      showToast(messenger, blocked);
     }
   }
 
@@ -117,6 +132,16 @@ class SettingsScreen extends StatelessWidget {
                             onChanged: (on) =>
                                 update((s) => s.copyWith(scratches: on)),
                           ),
+                          if (reminders != null)
+                            SwitchListTile(
+                              title: Text(l10n.reminders),
+                              subtitle: Text(
+                                l10n.remindersHint,
+                                style: AppText.caption,
+                              ),
+                              value: settings.reminders,
+                              onChanged: (on) => _setReminders(context, on),
+                            ),
                         ],
                       ),
                     ),

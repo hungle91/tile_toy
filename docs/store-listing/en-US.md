@@ -42,6 +42,7 @@ DAILY PUZZLE
 • 4x4 on weekdays, 5x5 at the weekend.
 • Keep your Streak going. A Streak freeze covers a missed day.
 • A monthly calendar shows every day you solved.
+• Optional gentle reminders, one a day at most. Off until you turn them on.
 
 MY PHOTOS
 • Turn a photo of your family, pet or garden into a Puzzle.
@@ -112,6 +113,7 @@ DAILY PUZZLE
 • 4x4 on weekdays, 5x5 at the weekend.
 • Keep your Streak going. A Streak freeze covers a missed day.
 • A monthly calendar shows every day you solved.
+• Optional gentle reminders, one a day at most. Off until you turn them on.
 
 MY PHOTOS
 • Turn a photo of your family, pet or garden into a Puzzle.

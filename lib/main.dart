@@ -18,6 +18,8 @@ import 'core/monetization/google_ad_platform.dart';
 import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
+import 'core/reminders/local_reminder_service.dart';
+import 'core/reminders/reminders.dart';
 import 'core/widgets/room_background.dart';
 import 'features/journey/level.dart';
 import 'features/photo_import/collection.dart';
@@ -69,6 +71,7 @@ Future<void> main() async {
   // Lives as long as the app.
   final room = RoomOfTheDay();
   final images = PuzzleImages(rootBundle.load);
+  final reminders = Reminders(save: save, service: LocalReminderService());
   runApp(
     TileToyApp(
       save: save,
@@ -89,6 +92,7 @@ Future<void> main() async {
         stages: stages,
         photos: ImagePickerPhotoSource(),
         room: room,
+        reminders: reminders,
       ),
     ),
   );
@@ -98,5 +102,6 @@ Future<void> main() async {
     watcher.check();
     fullVersion.launch();
     ads.start();
+    reminders.start();
   });
 }

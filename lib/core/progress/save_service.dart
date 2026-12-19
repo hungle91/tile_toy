@@ -195,6 +195,12 @@ abstract interface class SaveService implements Listenable {
 
   Future<void> markPreviewOpened();
 
+  /// Whether the player has answered the offer of Reminders, or turned them
+  /// on in Settings. Once true, it stays true.
+  bool get reminderAsked;
+
+  Future<void> markReminderAsked();
+
   /// When the app first ran on this device, or on the device whose save was
   /// restored.
   DateTime get firstLaunch;
@@ -220,6 +226,7 @@ typedef _SaveData = ({
   bool firstGameDone,
   bool fiveByFiveTipSeen,
   bool previewOpened,
+  bool reminderAsked,
   DateTime? firstLaunch,
 });
 
@@ -247,6 +254,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       _firstGameDone = data.firstGameDone,
       _fiveByFiveTipSeen = data.fiveByFiveTipSeen,
       _previewOpened = data.previewOpened,
+      _reminderAsked = data.reminderAsked,
       firstLaunch = data.firstLaunch ?? _now();
 
   static const version = 1;
@@ -290,6 +298,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             firstGameDone: false,
             fiveByFiveTipSeen: false,
             previewOpened: false,
+            reminderAsked: false,
             firstLaunch: null,
           ),
       main == null ? null : text,
@@ -331,6 +340,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   bool _firstGameDone;
   bool _fiveByFiveTipSeen;
   bool _previewOpened;
+  bool _reminderAsked;
 
   @override
   final DateTime firstLaunch;
@@ -658,6 +668,16 @@ class FileSaveService extends ChangeNotifier implements SaveService {
     return _changed();
   }
 
+  @override
+  bool get reminderAsked => _reminderAsked;
+
+  @override
+  Future<void> markReminderAsked() {
+    if (_reminderAsked) return _lastWrite;
+    _reminderAsked = true;
+    return _changed();
+  }
+
   /// Brings the saved Streak up to today, and reports each Streak it lost on
   /// the way.
   void _advanceStreak() {
@@ -714,6 +734,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       'firstGameDone': _firstGameDone,
       'fiveByFiveTipSeen': _fiveByFiveTipSeen,
       'previewOpened': _previewOpened,
+      'reminderAsked': _reminderAsked,
       'firstLaunch': firstLaunch.toIso8601String(),
     });
     final text = jsonEncode({
@@ -839,6 +860,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         firstGameDone: decoded['firstGameDone'] == true,
         fiveByFiveTipSeen: decoded['fiveByFiveTipSeen'] == true,
         previewOpened: decoded['previewOpened'] == true,
+        reminderAsked: decoded['reminderAsked'] == true,
         // Saves from before it was kept start it at this load.
         firstLaunch: switch (decoded['firstLaunch']) {
           final String text => DateTime.tryParse(text),

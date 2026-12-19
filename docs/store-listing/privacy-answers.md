@@ -17,8 +17,9 @@ Manifest gộp của bản `prodRelease` (đọc ngày 2026-12-17 trong `build/a
 | `com.android.vending.BILLING` | `in_app_purchase_android` |
 | `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` | Firebase Analytics |
 | `com.xocami.tiletoy.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX, nội bộ app |
+| `POST_NOTIFICATIONS`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` | `flutter_local_notifications`, cho Nhắc nhở (#78, từ bản 1.1). Ba quyền này thêm vào sau lần đọc manifest ngày 2026-12-17. |
 
-App không xin quyền lúc chạy nào. Ảnh được chọn qua Photo Picker của hệ thống, và chụp ảnh qua app camera của hệ thống. App không xin quyền đọc bộ nhớ, camera, vị trí, danh bạ hay tài khoản.
+App chỉ xin một quyền lúc chạy: `POST_NOTIFICATIONS` trên Android 13 trở lên, và chỉ khi người chơi bật Nhắc nhở (sau lời mời ở màn Kết quả của câu đố hôm nay, hoặc bằng công tắc trong Cài đặt). `RECEIVE_BOOT_COMPLETED` để đặt lại lịch Nhắc nhở sau khi máy khởi động lại. Ảnh được chọn qua Photo Picker của hệ thống, và chụp ảnh qua app camera của hệ thống. App không xin quyền đọc bộ nhớ, camera, vị trí, danh bạ hay tài khoản.
 
 Play Console › App content › Advertising ID: **Có dùng**, cho mục đích Advertising or marketing (AdMob). Firebase Analytics không đọc advertising ID, vì `google_analytics_adid_collection_enabled` là `false` trong `android/app/src/main/AndroidManifest.xml`.
 
@@ -32,6 +33,8 @@ Play Console › App content › Advertising ID: **Có dùng**, cho mục đích
 | `NSPhotoLibraryUsageDescription` | Chọn ảnh để làm câu đố |
 | `NSPhotoLibraryAddUsageDescription` | Lưu ảnh kết quả vào thư viện ảnh từ màn hình chia sẻ |
 | `NSUserTrackingUsageDescription` | Hộp thoại App Tracking Transparency, hiện ở chỗ quảng cáo xen giữa đầu tiên |
+
+Quyền thông báo của iOS không cần khoá `Info.plist`. App chỉ xin khi người chơi bật Nhắc nhở.
 
 ## 2. Google Play Data safety
 
@@ -68,6 +71,7 @@ Theo Google, "collect" là việc gửi dữ liệu ra khỏi thiết bị, kể
 |---|---|
 | Photos and videos | Ảnh riêng chỉ được cắt, thu nhỏ và lưu trong thư mục riêng của app. Ảnh không bao giờ được gửi đi và bị loại khỏi backup của hệ điều hành (`FilePhotoStore`, `res/xml/*backup*`). |
 | Ảnh kết quả được chia sẻ | Người dùng tự gửi qua màn hình chia sẻ của hệ điều hành tới app họ chọn. App không gửi ảnh cho chúng tôi. |
+| Nhắc nhở | Thông báo local do máy tự hiện (`lib/core/reminders/`). Không có máy chủ hay dịch vụ push, không token thiết bị, không sự kiện analytics nào về Nhắc nhở. |
 | Tiến trình chơi, cài đặt | Chỉ nằm trong `save.json` trên máy. Backup của Android hay iCloud do hệ điều hành làm, theo tài khoản của người dùng, không gửi cho nhà phát triển. |
 | Personal info, Contacts, Messages, Files and docs | App không đọc. |
 | Payment info | Google Play xử lý thanh toán, app không nhận thông tin thẻ. |

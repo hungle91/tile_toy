@@ -142,5 +142,14 @@
   "shellUnlockTransparent": "Hoàn thành Vòng 2 hoặc mua Bản đầy đủ",
   "shellSwatchSelected": "{name}, đang chọn",
   "shellSwatchLocked": "{name}, đang khoá: {condition}",
-  "shellUnlocked": "Vỏ mới: {name}"
+  "shellUnlocked": "Vỏ mới: {name}",
+  "reminders": "Nhắc nhở",
+  "remindersHint": "Nhắc nhẹ sau vài ngày vắng. Tối đa một lần mỗi ngày.",
+  "remindersBlocked": "Hãy cho phép thông báo của Tile Toy trong cài đặt máy trước.",
+  "reminderOfferTitle": "Bật nhắc nhở?",
+  "reminderOfferBody": "Chúng tôi có thể báo khi có câu đố mới hoặc khi chuỗi sắp mất. Tối đa một lần mỗi ngày.",
+  "reminderOfferAccept": "Bật",
+  "notNow": "Để sau",
+  "reminderDailyPuzzle": "Câu đố hôm nay đã sẵn sàng.",
+  "reminderStreakAtRisk": "Chuỗi {count} ngày sẽ mất tối nay. Giải câu đố hôm nay để giữ chuỗi."
 }

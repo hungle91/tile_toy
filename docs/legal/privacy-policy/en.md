@@ -2,7 +2,7 @@
 
 **English** · [Tiếng Việt](vi.md)
 
-Last updated: 17 December 2026
+Last updated: 19 December 2026
 
 Tile Toy: Sliding Puzzle ("Tile Toy") is a sliding tile puzzle game for Android and iOS. This policy explains what data the app handles, what leaves your device, and the choices you have. It is available in English and Vietnamese; the English version is the authoritative one.
 
@@ -23,14 +23,15 @@ Contact: [support@xocami.com](mailto:support@xocami.com)
 
 ### 2.1 Permissions
 
-- **Android.** The app asks for no permissions while you play. You pick a photo with Android's photo picker, which gives the app only the photo you choose, and you take a photo with your camera app. The app does not ask for access to your storage, camera, location, contacts or accounts.
-- **iOS.** The app asks for access to the camera only when you choose to take a photo. It may ask for access to your photo library only when you choose to pick a photo or to save a picture of your solved Puzzle. On iOS 14.5 and later the app may ask whether ads can track you (see section 3.1).
+- **Android.** The app asks for no permissions while you play. On Android 13 and later it asks to send notifications only when you turn on Reminders. You pick a photo with Android's photo picker, which gives the app only the photo you choose, and you take a photo with your camera app. The app does not ask for access to your storage, camera, location, contacts or accounts.
+- **iOS.** The app asks for access to the camera only when you choose to take a photo. It may ask for access to your photo library only when you choose to pick a photo or to save a picture of your solved Puzzle. It asks to send notifications only when you turn on Reminders. On iOS 14.5 and later the app may ask whether ads can track you (see section 3.1).
 
 ### 2.2 What the app stores on your device
 
 - **Your photos.** When you turn a photo into a Puzzle, the app keeps a cropped copy, scaled down to 1024 × 1024 pixels, in its private folder, with your best Moves and time for it. The original photo is not changed. These copies are left out of Android and iCloud backups. Removing a photo in the app deletes the copy and its records.
 - **Your progress.** Solved Levels and stars, Daily Puzzles solved, your Streak and Streak freezes, the Toy Box, unlocked shells, the unfinished Game, and today's Hints and photo allowance.
-- **Settings and app state.** Sound, haptics, tile numbers, shell scratches, language, whether you own the Full Version, the time of the first launch and of the last ad (to space out ads), and the consent choices kept by Google's consent form.
+- **Reminders.** Reminders are off until you turn them on. When they are on, the app schedules notifications on your device for the days after your last visit: a new Daily Puzzle is ready, or your Streak is at risk. At most one a day. Your device shows them by itself; no server or push service is involved and nothing about them leaves your device. Turning Reminders off in Settings cancels them.
+- **Settings and app state.** Sound, haptics, tile numbers, shell scratches, Reminders, language, whether you own the Full Version, the time of the first launch and of the last ad (to space out ads), and the consent choices kept by Google's consent form.
 
 None of this is sent to us. If backup is on for your device, Android may back up the progress file to your Google account, and iOS may include it in your iCloud or computer backup, under Google's or Apple's terms. Your photos are never part of these backups.
 

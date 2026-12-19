@@ -12,6 +12,7 @@ class Settings {
     this.scratches = true,
     this.language = deviceLanguage,
     this.shellStyle = ShellStyle.yellow,
+    this.reminders = false,
   });
 
   /// Reads what [toJson] wrote; a missing or unknown value keeps its default.
@@ -33,6 +34,7 @@ class Settings {
       shellStyle:
           ShellStyle.values.asNameMap()[json['shellStyle']] ??
           defaults.shellStyle,
+      reminders: flag('reminders', defaults.reminders),
     );
   }
 
@@ -52,6 +54,10 @@ class Settings {
   /// The toy's Shell style. Only an unlocked one is kept.
   final ShellStyle shellStyle;
 
+  /// Reminders are scheduled while the player stays away. Off until the
+  /// player turns them on.
+  final bool reminders;
+
   Settings copyWith({
     bool? sound,
     bool? haptics,
@@ -59,6 +65,7 @@ class Settings {
     bool? scratches,
     String? language,
     ShellStyle? shellStyle,
+    bool? reminders,
   }) => Settings(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
@@ -66,6 +73,7 @@ class Settings {
     scratches: scratches ?? this.scratches,
     language: language ?? this.language,
     shellStyle: shellStyle ?? this.shellStyle,
+    reminders: reminders ?? this.reminders,
   );
 
   Map<String, dynamic> toJson() => {
@@ -75,6 +83,7 @@ class Settings {
     'scratches': scratches,
     'language': language,
     'shellStyle': shellStyle.name,
+    'reminders': reminders,
   };
 
   @override
@@ -85,9 +94,17 @@ class Settings {
       other.tileNumbers == tileNumbers &&
       other.scratches == scratches &&
       other.language == language &&
-      other.shellStyle == shellStyle;
+      other.shellStyle == shellStyle &&
+      other.reminders == reminders;
 
   @override
-  int get hashCode =>
-      Object.hash(sound, haptics, tileNumbers, scratches, language, shellStyle);
+  int get hashCode => Object.hash(
+    sound,
+    haptics,
+    tileNumbers,
+    scratches,
+    language,
+    shellStyle,
+    reminders,
+  );
 }

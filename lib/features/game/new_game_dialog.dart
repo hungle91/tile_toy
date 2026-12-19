@@ -16,12 +16,13 @@ Future<bool> confirmNewGame(BuildContext context) {
 }
 
 /// Asks before [action] happens; true when the player confirms. A [danger]
-/// action cannot be undone.
+/// action cannot be undone. [cancel] names the way out when it is not Cancel.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String body,
   required String action,
+  String? cancel,
   bool danger = false,
 }) async {
   final l10n = AppLocalizations.of(context)!;
@@ -42,7 +43,7 @@ Future<bool> confirm(
               children: [
                 Expanded(
                   child: RaisedButton(
-                    label: l10n.cancel,
+                    label: cancel ?? l10n.cancel,
                     onPressed: () => Navigator.pop(context, false),
                   ),
                 ),
