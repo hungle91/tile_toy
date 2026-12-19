@@ -50,6 +50,8 @@ abstract final class ToyTokens {
   static const hintBlink = Color(0xFFF6C445);
   static const hintOutlineWidth = 3.0;
   static const levelLockedOpacity = 0.4;
+  static const levelFrame = AppColors.card;
+  static const levelFrameWidth = 3.0;
   static const previewFrame = Color(0xFFE5533D);
   static const previewFrameWidth = 3.0;
   static const previewCornerRadius = 6.0;
@@ -158,6 +160,14 @@ abstract final class AppShadow {
   static const card = [
     BoxShadow(color: AppColors.shadow, offset: Offset(0, 4), blurRadius: 12),
   ];
+  static const thumb = [
+    BoxShadow(color: AppColors.shadow, offset: Offset(0, 3), blurRadius: 8),
+  ];
+  static const star = BoxShadow(
+    color: Color(0x594A3626),
+    offset: Offset(0, 2),
+    blurRadius: 2,
+  );
 }
 
 abstract final class AppMotion {

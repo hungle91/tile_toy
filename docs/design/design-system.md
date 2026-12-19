@@ -25,7 +25,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D9 | Tile Toy has its own palette. The Tile Toy logo appears only in the shareable result image. | The palette comes from the toy. |
 | D10 | The "Honey" palette: cream surfaces, cocoa text, honey primary button, leaf green progress. | Cocoa on honey reads at 7.0:1, and honey matches the default Yellow shell. |
 | D11 | Six hand-picked shell colors. Rim, well and highlight are derived from each base by one rule. | A new shell needs one color. |
-| D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards cast a soft shadow. | The shape language of the reference. |
+| D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards, Level thumbnails and stars cast a soft shadow. | The shape language of the reference. |
 | D13 | A five-tile tab bar: Home, Journey, Daily, Photos, Toy Box. Shop and Settings are icons at the top of Home. The bar is hidden on the Game screen. | Every mode is one tap away. This replaces the spec's mode cards. |
 | D14 | The scene is the top of a wooden study desk and appears on Home only. Every screen, Game and Results included, shows the room background of the day, blurred under a cream veil ([backgrounds.md](backgrounds.md), B1, which on 2026-12-18 replaced the plain page of Game and Results). | Keeps the spec's wooden table; the room makes the app one place, and the blur and the veil keep the board clear. |
 | D15 | The image covers the whole tile face. Tiles have a slight radius, a 1 px light top edge and dark bottom edge, and a 3 px gap. The preview keeps a red frame. | Reads as molded plastic; the red frame is the toy's own mark. |
@@ -185,7 +185,7 @@ Rules:
 
 - **Spacing** uses a 4 px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48. Card padding is 16; the gap between cards is 16; screen margin is 16.
 - **Radius**: thumbnails 16, tab tiles 20, cards 24, sheets 28, buttons and chips fully round.
-- **Depth**: a card has a 1 px `outline` border and one shadow (0, 4, blur 12, `shadow`). A button has no shadow; its 4 px bottom edge gives it height. Nothing else casts a shadow.
+- **Depth**: a card has a 1 px `outline` border and one shadow (0, 4, blur 12, `shadow`). A button has no shadow; its 4 px bottom edge gives it height. A Level thumbnail has a 3 px `card` frame and a soft shadow (0, 3, blur 8, `shadow`); a star has a small one below it (0, 2, blur 2, 35% `#4A3626`). Nothing else casts a shadow.
 - **Sizes**: button 48 high plus the edge, small button 40, illustrated icon 40 (28 inline), Material icon 24, tab bar 72, progress bar 12, chip 24 with a 16 icon.
 
 ## 8. Navigation and layout

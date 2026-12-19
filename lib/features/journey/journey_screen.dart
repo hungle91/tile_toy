@@ -176,40 +176,57 @@ class LevelTile extends StatelessWidget {
               child: Center(
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.thumb),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const ColoredBox(color: AppColors.card),
-                        Opacity(
-                          opacity: locked ? ToyTokens.levelLockedOpacity : 1,
-                          child: FutureBuilder<ui.Image>(
-                            future: image,
-                            builder: (context, snapshot) => RawImage(
-                              image: snapshot.data,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ToyTokens.levelFrame,
+                      borderRadius: BorderRadius.circular(AppRadius.thumb),
+                      boxShadow: AppShadow.thumb,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(ToyTokens.levelFrameWidth),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          AppRadius.thumb - ToyTokens.levelFrameWidth,
                         ),
-                        if (locked)
-                          const ArtIcon(Art.lock, size: AppSize.iconArtSmall)
-                        else
-                          Align(
-                            alignment: AlignmentDirectional.topStart,
-                            child: Container(
-                              margin: const EdgeInsets.all(AppSpace.s1),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.s2,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            const ColoredBox(color: AppColors.card),
+                            Opacity(
+                              opacity: locked
+                                  ? ToyTokens.levelLockedOpacity
+                                  : 1,
+                              child: FutureBuilder<ui.Image>(
+                                future: image,
+                                builder: (context, snapshot) => RawImage(
+                                  image: snapshot.data,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
-                              decoration: const ShapeDecoration(
-                                color: AppColors.card,
-                                shape: StadiumBorder(),
-                              ),
-                              child: Text('$number', style: AppText.label),
                             ),
-                          ),
-                      ],
+                            if (locked)
+                              const ArtIcon(
+                                Art.lock,
+                                size: AppSize.iconArtSmall,
+                              )
+                            else
+                              Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: Container(
+                                  margin: const EdgeInsets.all(AppSpace.s1),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpace.s2,
+                                  ),
+                                  decoration: const ShapeDecoration(
+                                    color: AppColors.card,
+                                    shape: StadiumBorder(),
+                                  ),
+                                  child: Text('$number', style: AppText.label),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

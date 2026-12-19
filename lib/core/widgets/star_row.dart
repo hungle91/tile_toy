@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/tokens.dart';
@@ -73,6 +75,20 @@ class _StarRowState extends State<StarRow> with SingleTickerProviderStateMixin {
   Widget _star({Color? tint}) =>
       ArtIcon(Art.star, size: widget.size, tint: tint);
 
+  Widget _shadow() {
+    const shadow = AppShadow.star;
+    return Transform.translate(
+      offset: shadow.offset,
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(
+          sigmaX: shadow.blurSigma,
+          sigmaY: shadow.blurSigma,
+        ),
+        child: _star(tint: shadow.color),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final earned = _star();
@@ -85,6 +101,7 @@ class _StarRowState extends State<StarRow> with SingleTickerProviderStateMixin {
           for (var i = 0; i < _count; i++)
             Stack(
               children: [
+                _shadow(),
                 _star(tint: AppColors.starEmpty),
                 if (i < widget.stars)
                   if (!widget.animate)
