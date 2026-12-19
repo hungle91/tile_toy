@@ -20,6 +20,7 @@ import 'package:tile_toy/features/journey/level.dart';
 import '../../test/fake_ad_platform.dart';
 import '../../test/fake_feedback.dart';
 import '../../test/fake_file_store.dart';
+import '../../test/fake_legal_loader.dart';
 import '../../test/fake_photo_store.dart';
 import '../../test/fake_store.dart';
 import 'scenes.dart';
@@ -168,6 +169,7 @@ void main() {
       fullVersion: fakeFullVersion(save),
       ads: fakeAds(save),
       photoStore: FakePhotoStore(),
+      legal: offlineLegalLoader(),
       stages: stages,
       now: () => storeNow,
       room: ValueNotifier(roomBackgroundAsset(storeNow)),
