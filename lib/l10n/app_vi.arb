@@ -149,7 +149,6 @@
   "reminderOfferTitle": "Bật nhắc nhở?",
   "reminderOfferBody": "Chúng tôi có thể báo khi có câu đố mới hoặc khi chuỗi sắp mất. Tối đa một lần mỗi ngày.",
   "reminderOfferAccept": "Bật",
-  "notNow": "Để sau",
   "reminderDailyPuzzle": "Câu đố hôm nay đã sẵn sàng.",
   "reminderStreakAtRisk": "Chuỗi {count} ngày sẽ mất tối nay. Giải câu đố hôm nay để giữ chuỗi."
 }

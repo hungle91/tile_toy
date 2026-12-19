@@ -333,7 +333,6 @@
   },
   "reminderOfferBody": "We can tell you when a new Daily Puzzle is ready or your Streak is at risk. One a day at most.",
   "reminderOfferAccept": "Turn on",
-  "notNow": "Not now",
   "reminderDailyPuzzle": "A new Daily Puzzle is ready.",
   "@reminderDailyPuzzle": {
     "description": "The text of a Reminder notification."
