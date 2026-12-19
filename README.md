@@ -30,6 +30,22 @@ flutter run --flavor dev
 flutter build apk --debug --flavor dev
 ```
 
+### Signed Android build
+
+```
+flutter build appbundle --release --flavor prod
+```
+
+The signed AAB is `build/app/outputs/bundle/prodRelease/app-prodRelease.aab`. Check its signature with `keytool -printcert -jarfile <aab>`: it must not say `Android Debug`.
+
+Release builds are signed with the keystore named in `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). That file and the `.jks` keystore are git-ignored and never committed. Without `key.properties` Gradle falls back to the debug key, which Google Play rejects.
+
+Where the keys are kept:
+
+- Keystore (`.jks`): `<path>`
+- Passwords: `<password manager entry>`
+- Backup copy: `<location>`
+
 ## Test
 
 ```
