@@ -1,0 +1,11 @@
+{
+  "feature-graphic": ["Tile Toy", "Đồ chơi xếp hình trượt tuổi thơ"],
+  "01-game-4x4": ["*Đồ chơi trượt ô* đã trở lại", "Trượt, tách tách, ghép xong. Chơi không cần mạng."],
+  "03-journey": ["*80 màn* để chinh phục", "Từ 3x3 đến 5x5. Mỗi màn tối đa 3 sao."],
+  "04-daily": ["Câu đố mới *mỗi ngày*", "Giữ chuỗi ngày chơi, mỗi ngày một câu đố."],
+  "07-album": ["Sưu tầm *mọi bức tranh*", "Mỗi câu đố giải xong lấp đầy một album."],
+  "08-crop": ["Biến *ảnh của bạn* thành câu đố", "Chọn ảnh, căn khung, chọn cỡ bảng."],
+  "05-results": ["Ít bước hơn, *nhiều sao hơn*", "Phá kỷ lục số bước và thời gian."],
+  "06-toy-box": ["Mở khóa *vỏ mới*", "Chấm bi, kẻ sọc, ca rô và nhiều nữa."],
+  "02-home": ["Mở ra là *chơi ngay*", "Chơi nhanh với 3x3, 4x4 hoặc 5x5."]
+}
