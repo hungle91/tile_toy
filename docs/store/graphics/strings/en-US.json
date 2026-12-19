@@ -1,0 +1,11 @@
+{
+  "feature-graphic": ["Tile Toy", "The sliding tile toy from your childhood"],
+  "01-game-4x4": ["The *sliding tile toy* is back", "Slide, click, solve. Plays offline."],
+  "03-journey": ["*80 Levels* to slide through", "From 3x3 to 5x5. Earn up to 3 stars on each."],
+  "04-daily": ["A new Puzzle *every day*", "Keep your Streak going, one Puzzle a day."],
+  "07-album": ["Collect *every picture*", "Each solved Puzzle fills an album."],
+  "08-crop": ["Turn *your photos* into Puzzles", "Pick a photo, frame it, choose a size."],
+  "05-results": ["Fewer Moves, *more stars*", "Beat your best Moves and time."],
+  "06-toy-box": ["Earn *new shells*", "Polka dots, stripes, checks and more."],
+  "02-home": ["Pick up and *play anytime*", "Quick play in 3x3, 4x4 or 5x5."]
+}
