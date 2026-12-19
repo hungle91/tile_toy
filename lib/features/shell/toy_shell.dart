@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/theme/tokens.dart';
 import '../../core/config.dart';
-import 'shell_color.dart';
+import 'shell_style.dart';
 
 /// Where each part of the toy sits, as fractions of the shell width.
 @visibleForTesting
@@ -100,14 +100,14 @@ class ShellGeometry {
 class ToyShell extends StatelessWidget {
   const ToyShell({
     super.key,
-    required this.color,
+    required this.style,
     required this.size,
     required this.board,
     this.preview,
     this.scratches = true,
   });
 
-  final ShellColor color;
+  final ShellStyle style;
 
   /// Tiles per side of the board, which sets the Parking slot's size.
   final int size;
@@ -133,7 +133,7 @@ class ToyShell extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: CustomPaint(
-                  painter: _ShellPainter(color, scratches, size),
+                  painter: _ShellPainter(style, scratches, size),
                 ),
               ),
               Positioned.fromRect(
@@ -168,9 +168,9 @@ class ToyShell extends StatelessWidget {
 }
 
 class _ShellPainter extends CustomPainter {
-  _ShellPainter(this.color, this.scratches, this.boardSize);
+  _ShellPainter(this.style, this.scratches, this.boardSize);
 
-  final ShellColor color;
+  final ShellStyle style;
   final bool scratches;
   final int boardSize;
 
@@ -198,7 +198,7 @@ class _ShellPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = g.loopStroke
-        ..color = color.rim,
+        ..color = style.rim,
     );
     canvas.drawArc(
       Rect.fromCircle(center: g.loopCenter, radius: g.loopRadius),
@@ -209,7 +209,7 @@ class _ShellPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.008
-        ..color = color.highlight,
+        ..color = style.highlight,
     );
 
     final body = RRect.fromRectAndRadius(
@@ -218,14 +218,26 @@ class _ShellPainter extends CustomPainter {
     );
     canvas.drawRRect(
       body,
-      Paint()..color = color.base.withValues(alpha: color.opacity),
+      Paint()..color = style.base.withValues(alpha: style.opacity),
     );
+    if (style.pattern != null) {
+      canvas
+        ..save()
+        ..clipRRect(body);
+      paintShellPattern(canvas, style, g.body, cell: w * 0.085);
+      canvas.restore();
+      // A plain plate keeps the embossed label readable.
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(g.label, Radius.circular(w * 0.03)),
+        Paint()..color = style.base,
+      );
+    }
     canvas.drawRRect(
       body.deflate(rimWidth / 2),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = rimWidth
-        ..color = color.rim,
+        ..color = style.rim,
     );
 
     // One soft highlight band near the top-left corner.
@@ -235,14 +247,14 @@ class _ShellPainter extends CustomPainter {
       Paint()
         ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.014
-        ..color = color.highlight.withValues(alpha: 0.85),
+        ..color = style.highlight.withValues(alpha: 0.85),
     );
 
     if (scratches) {
       final paint = Paint()
         ..strokeCap = StrokeCap.round
         ..strokeWidth = w * 0.004
-        ..color = color.highlight.withValues(
+        ..color = style.highlight.withValues(
           alpha: ToyTokens.shellScratchOpacity,
         );
       for (final (x1, y1, x2, y2) in _scratches) {
@@ -256,12 +268,12 @@ class _ShellPainter extends CustomPainter {
 
     canvas.drawPath(
       _recess(g.well, g.slot, w * 0.03),
-      Paint()..color = color.well,
+      Paint()..color = style.well,
     );
 
     // Embossed label: a light copy one step down-right of the dark one.
     // The only all-caps text in the app.
-    for (final (shade, shift) in [(color.highlight, 1.0), (color.rim, 0.0)]) {
+    for (final (shade, shift) in [(style.highlight, 1.0), (style.rim, 0.0)]) {
       final label = TextPainter(
         text: TextSpan(
           text: 'PUZZLE',
@@ -309,7 +321,7 @@ class _ShellPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShellPainter oldDelegate) =>
-      oldDelegate.color != color ||
+      oldDelegate.style != style ||
       oldDelegate.scratches != scratches ||
       oldDelegate.boardSize != boardSize;
 }

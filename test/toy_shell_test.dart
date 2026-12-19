@@ -1,11 +1,36 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/core/config.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 
 void main() {
   const boardKey = Key('board');
+
+  for (final style in ShellStyle.values) {
+    testWidgets('the ${style.name} shell paints at every board size', (
+      tester,
+    ) async {
+      for (final size in AppConfig.shuffleMovesBySize.keys) {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                child: ToyShell(
+                  style: style,
+                  size: size,
+                  board: const SizedBox(),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
 
   for (final size in AppConfig.shuffleMovesBySize.keys) {
     testWidgets('at ${size}x$size the board gets the well plus one row for the '
@@ -18,7 +43,7 @@ void main() {
             child: SizedBox(
               width: 400,
               child: ToyShell(
-                color: ShellColor.yellow,
+                style: ShellStyle.yellow,
                 size: size,
                 board: const SizedBox.expand(key: boardKey),
               ),

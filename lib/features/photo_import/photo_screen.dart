@@ -98,7 +98,7 @@ class PhotoScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Text(l10n.shellColorTitle, style: AppText.heading),
+                      Text(l10n.shellStyleTitle, style: AppText.heading),
                       ShellPicker(save: save),
                       ListenableBuilder(
                         listenable: save,

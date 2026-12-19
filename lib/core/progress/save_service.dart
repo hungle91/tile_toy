@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 
-import '../../features/shell/shell_color.dart';
+import '../../features/shell/shell_style.dart';
 import '../analytics/analytics_event.dart';
 import '../analytics/analytics_service.dart';
 import '../config.dart';
@@ -160,16 +160,16 @@ abstract interface class SaveService implements Listenable {
   /// removed.
   Set<String> get solvedPhotoIds;
 
-  /// The shell colors the player owns. Yellow always, the rest for good.
-  Set<ShellColor> get unlockedShells;
+  /// The shells the player owns. Yellow always, the rest for good.
+  Set<ShellStyle> get unlockedShells;
 
-  /// Unlocked colors the player has not been told about yet.
-  Set<ShellColor> get unannouncedShells;
+  /// Unlocked shells the player has not been told about yet.
+  Set<ShellStyle> get unannouncedShells;
 
-  /// Unlocks [color]. Nothing happens when it is already unlocked.
-  Future<void> unlockShell(ShellColor color);
+  /// Unlocks [style]. Nothing happens when it is already unlocked.
+  Future<void> unlockShell(ShellStyle style);
 
-  Future<void> markShellAnnounced(ShellColor color);
+  Future<void> markShellAnnounced(ShellStyle style);
 
   /// Whether the player owns the Full Version. Once true, it stays true.
   bool get fullVersion;
@@ -214,8 +214,8 @@ typedef _SaveData = ({
   Map<String, Map<int, PhotoRecord>> photos,
   _Allowance? photosAdded,
   Set<String> solvedPhotos,
-  Set<ShellColor> unlockedShells,
-  Set<ShellColor> unannouncedShells,
+  Set<ShellStyle> unlockedShells,
+  Set<ShellStyle> unannouncedShells,
   bool fullVersion,
   bool firstGameDone,
   bool fiveByFiveTipSeen,
@@ -324,9 +324,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   _Allowance? _photosAdded;
   final Set<String> _solvedPhotos;
 
-  /// The unlocked colors besides Yellow.
-  final Set<ShellColor> _unlockedShells;
-  final Set<ShellColor> _unannouncedShells;
+  /// The unlocked shells besides Yellow.
+  final Set<ShellStyle> _unlockedShells;
+  final Set<ShellStyle> _unannouncedShells;
   bool _fullVersion;
   bool _firstGameDone;
   bool _fiveByFiveTipSeen;
@@ -402,13 +402,13 @@ class FileSaveService extends ChangeNotifier implements SaveService {
 
   @override
   Future<void> saveSettings(Settings settings) {
-    if (!unlockedShells.contains(settings.shellColor)) {
-      settings = settings.copyWith(shellColor: _settings.shellColor);
+    if (!unlockedShells.contains(settings.shellStyle)) {
+      settings = settings.copyWith(shellStyle: _settings.shellStyle);
     }
     if (settings == _settings) return _lastWrite;
-    if (settings.shellColor != _settings.shellColor) {
+    if (settings.shellStyle != _settings.shellStyle) {
       _analytics.log(
-        AnalyticsEvent.shellChange(color: settings.shellColor.name),
+        AnalyticsEvent.shellChange(style: settings.shellStyle.name),
       );
     }
     _settings = settings;
@@ -596,22 +596,22 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   Set<String> get solvedPhotoIds => Set.unmodifiable(_solvedPhotos);
 
   @override
-  Set<ShellColor> get unlockedShells => {ShellColor.yellow, ..._unlockedShells};
+  Set<ShellStyle> get unlockedShells => {ShellStyle.yellow, ..._unlockedShells};
 
   @override
-  Set<ShellColor> get unannouncedShells => Set.unmodifiable(_unannouncedShells);
+  Set<ShellStyle> get unannouncedShells => Set.unmodifiable(_unannouncedShells);
 
   @override
-  Future<void> unlockShell(ShellColor color) {
-    if (unlockedShells.contains(color)) return _lastWrite;
-    _unlockedShells.add(color);
-    _unannouncedShells.add(color);
+  Future<void> unlockShell(ShellStyle style) {
+    if (unlockedShells.contains(style)) return _lastWrite;
+    _unlockedShells.add(style);
+    _unannouncedShells.add(style);
     return _changed();
   }
 
   @override
-  Future<void> markShellAnnounced(ShellColor color) {
-    if (!_unannouncedShells.remove(color)) return _lastWrite;
+  Future<void> markShellAnnounced(ShellStyle style) {
+    if (!_unannouncedShells.remove(style)) return _lastWrite;
     return _changed();
   }
 
@@ -622,8 +622,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
   Future<void> grantFullVersion() {
     if (_fullVersion) return _lastWrite;
     _fullVersion = true;
-    if (_unlockedShells.add(ShellColor.transparent)) {
-      _unannouncedShells.add(ShellColor.transparent);
+    if (_unlockedShells.add(ShellStyle.transparent)) {
+      _unannouncedShells.add(ShellStyle.transparent);
     }
     return _changed();
   }
@@ -707,8 +707,8 @@ class FileSaveService extends ChangeNotifier implements SaveService {
         'photosAdded': {'day': day, 'added': used, 'bonus': bonus},
       'solvedPhotos': _solvedPhotos.toList(),
       'shells': {
-        'unlocked': [for (final color in _unlockedShells) color.name],
-        'unannounced': [for (final color in _unannouncedShells) color.name],
+        'unlocked': [for (final style in _unlockedShells) style.name],
+        'unannounced': [for (final style in _unannouncedShells) style.name],
       },
       'fullVersion': _fullVersion,
       'firstGameDone': _firstGameDone,
@@ -753,12 +753,12 @@ class FileSaveService extends ChangeNotifier implements SaveService {
       }
       final decoded = jsonDecode(data) as Map<String, dynamic>;
       final games = decoded['inProgress'] as Map<String, dynamic>;
-      Set<ShellColor> colors(Object? names) => {
+      Set<ShellStyle> styles(Object? names) => {
         if (names case final List<dynamic> names)
-          for (final name in names) ?ShellColor.values.asNameMap()[name],
+          for (final name in names) ?ShellStyle.values.asNameMap()[name],
       };
       final shells = decoded['shells'];
-      final unlocked = colors(shells is Map ? shells['unlocked'] : null);
+      final unlocked = styles(shells is Map ? shells['unlocked'] : null);
       final settings = Settings.fromJson(
         // Saves from before Settings existed have none.
         decoded['settings'] as Map<String, dynamic>? ?? const {},
@@ -782,9 +782,9 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             if (Mode.values.asNameMap().containsKey(key) && _readable(value))
               key: value as Map<String, dynamic>,
         },
-        settings: unlocked.contains(settings.shellColor)
+        settings: unlocked.contains(settings.shellStyle)
             ? settings
-            : settings.copyWith(shellColor: ShellColor.yellow),
+            : settings.copyWith(shellStyle: ShellStyle.yellow),
         hints: _allowance(decoded['hints'], 'used'),
         levels: {
           if (decoded['journey'] case final Map<String, dynamic> journey)
@@ -833,7 +833,7 @@ class FileSaveService extends ChangeNotifier implements SaveService {
             if (value.isNotEmpty) key,
         },
         unlockedShells: unlocked,
-        unannouncedShells: colors(shells is Map ? shells['unannounced'] : null),
+        unannouncedShells: styles(shells is Map ? shells['unannounced'] : null),
         // Saves from before the Full Version existed have none.
         fullVersion: decoded['fullVersion'] == true,
         firstGameDone: decoded['firstGameDone'] == true,

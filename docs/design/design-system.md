@@ -17,14 +17,14 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 | D1 | Cozy casual style: illustrated scene behind a floating interface, cream cards with large corners, rounded bold type in warm brown, raised pill buttons, illustrated icons, a tab bar of rounded tiles. | The owner's chosen reference. |
 | D2 | Original art only. No drawing, character, sign or layout is copied from the reference. | The style is a family, not a source. |
 | D3 | The plastic toy is the hero, drawn in the same soft material, sitting on the illustrated scene. No mascot in 1.0. | The toy is the product's differentiator; a mascot adds drawing work. |
-| D4 | One illustrated scene, seven room backgrounds and 12 illustrated icons are generated with the tool used for puzzle images. Small functional icons use Material rounded icons. The shell is still drawn with CustomPainter. | The style needs volume that code cannot draw cheaply; the shell needs six colors at any size. |
+| D4 | One illustrated scene, seven room backgrounds and 12 illustrated icons are generated with the tool used for puzzle images. Small functional icons use Material rounded icons. The shell is still drawn with CustomPainter. | The style needs volume that code cannot draw cheaply; the shell needs six styles at any size. |
 | D5 | Two source files here, plus a visual preview built from them. The preview's downloaded copy is kept beside this file. | The owner judges style by eye, so there must be something to look at. |
 | D6 | One theme. Tokens are split by role so a second theme needs no widget change. | A cream interface is a light interface; each theme doubles the contrast work. |
 | D7 | Baloo 2, bundled, for all text. | Round and heavy like the reference, and it has Vietnamese glyphs. Fredoka does not. |
 | D8 | Material 3 widgets, themed. Custom widgets only for the raised button, the cream card and the tab bar. No Cupertino variant. | One widget set; custom code only where Material cannot produce the look. |
 | D9 | Tile Toy has its own palette. The Tile Toy logo appears only in the shareable result image. | The palette comes from the toy. |
 | D10 | The "Honey" palette: cream surfaces, cocoa text, honey primary button, leaf green progress. | Cocoa on honey reads at 7.0:1, and honey matches the default Yellow shell. |
-| D11 | Six hand-picked shell colors. Rim, well and highlight are derived from each base by one rule. | A new shell needs one color. |
+| D11 | Six shell styles: plain Yellow, four patterned shells and Transparent. Each has one hand-picked base color; rim, well, highlight and the pattern color are derived from it by one rule. Patterns are painted in code. | A new shell needs one color and one pattern, and no texture image. |
 | D12 | Cards have a 24 px radius. Buttons and chips are pills. A button is raised by a 4 px darker bottom edge. Only cards, Level thumbnails and stars cast a soft shadow. | The shape language of the reference. |
 | D13 | A five-tile tab bar: Home, Journey, Daily, Photos, Toy Box. Shop and Settings are icons at the top of Home. The bar is hidden on the Game screen. | Every mode is one tap away. This replaces the spec's mode cards. |
 | D14 | The scene is the top of a wooden study desk and appears on Home only. Every screen, Game and Results included, shows the room background of the day, blurred under a cream veil ([backgrounds.md](backgrounds.md), B1, which on 2026-12-18 replaced the plain page of Game and Results). | Keeps the spec's wooden table; the room makes the app one place, and the blur and the veil keep the board clear. |
@@ -47,7 +47,7 @@ Agreed with the studio owner on 2026-12-13. The style reference was a screenshot
 ```
 primitive.color.*   raw palette (cream, cocoa, honey, leaf, red, plastic)
 role.*              interface roles: page, card, text, primary, progress, danger, ...
-toy.*               shell colors and rule, tile, preview
+toy.*               shell styles and rule, tile, preview
 font, type          family and six text styles
 space, radius, size, border, shadow
 motion              durations and curves
@@ -115,22 +115,23 @@ Known exceptions:
 
 ### 5.1 Shells
 
-Each shell has one base color. The other three are derived: `rim` is the base darkened 18%, `well` (the floor under the tiles) is the base darkened 32%, `highlight` is the base lightened 45%. Darken and lighten mix each sRGB channel toward 0 or 255.
+Each shell has one base color. The others are derived: `rim` is the base darkened 18%, `well` (the floor under the tiles) is the base darkened 32%, `highlight` is the base lightened 45%, and the pattern color is the base lightened 25%. Darken and lighten mix each sRGB channel toward 0 or 255.
 
-| Shell | Base | Rim | Well | Highlight | Tile face on well |
-|---|---|---|---|---|---|
-| Yellow | `#F7C948` | `#CBA53B` | `#A88931` | `#FBE19A` | 3.3 |
-| Pink | `#F59BB7` | `#C97F96` | `#A7697C` | `#FAC8D7` | 4.2 |
-| Blue | `#6DB7F2` | `#5996C6` | `#4A7CA5` | `#AFD7F8` | 4.4 |
-| Green | `#8CCB6B` | `#73A658` | `#5F8A49` | `#C0E2AE` | 4.0 |
-| Orange | `#F6A15A` | `#CA844A` | `#A76D3D` | `#FACBA4` | 4.2 |
-| Transparent | `#E3F0F2` at 55% | `#BAC5C6` | `#848B8C` | `#F0F7F8` | 3.4 |
+| Shell | Pattern | Base | Rim | Well | Highlight | Tile face on well |
+|---|---|---|---|---|---|---|
+| Yellow | none | `#F7C948` | `#CBA53B` | `#A88931` | `#FBE19A` | 3.3 |
+| Polka dots | dots | `#F59BB7` | `#C97F96` | `#A7697C` | `#FAC8D7` | 4.2 |
+| Stripes | diagonal stripes | `#6DB7F2` | `#5996C6` | `#4A7CA5` | `#AFD7F8` | 4.4 |
+| Checks | checks | `#8CCB6B` | `#73A658` | `#5F8A49` | `#C0E2AE` | 4.0 |
+| Waves | waves | `#F6A15A` | `#CA844A` | `#A76D3D` | `#FACBA4` | 4.2 |
+| Transparent | none | `#E3F0F2` at 55% | `#BAC5C6` | `#848B8C` | `#F0F7F8` | 3.4 |
 
 The Transparent shell overrides its well, because the rule gives 2.5:1 against the tile face.
 
 Drawing rules:
 
 - Body: the base color, corner radius 10% of the shell width, a rim line in `rim`.
+- Pattern: painted in the pattern color over the whole face, repeating every 8.5% of the shell width, so it scales with the shell. The rim line stays solid, a plain plate in the base color sits under the label, and the highlight band and scratches paint on top.
 - One soft highlight band in `highlight` near the top-left corner. No second light source.
 - The embossed "PUZZLE" label and the key-ring loop use `rim` and `highlight` only. They sit clear of the Parking slot (section 5.4).
 - Optional scratches stay, at low opacity, as the spec describes.
@@ -210,7 +211,7 @@ Rules:
 | Counter | `card` pill with a small icon and a number in `title` | Moves and time on the Game screen. Tabular figures. |
 | Level tile | Square thumbnail, radius 16, star row below | Locked: the thumbnail is dimmed to 40% and shows the lock icon. |
 | Calendar day | Round cell with the day number | Solved: that day's thumbnail. Frozen: the freeze icon. Missed: empty `track` circle. Today: `selectedEdge` ring. |
-| Shell swatch | 48 px round swatch in the shell's base color | Selected: `selectedEdge` ring. Locked: lock icon and the unlock condition below. The color name is always shown. |
+| Shell swatch | 48 px round swatch in the shell's base color with its pattern, four repeats across | Selected: `selectedEdge` ring. Locked: lock icon and the unlock condition below. The shell's name is always shown. |
 | Dialog | `card` sheet, radius 28, over `scrim` | At most two buttons; the primary one on the right. |
 | Tip bubble | Small `card` pill with a tail | The First Game and anti-frustration tips. One at a time. |
 | Toast | `text` fill pill with `card` text, bottom of the screen | One line, disappears after 3 seconds, never blocks input. |

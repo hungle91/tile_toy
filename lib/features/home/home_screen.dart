@@ -252,7 +252,7 @@ class _HomeToyState extends State<_HomeToy> {
         return FutureBuilder(
           future: _pictureFor(unfinished?.photoId),
           builder: (context, snapshot) => ToyShell(
-            color: save.settings.shellColor,
+            style: save.settings.shellStyle,
             size: board.size,
             scratches: save.settings.scratches,
             preview: RawImage(image: snapshot.data, fit: BoxFit.cover),

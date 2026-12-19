@@ -17,7 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../journey/level.dart';
 import '../share/share_card.dart';
 import '../share/share_image.dart';
-import '../shell/shell_color.dart';
+import '../shell/shell_style.dart';
 import '../shell/toy_shell.dart';
 import 'game_controller.dart';
 
@@ -66,7 +66,7 @@ class ResultsScreen extends StatefulWidget {
     required this.ads,
     this.analytics = const NoopAnalyticsService(),
     this.scratches = true,
-    this.shellColor = ShellColor.yellow,
+    this.shellStyle = ShellStyle.yellow,
     this.levels = const [],
   });
 
@@ -77,7 +77,7 @@ class ResultsScreen extends StatefulWidget {
   final AdsService ads;
   final AnalyticsService analytics;
   final bool scratches;
-  final ShellColor shellColor;
+  final ShellStyle shellStyle;
 
   /// The Levels of the Stage, to find the one after [GameResult.level].
   final List<Level> levels;
@@ -123,7 +123,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         context,
         ShareCard(
           result: widget.result,
-          shellColor: widget.shellColor,
+          shellStyle: widget.shellStyle,
           scratches: widget.scratches,
         ),
       );
@@ -150,7 +150,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final ResultsScreen(:result, :levels, :shellColor, :scratches) = widget;
+    final ResultsScreen(:result, :levels, :shellStyle, :scratches) = widget;
     final picture = RawImage(image: result.image, fit: BoxFit.cover);
     final level = result.level;
     final index = level == null ? -1 : levels.indexOf(level);
@@ -185,7 +185,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       widthFactor: 0.8,
                       child: ExcludeSemantics(
                         child: ToyShell(
-                          color: shellColor,
+                          style: shellStyle,
                           size: result.size,
                           scratches: scratches,
                           preview: picture,

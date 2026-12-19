@@ -1,10 +1,10 @@
 import '../../core/progress/save_service.dart';
 import '../journey/level.dart';
-import 'shell_color.dart';
+import 'shell_style.dart';
 import 'shell_unlocks.dart';
 
-/// Unlocks the shell colors the player earns and tells them once.
-/// [announce] shows the news and returns whether it could; a color it could
+/// Unlocks the shells the player earns and tells them once.
+/// [announce] shows the news and returns whether it could; a shell it could
 /// not show stays unannounced for the next [check].
 class ShellUnlockWatcher {
   ShellUnlockWatcher({
@@ -17,13 +17,13 @@ class ShellUnlockWatcher {
 
   final SaveService save;
   final List<Stage> stages;
-  final bool Function(ShellColor color) announce;
+  final bool Function(ShellStyle style) announce;
 
   bool _checking = false;
 
   void dispose() => save.removeListener(check);
 
-  /// Unlocks every color now earned, then announces the new ones. Each unlock
+  /// Unlocks every shell now earned, then announces the new ones. Each unlock
   /// changes the save, which calls this again; that call does nothing.
   void check() {
     if (_checking) return;
@@ -36,12 +36,12 @@ class ShellUnlockWatcher {
         longestStreak: save.longestStreak,
         photosSolved: save.solvedPhotoIds.length,
       );
-      for (final color in ShellColor.values) {
-        if (earned.contains(color)) save.unlockShell(color);
+      for (final style in ShellStyle.values) {
+        if (earned.contains(style)) save.unlockShell(style);
       }
-      for (final color in ShellColor.values) {
-        if (save.unannouncedShells.contains(color) && announce(color)) {
-          save.markShellAnnounced(color);
+      for (final style in ShellStyle.values) {
+        if (save.unannouncedShells.contains(style) && announce(style)) {
+          save.markShellAnnounced(style);
         }
       }
     } finally {

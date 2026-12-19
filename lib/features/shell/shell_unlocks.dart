@@ -1,23 +1,23 @@
-import 'shell_color.dart';
+import 'shell_style.dart';
 
-const pinkJourneyStars = 30;
-const blueStreakDays = 7;
-const orangePhotos = 5;
+const dotsJourneyStars = 30;
+const stripesStreakDays = 7;
+const wavesPhotos = 5;
 
-/// The shell colors the player has earned by playing. Yellow is always
+/// The shells the player has earned by playing. Yellow is always
 /// theirs. Transparent is also bought with the Full Version, which does not
 /// pass through here.
-Set<ShellColor> earnedShells({
+Set<ShellStyle> earnedShells({
   required int journeyStars,
   required bool stage1Finished,
   required bool stage2Finished,
   required int longestStreak,
   required int photosSolved,
 }) => {
-  ShellColor.yellow,
-  if (journeyStars >= pinkJourneyStars) ShellColor.pink,
-  if (longestStreak >= blueStreakDays) ShellColor.blue,
-  if (stage1Finished) ShellColor.green,
-  if (photosSolved >= orangePhotos) ShellColor.orange,
-  if (stage2Finished) ShellColor.transparent,
+  ShellStyle.yellow,
+  if (journeyStars >= dotsJourneyStars) ShellStyle.dots,
+  if (longestStreak >= stripesStreakDays) ShellStyle.stripes,
+  if (stage1Finished) ShellStyle.checks,
+  if (photosSolved >= wavesPhotos) ShellStyle.waves,
+  if (stage2Finished) ShellStyle.transparent,
 };

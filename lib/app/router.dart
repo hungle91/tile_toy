@@ -367,7 +367,7 @@ GoRouter buildRouter({
               ads: ads,
               analytics: analytics,
               scratches: save.settings.scratches,
-              shellColor: save.settings.shellColor,
+              shellStyle: save.settings.shellStyle,
               levels: switch (result.level?.id) {
                 final id? => switch (locate(id)) {
                   (:final stage, level: _) => stages[stage].levels,

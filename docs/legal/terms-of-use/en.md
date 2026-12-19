@@ -37,7 +37,7 @@ You must be at least 13 years old to use Tile Toy, or at least 16 in the Europea
 
 ## 5. Your progress
 
-Your progress, such as Levels, stars, Streak, Toy Box and unlocked shell colors, is stored on your device. It may be included in your device backup if backup is on, but your photos are not. We have no copy of your progress and cannot restore it. Uninstalling the app or clearing its storage may delete it for good.
+Your progress, such as Levels, stars, Streak, Toy Box and unlocked shells, is stored on your device. It may be included in your device backup if backup is on, but your photos are not. We have no copy of your progress and cannot restore it. Uninstalling the app or clearing its storage may delete it for good.
 
 To the extent the law allows, we are not liable for lost progress, a lost Streak, or lost photos in the app.
 

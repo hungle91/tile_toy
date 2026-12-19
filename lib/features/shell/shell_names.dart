@@ -1,24 +1,24 @@
 import '../../l10n/app_localizations.dart';
-import 'shell_color.dart';
+import 'shell_style.dart';
 import 'shell_unlocks.dart';
 
 extension ShellNames on AppLocalizations {
-  String shellName(ShellColor color) => switch (color) {
-    ShellColor.yellow => shellYellow,
-    ShellColor.pink => shellPink,
-    ShellColor.blue => shellBlue,
-    ShellColor.green => shellGreen,
-    ShellColor.orange => shellOrange,
-    ShellColor.transparent => shellTransparent,
+  String shellName(ShellStyle style) => switch (style) {
+    ShellStyle.yellow => shellYellow,
+    ShellStyle.dots => shellDots,
+    ShellStyle.stripes => shellStripes,
+    ShellStyle.checks => shellChecks,
+    ShellStyle.waves => shellWaves,
+    ShellStyle.transparent => shellTransparent,
   };
 
-  /// How to earn [color], or null for Yellow, which every player has.
-  String? shellCondition(ShellColor color) => switch (color) {
-    ShellColor.yellow => null,
-    ShellColor.pink => shellUnlockPink(pinkJourneyStars),
-    ShellColor.blue => shellUnlockBlue(blueStreakDays),
-    ShellColor.green => shellUnlockGreen,
-    ShellColor.orange => shellUnlockOrange(orangePhotos),
-    ShellColor.transparent => shellUnlockTransparent,
+  /// How to earn [style], or null for Yellow, which every player has.
+  String? shellCondition(ShellStyle style) => switch (style) {
+    ShellStyle.yellow => null,
+    ShellStyle.dots => shellUnlockDots(dotsJourneyStars),
+    ShellStyle.stripes => shellUnlockStripes(stripesStreakDays),
+    ShellStyle.checks => shellUnlockChecks,
+    ShellStyle.waves => shellUnlockWaves(wavesPhotos),
+    ShellStyle.transparent => shellUnlockTransparent,
   };
 }

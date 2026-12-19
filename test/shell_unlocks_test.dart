@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/shell_unlocks.dart';
 
 void main() {
-  Set<ShellColor> earned({
+  Set<ShellStyle> earned({
     int stars = 0,
     bool stage1 = false,
     bool stage2 = false,
@@ -18,33 +18,33 @@ void main() {
   );
 
   test('a new player has only Yellow', () {
-    expect(earned(), {ShellColor.yellow});
+    expect(earned(), {ShellStyle.yellow});
   });
 
-  test('Pink comes at 30 Journey stars', () {
-    expect(earned(stars: 29), isNot(contains(ShellColor.pink)));
-    expect(earned(stars: 30), contains(ShellColor.pink));
+  test('Polka dots come at 30 Journey stars', () {
+    expect(earned(stars: 29), isNot(contains(ShellStyle.dots)));
+    expect(earned(stars: 30), contains(ShellStyle.dots));
   });
 
-  test('Blue comes at a 7-day Streak', () {
-    expect(earned(streak: 6), isNot(contains(ShellColor.blue)));
-    expect(earned(streak: 7), contains(ShellColor.blue));
+  test('Stripes come at a 7-day Streak', () {
+    expect(earned(streak: 6), isNot(contains(ShellStyle.stripes)));
+    expect(earned(streak: 7), contains(ShellStyle.stripes));
   });
 
-  test('Green comes with Stage 1 and Transparent with Stage 2', () {
-    expect(earned(stage1: true), {ShellColor.yellow, ShellColor.green});
-    expect(earned(stage2: true), {ShellColor.yellow, ShellColor.transparent});
+  test('Checks come with Stage 1 and Transparent with Stage 2', () {
+    expect(earned(stage1: true), {ShellStyle.yellow, ShellStyle.checks});
+    expect(earned(stage2: true), {ShellStyle.yellow, ShellStyle.transparent});
   });
 
-  test('Orange comes at 5 solved photos', () {
-    expect(earned(photos: 4), isNot(contains(ShellColor.orange)));
-    expect(earned(photos: 5), contains(ShellColor.orange));
+  test('Waves come at 5 solved photos', () {
+    expect(earned(photos: 4), isNot(contains(ShellStyle.waves)));
+    expect(earned(photos: 5), contains(ShellStyle.waves));
   });
 
   test('every condition met earns all six', () {
     expect(
       earned(stars: 30, stage1: true, stage2: true, streak: 7, photos: 5),
-      ShellColor.values.toSet(),
+      ShellStyle.values.toSet(),
     );
   });
 }

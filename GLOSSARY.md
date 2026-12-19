@@ -22,6 +22,10 @@ _Avoid_: Free cell, spare cell, hole
 The picture's top-right piece while it waits in the Parking slot. A Puzzle starts with it already parked. When every other tile is home it slides into the top-right cell on its own. That is not a Move, so it changes no Move count, Par or Undo.
 _Avoid_: Missing tile, spare tile
 
+**Shell style**:
+The look of the plastic shell the player picks: plain Yellow, one of the four patterned shells (Polka dots, Stripes, Checks, Waves) or Transparent. Every style but Yellow is unlocked by playing.
+_Avoid_: Shell color, skin, theme
+
 **Shuffle**:
 The seeded random walk of Moves that turns the solved board into the starting board of a Puzzle.
 _Avoid_: Scramble, mix

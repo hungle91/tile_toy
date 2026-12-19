@@ -37,7 +37,7 @@ Bạn phải từ 13 tuổi trở lên để sử dụng Tile Toy, hoặc từ 1
 
 ## 5. Tiến trình chơi
 
-Tiến trình chơi của bạn, như các màn, số sao, chuỗi ngày, Hộp đồ và các màu vỏ đã mở, được lưu trên thiết bị. Tiến trình có thể nằm trong bản sao lưu của thiết bị nếu bạn bật sao lưu, còn ảnh của bạn thì không. Chúng tôi không giữ bản sao tiến trình của bạn và không thể khôi phục nó. Gỡ ứng dụng hoặc xóa bộ nhớ của ứng dụng có thể xóa tiến trình vĩnh viễn.
+Tiến trình chơi của bạn, như các màn, số sao, chuỗi ngày, Hộp đồ và các kiểu vỏ đã mở, được lưu trên thiết bị. Tiến trình có thể nằm trong bản sao lưu của thiết bị nếu bạn bật sao lưu, còn ảnh của bạn thì không. Chúng tôi không giữ bản sao tiến trình của bạn và không thể khôi phục nó. Gỡ ứng dụng hoặc xóa bộ nhớ của ứng dụng có thể xóa tiến trình vĩnh viễn.
 
 Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về việc mất tiến trình, mất chuỗi ngày, hay mất ảnh trong ứng dụng.
 

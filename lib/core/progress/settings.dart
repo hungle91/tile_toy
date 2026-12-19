@@ -1,4 +1,4 @@
-import '../../features/shell/shell_color.dart';
+import '../../features/shell/shell_style.dart';
 
 /// The player's choices on the Settings screen.
 class Settings {
@@ -11,7 +11,7 @@ class Settings {
     this.tileNumbers = false,
     this.scratches = true,
     this.language = deviceLanguage,
-    this.shellColor = ShellColor.yellow,
+    this.shellStyle = ShellStyle.yellow,
   });
 
   /// Reads what [toJson] wrote; a missing or unknown value keeps its default.
@@ -30,9 +30,9 @@ class Settings {
         final String value => value,
         _ => defaults.language,
       },
-      shellColor:
-          ShellColor.values.asNameMap()[json['shellColor']] ??
-          defaults.shellColor,
+      shellStyle:
+          ShellStyle.values.asNameMap()[json['shellStyle']] ??
+          defaults.shellStyle,
     );
   }
 
@@ -49,8 +49,8 @@ class Settings {
   /// tag also follows the device; see `localeOfLanguage`.
   final String language;
 
-  /// The color of the toy's shell. Only an unlocked color is kept.
-  final ShellColor shellColor;
+  /// The toy's Shell style. Only an unlocked one is kept.
+  final ShellStyle shellStyle;
 
   Settings copyWith({
     bool? sound,
@@ -58,14 +58,14 @@ class Settings {
     bool? tileNumbers,
     bool? scratches,
     String? language,
-    ShellColor? shellColor,
+    ShellStyle? shellStyle,
   }) => Settings(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
     tileNumbers: tileNumbers ?? this.tileNumbers,
     scratches: scratches ?? this.scratches,
     language: language ?? this.language,
-    shellColor: shellColor ?? this.shellColor,
+    shellStyle: shellStyle ?? this.shellStyle,
   );
 
   Map<String, dynamic> toJson() => {
@@ -74,7 +74,7 @@ class Settings {
     'tileNumbers': tileNumbers,
     'scratches': scratches,
     'language': language,
-    'shellColor': shellColor.name,
+    'shellStyle': shellStyle.name,
   };
 
   @override
@@ -85,9 +85,9 @@ class Settings {
       other.tileNumbers == tileNumbers &&
       other.scratches == scratches &&
       other.language == language &&
-      other.shellColor == shellColor;
+      other.shellStyle == shellStyle;
 
   @override
   int get hashCode =>
-      Object.hash(sound, haptics, tileNumbers, scratches, language, shellColor);
+      Object.hash(sound, haptics, tileNumbers, scratches, language, shellStyle);
 }

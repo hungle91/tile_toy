@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 
 import 'fake_analytics_service.dart';
 import 'fake_file_store.dart';
@@ -85,25 +85,25 @@ void main() {
   });
 
   group('shell_change', () {
-    test('is logged when the color really changes', () async {
+    test('is logged when the shell really changes', () async {
       final save = await open(DateTime(2026, 12, 13, 9));
-      await save.unlockShell(ShellColor.pink);
+      await save.unlockShell(ShellStyle.dots);
       await save.saveSettings(
-        save.settings.copyWith(shellColor: ShellColor.pink),
+        save.settings.copyWith(shellStyle: ShellStyle.dots),
       );
-      expect(analytics.last('shell_change').params, {'color': 'pink'});
+      expect(analytics.last('shell_change').params, {'style': 'dots'});
 
       await save.saveSettings(
-        save.settings.copyWith(shellColor: ShellColor.pink),
+        save.settings.copyWith(shellStyle: ShellStyle.dots),
       );
       await save.saveSettings(save.settings.copyWith(tileNumbers: true));
       expect(analytics.events, hasLength(1));
     });
 
-    test('is not logged for a color that is still locked', () async {
+    test('is not logged for a shell that is still locked', () async {
       final save = await open(DateTime(2026, 12, 13, 9));
       await save.saveSettings(
-        save.settings.copyWith(shellColor: ShellColor.pink),
+        save.settings.copyWith(shellStyle: ShellStyle.dots),
       );
       expect(analytics.events, isEmpty);
     });

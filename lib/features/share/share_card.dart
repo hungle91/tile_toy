@@ -11,7 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../board/board_view.dart';
 import '../game/game_controller.dart';
 import '../game/results_screen.dart';
-import '../shell/shell_color.dart';
+import '../shell/shell_style.dart';
 import '../shell/toy_shell.dart';
 
 /// The picture of a solved Game that Share sends.
@@ -19,12 +19,12 @@ class ShareCard extends StatelessWidget {
   const ShareCard({
     super.key,
     required this.result,
-    required this.shellColor,
+    required this.shellStyle,
     this.scratches = true,
   });
 
   final GameResult result;
-  final ShellColor shellColor;
+  final ShellStyle shellStyle;
   final bool scratches;
 
   /// The layout size; [capture] triples it to 1080x1350, a 4:5 post.
@@ -49,7 +49,7 @@ class ShareCard extends StatelessWidget {
             Expanded(
               child: Center(
                 child: ToyShell(
-                  color: shellColor,
+                  style: shellStyle,
                   size: result.size,
                   scratches: scratches,
                   preview: picture,

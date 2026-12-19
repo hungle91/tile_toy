@@ -218,7 +218,7 @@ The plastic shell gets a recess above the last column for the Parked tile, like 
 - [ ] At 3x3, 4x4 and 5x5 the slot overlaps neither the label, nor the loop, nor the preview, and keeps the shell's padding from the top edge. `heightRatio` grows if it has to.
 - [ ] `ToyShell` gives its board child a rect that covers well and slot.
 - [ ] Any new value lives in docs/design/tokens.json and lib/app/theme/tokens.dart together. The design system's shell section matches.
-- [ ] Every shell color, including Transparent, looks right. Screenshots at each size are in the PR.
+- [ ] Every shell style, including Transparent, looks right. Screenshots at each size are in the PR.
 
 ## Suggested agent
 

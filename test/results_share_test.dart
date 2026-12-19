@@ -11,7 +11,7 @@ import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/widgets/star_row.dart';
 import 'package:tile_toy/features/game/results_screen.dart';
 import 'package:tile_toy/features/share/share_card.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
 
@@ -212,19 +212,17 @@ void main() {
     Center(
       child: SizedBox.fromSize(
         size: ShareCard.size,
-        child: ShareCard(result: result, shellColor: ShellColor.pink),
+        child: ShareCard(result: result, shellStyle: ShellStyle.dots),
       ),
     ),
   );
 
-  testWidgets('the image shows the shell color, time and Moves', (
-    tester,
-  ) async {
+  testWidgets('the image shows the shell, time and Moves', (tester) async {
     await pumpCard(tester, await result(tester));
 
     expect(
-      tester.widget<ToyShell>(find.byType(ToyShell)).color,
-      ShellColor.pink,
+      tester.widget<ToyShell>(find.byType(ToyShell)).style,
+      ShellStyle.dots,
     );
     expect(find.text('Moves'), findsOneWidget);
     expect(find.text('Time'), findsOneWidget);

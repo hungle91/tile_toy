@@ -93,8 +93,8 @@ class AnalyticsEvent {
     required int size,
   }) => AnalyticsEvent._('share_result', {'mode': mode, 'size': size});
 
-  factory AnalyticsEvent.shellChange({required String color}) =>
-      AnalyticsEvent._('shell_change', {'color': color});
+  factory AnalyticsEvent.shellChange({required String style}) =>
+      AnalyticsEvent._('shell_change', {'style': style});
 
   /// [type] is interstitial or rewarded.
   factory AnalyticsEvent.adShown({

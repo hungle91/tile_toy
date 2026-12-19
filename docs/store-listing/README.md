@@ -4,7 +4,7 @@ Mỗi file `<mã ngôn ngữ>.md` chứa nội dung để dán vào Google Play 
 
 - Số Level và kích thước theo `assets/levels/stage_*.json` (20 màn 3x3, 30 màn 4x4, 30 màn 5x5).
 - Kích thước câu đố hằng ngày theo `packages/puzzle_core/lib/src/daily.dart`.
-- Màu vỏ và điều kiện mở theo `lib/features/shell/`.
+- Kiểu vỏ và điều kiện mở theo `lib/features/shell/`.
 - Album theo `lib/features/toy_box/albums.dart`.
 - Giới hạn bản miễn phí (3 Gợi ý, 1 ảnh mới mỗi ngày) theo `lib/core/config.dart`.
 - Quyền lợi Bản đầy đủ theo các chuỗi `fullVersion*` trong ARB.

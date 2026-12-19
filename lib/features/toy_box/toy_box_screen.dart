@@ -55,7 +55,7 @@ class ToyBoxScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              _heading(l10n.shellColorTitle),
+              _heading(l10n.shellStyleTitle),
               SliverPadding(
                 padding: const EdgeInsets.all(AppSpace.s4),
                 sliver: SliverToBoxAdapter(

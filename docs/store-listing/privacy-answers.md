@@ -74,7 +74,7 @@ Theo Google, "collect" là việc gửi dữ liệu ra khỏi thiết bị, kể
 
 ### 2.4 Sự kiện analytics (App interactions)
 
-Theo `lib/core/analytics/analytics_event.dart` và bảng Analytics events trong spec: `tutorial_complete` (duration_s), `level_start` (mode, size, level_id, variant), `level_complete` (mode, size, level_id, moves, time_s, stars, hints_used, undos), `level_quit` (mode, size, level_id, moves, time_s), `hint_used` (mode, size, source), `daily_complete` (date, size, moves, time_s, streak), `streak_lost` (streak_length), `photo_import` (size, source), `share_result` (mode, size), `shell_change` (color), `ad_shown` (type, placement), `iap_purchase` (product_id). Không sự kiện nào mang tên, đường dẫn hay nội dung của ảnh.
+Theo `lib/core/analytics/analytics_event.dart` và bảng Analytics events trong spec: `tutorial_complete` (duration_s), `level_start` (mode, size, level_id, variant), `level_complete` (mode, size, level_id, moves, time_s, stars, hints_used, undos), `level_quit` (mode, size, level_id, moves, time_s), `hint_used` (mode, size, source), `daily_complete` (date, size, moves, time_s, streak), `streak_lost` (streak_length), `photo_import` (size, source), `share_result` (mode, size), `shell_change` (style), `ad_shown` (type, placement), `iap_purchase` (product_id). Không sự kiện nào mang tên, đường dẫn hay nội dung của ảnh.
 
 ## 3. App Store privacy labels
 

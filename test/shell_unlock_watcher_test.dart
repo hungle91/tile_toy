@@ -9,7 +9,7 @@ import 'package:tile_toy/app/router.dart';
 import 'package:tile_toy/app/toast.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/features/journey/level.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/shell_unlock_watcher.dart';
 
 import 'fake_feedback.dart';
@@ -57,7 +57,7 @@ void main() {
     final watcher = ShellUnlockWatcher(
       save: save,
       stages: stages,
-      announce: (color) => showShellToast(key, color),
+      announce: (style) => showShellToast(key, style),
     );
     addTearDown(watcher.dispose);
     await tester.pumpWidget(
@@ -83,7 +83,7 @@ void main() {
     return watcher;
   }
 
-  testWidgets('a new color is announced once, never again', (tester) async {
+  testWidgets('a new shell is announced once, never again', (tester) async {
     final files = FakeFileStore();
     await launch(
       tester,
@@ -91,16 +91,16 @@ void main() {
       before: (save) => solveLevels(save, stages[0], 10),
     );
 
-    expect(find.text('New shell color: Pink'), findsOneWidget);
+    expect(find.text('New shell: Polka dots'), findsOneWidget);
     final save = await FileSaveService.load(files);
-    expect(save.unlockedShells, contains(ShellColor.pink));
+    expect(save.unlockedShells, contains(ShellStyle.dots));
     expect(save.unannouncedShells, isEmpty);
 
     await launch(tester, files);
-    expect(find.text('New shell color: Pink'), findsNothing);
+    expect(find.text('New shell: Polka dots'), findsNothing);
   });
 
-  testWidgets('colors that unlock together are announced one after another', (
+  testWidgets('shells that unlock together are announced one after another', (
     tester,
   ) async {
     final files = FakeFileStore();
@@ -110,13 +110,13 @@ void main() {
       before: (save) => solveLevels(save, stages[0], stages[0].levels.length),
     );
 
-    expect(find.text('New shell color: Pink'), findsOneWidget);
-    expect(find.text('New shell color: Green'), findsNothing);
+    expect(find.text('New shell: Polka dots'), findsOneWidget);
+    expect(find.text('New shell: Checks'), findsNothing);
     // The first toast finishes sliding in, stays 4 seconds, then slides out.
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    expect(find.text('New shell color: Green'), findsOneWidget);
+    expect(find.text('New shell: Checks'), findsOneWidget);
   });
 
   testWidgets('the toast speaks Vietnamese when the device does', (
@@ -129,7 +129,7 @@ void main() {
       before: (save) => solveLevels(save, stages[0], 10),
     );
 
-    expect(find.text('Màu vỏ mới: Hồng'), findsOneWidget);
+    expect(find.text('Vỏ mới: Chấm bi'), findsOneWidget);
   });
 
   testWidgets('nothing is announced while the app has no toast host yet', (
@@ -141,10 +141,10 @@ void main() {
     ShellUnlockWatcher(
       save: save,
       stages: stages,
-      announce: (color) => showShellToast(key, color),
+      announce: (style) => showShellToast(key, style),
     ).check();
 
-    expect(save.unlockedShells, contains(ShellColor.pink));
-    expect(save.unannouncedShells, {ShellColor.pink});
+    expect(save.unlockedShells, contains(ShellStyle.dots));
+    expect(save.unannouncedShells, {ShellStyle.dots});
   });
 }

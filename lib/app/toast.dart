@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../features/shell/shell_color.dart';
+import '../features/shell/shell_style.dart';
 import '../features/shell/shell_names.dart';
 import '../l10n/app_localizations.dart';
 import 'theme/tokens.dart';
 
-/// Tells the player [color] is unlocked. False when the app is not up yet.
-bool showShellToast(GlobalKey<ScaffoldMessengerState> key, ShellColor color) =>
-    _showToast(key, (l10n) => l10n.shellUnlocked(l10n.shellName(color)));
+/// Tells the player [style] is unlocked. False when the app is not up yet.
+bool showShellToast(GlobalKey<ScaffoldMessengerState> key, ShellStyle style) =>
+    _showToast(key, (l10n) => l10n.shellUnlocked(l10n.shellName(style)));
 
 /// Tells the player the Full Version is unlocked. False when the app is not
 /// up yet.

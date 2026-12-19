@@ -29,7 +29,7 @@ Chạm vào ô cạnh ô trống, ô đó trượt vào. Bạn cũng có thể k
 
 MÓN ĐỒ CHƠI GẦN NHƯ CẦM ĐƯỢC
 • Vỏ nhựa, tiếng tách và rung nhẹ theo từng lần trượt.
-• Sáu màu vỏ: có sẵn màu vàng, chơi để mở thêm hồng, xanh dương, xanh lá, cam và trong suốt.
+• Sáu kiểu vỏ: có sẵn vỏ vàng trơn, chơi để mở thêm chấm bi, kẻ sọc, ca rô, lượn sóng và trong suốt.
 • Tùy chọn hiện số trên ô và vết xước trên vỏ, cho giống món đồ chơi đã cũ.
 
 CHẶNG
@@ -99,7 +99,7 @@ Chạm vào ô cạnh ô trống, ô đó trượt vào. Bạn cũng có thể k
 
 MÓN ĐỒ CHƠI GẦN NHƯ CẦM ĐƯỢC
 • Vỏ nhựa, tiếng tách và rung nhẹ theo từng lần trượt.
-• Sáu màu vỏ: có sẵn màu vàng, chơi để mở thêm hồng, xanh dương, xanh lá, cam và trong suốt.
+• Sáu kiểu vỏ: có sẵn vỏ vàng trơn, chơi để mở thêm chấm bi, kẻ sọc, ca rô, lượn sóng và trong suốt.
 • Tùy chọn hiện số trên ô và vết xước trên vỏ, cho giống món đồ chơi đã cũ.
 
 CHẶNG

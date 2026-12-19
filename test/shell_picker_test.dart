@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tile_toy/app/theme/theme.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/widgets/art_icon.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/shell_picker.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
 
@@ -33,22 +33,22 @@ void main() {
     return save;
   }
 
-  testWidgets('shows all six colors with their names', (tester) async {
+  testWidgets('shows all six shells with their names', (tester) async {
     await pumpPicker(tester);
 
     for (final name in [
       'Yellow',
-      'Pink',
-      'Blue',
-      'Green',
-      'Orange',
+      'Polka dots',
+      'Stripes',
+      'Checks',
+      'Waves',
       'Transparent',
     ]) {
       expect(find.text(name), findsOneWidget, reason: name);
     }
   });
 
-  testWidgets('a locked color shows its unlock condition', (tester) async {
+  testWidgets('a locked shell shows its unlock condition', (tester) async {
     await pumpPicker(tester);
 
     for (final condition in [
@@ -66,10 +66,10 @@ void main() {
     );
   });
 
-  testWidgets('an unlocked color loses its lock and condition', (tester) async {
+  testWidgets('an unlocked shell loses its lock and condition', (tester) async {
     await pumpPicker(
       tester,
-      before: (save) => save.unlockShell(ShellColor.pink),
+      before: (save) => save.unlockShell(ShellStyle.dots),
     );
 
     expect(find.text('Earn 30 stars in Journey'), findsNothing);
@@ -79,34 +79,34 @@ void main() {
     );
   });
 
-  testWidgets('choosing an unlocked color selects it; a locked one does not', (
+  testWidgets('choosing an unlocked shell selects it; a locked one does not', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     final save = await pumpPicker(
       tester,
-      before: (save) => save.unlockShell(ShellColor.pink),
+      before: (save) => save.unlockShell(ShellStyle.dots),
     );
     expect(find.bySemanticsLabel('Yellow, selected'), findsOneWidget);
 
-    await tester.tap(find.text('Blue'));
+    await tester.tap(find.text('Stripes'));
     await tester.pumpAndSettle();
-    expect(save.settings.shellColor, ShellColor.yellow);
+    expect(save.settings.shellStyle, ShellStyle.yellow);
 
-    await tester.tap(find.text('Pink'));
+    await tester.tap(find.text('Polka dots'));
     await tester.pumpAndSettle();
-    expect(save.settings.shellColor, ShellColor.pink);
-    expect(find.bySemanticsLabel('Pink, selected'), findsOneWidget);
+    expect(save.settings.shellStyle, ShellStyle.dots);
+    expect(find.bySemanticsLabel('Polka dots, selected'), findsOneWidget);
     expect(find.bySemanticsLabel('Yellow, selected'), findsNothing);
     handle.dispose();
   });
 
-  testWidgets('a locked color is announced with its condition', (tester) async {
+  testWidgets('a locked shell is announced with its condition', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpPicker(tester);
 
     expect(
-      find.bySemanticsLabel('Blue, locked: Keep a 7-day Streak'),
+      find.bySemanticsLabel('Stripes, locked: Keep a 7-day Streak'),
       findsOneWidget,
     );
     handle.dispose();
@@ -115,7 +115,7 @@ void main() {
   testWidgets('the names and conditions follow the language', (tester) async {
     await pumpPicker(tester, locale: 'vi');
 
-    expect(find.text('Xanh dương'), findsOneWidget);
+    expect(find.text('Kẻ sọc'), findsOneWidget);
     expect(find.text('Giữ chuỗi 7 ngày'), findsOneWidget);
   });
 }

@@ -104,8 +104,8 @@ void main() {
         'mode': 'daily',
         'size': 3,
       });
-      expect(AnalyticsEvent.shellChange(color: 'yellow').params, {
-        'color': 'yellow',
+      expect(AnalyticsEvent.shellChange(style: 'yellow').params, {
+        'style': 'yellow',
       });
       expect(
         AnalyticsEvent.adShown(type: 'rewarded', placement: 'hints').params,
@@ -130,7 +130,7 @@ void main() {
   group('consent', () {
     late FakeAnalyticsService inner;
     late ConsentGatedAnalytics gated;
-    final event = AnalyticsEvent.shellChange(color: 'yellow');
+    final event = AnalyticsEvent.shellChange(style: 'yellow');
 
     setUp(() {
       inner = FakeAnalyticsService();

@@ -29,7 +29,7 @@ Tap a tile next to the empty space and it slides in. Drag or swipe if you prefer
 
 A TOY YOU CAN ALMOST HOLD
 • A plastic shell with clicky sounds and haptics that follow every slide.
-• Six shell colors: start with yellow, then earn pink, blue, green, orange and transparent by playing.
+• Six shells: start with plain yellow, then earn polka dots, stripes, checks, waves and transparent by playing.
 • Optional tile numbers and shell scratches, for that well-loved look.
 
 JOURNEY
@@ -99,7 +99,7 @@ Tap a tile next to the empty space and it slides in. Drag or swipe if you prefer
 
 A TOY YOU CAN ALMOST HOLD
 • A plastic shell with clicky sounds and haptics that follow every slide.
-• Six shell colors: start with yellow, then earn pink, blue, green, orange and transparent by playing.
+• Six shells: start with plain yellow, then earn polka dots, stripes, checks, waves and transparent by playing.
 • Optional tile numbers and shell scratches, for that well-loved look.
 
 JOURNEY

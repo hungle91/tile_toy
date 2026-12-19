@@ -29,7 +29,7 @@ Contact: [support@xocami.com](mailto:support@xocami.com)
 ### 2.2 What the app stores on your device
 
 - **Your photos.** When you turn a photo into a Puzzle, the app keeps a cropped copy, scaled down to 1024 × 1024 pixels, in its private folder, with your best Moves and time for it. The original photo is not changed. These copies are left out of Android and iCloud backups. Removing a photo in the app deletes the copy and its records.
-- **Your progress.** Solved Levels and stars, Daily Puzzles solved, your Streak and Streak freezes, the Toy Box, unlocked shell colors, the unfinished Game, and today's Hints and photo allowance.
+- **Your progress.** Solved Levels and stars, Daily Puzzles solved, your Streak and Streak freezes, the Toy Box, unlocked shells, the unfinished Game, and today's Hints and photo allowance.
 - **Settings and app state.** Sound, haptics, tile numbers, shell scratches, language, whether you own the Full Version, the time of the first launch and of the last ad (to space out ads), and the consent choices kept by Google's consent form.
 
 None of this is sent to us. If backup is on for your device, Android may back up the progress file to your Google account, and iOS may include it in your iCloud or computer backup, under Google's or Apple's terms. Your photos are never part of these backups.
@@ -68,7 +68,7 @@ The app uses Google Analytics for Firebase and Firebase Crashlytics to learn whi
 
 What is sent:
 
-- **Usage events (Google Analytics for Firebase):** first Game finished (with its duration); Game started, solved or left (mode, board size, Level, Moves, time, stars, Hints and Undos used); Hint used (and whether it was free, from a rewarded ad or from the Full Version); Daily Puzzle solved (date, board size, Moves, time, Streak); Streak lost (its length); photo added (board size, and whether it came from the gallery or the camera); result shared (mode, board size); shell color changed; ad shown (type and place); Full Version bought. Analytics also records automatic events, such as first open, session start, app update, in-app purchase and engagement time, with device model, operating system version, app version, language and country or region.
+- **Usage events (Google Analytics for Firebase):** first Game finished (with its duration); Game started, solved or left (mode, board size, Level, Moves, time, stars, Hints and Undos used); Hint used (and whether it was free, from a rewarded ad or from the Full Version); Daily Puzzle solved (date, board size, Moves, time, Streak); Streak lost (its length); photo added (board size, and whether it came from the gallery or the camera); result shared (mode, board size); shell style changed; ad shown (type and place); Full Version bought. Analytics also records automatic events, such as first open, session start, app update, in-app purchase and engagement time, with device model, operating system version, app version, language and country or region.
 - **Crash reports (Firebase Crashlytics):** what went wrong in the code, device model, operating system version, app version, free memory and storage, and the time of the crash.
 
 Both services use random IDs created for each installation of the app. The data is not linked to your name or email address, but because of these IDs it is pseudonymous rather than fully anonymous. The app never sends your photos, their names or locations, or your advertising ID through these services.

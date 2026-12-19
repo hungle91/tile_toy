@@ -127,7 +127,7 @@ class SettingsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: AppSpace.s3,
                           children: [
-                            Text(l10n.shellColorTitle, style: AppText.heading),
+                            Text(l10n.shellStyleTitle, style: AppText.heading),
                             ShellPicker(save: save),
                           ],
                         ),

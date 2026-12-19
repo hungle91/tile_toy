@@ -4,10 +4,10 @@ import '../../app/theme/tokens.dart';
 import '../../core/progress/save_service.dart';
 import '../../core/widgets/art_icon.dart';
 import '../../l10n/app_localizations.dart';
-import 'shell_color.dart';
+import 'shell_style.dart';
 import 'shell_names.dart';
 
-/// The six shell colors as swatches: the chosen one has a ring, a locked one
+/// The six shells as swatches: the chosen one has a ring, a locked one
 /// a lock and what unlocks it. Choosing saves at once.
 class ShellPicker extends StatelessWidget {
   const ShellPicker({
@@ -29,13 +29,13 @@ class ShellPicker extends StatelessWidget {
         spacing: AppSpace.s3,
         runSpacing: AppSpace.s3,
         children: [
-          for (final color in ShellColor.values)
+          for (final style in ShellStyle.values)
             _Swatch(
-              color: color,
-              selected: save.settings.shellColor == color,
-              unlocked: save.unlockedShells.contains(color),
+              style: style,
+              selected: save.settings.shellStyle == style,
+              unlocked: save.unlockedShells.contains(style),
               onChosen: () =>
-                  save.saveSettings(save.settings.copyWith(shellColor: color)),
+                  save.saveSettings(save.settings.copyWith(shellStyle: style)),
               textColor: textColor,
             ),
         ],
@@ -46,7 +46,7 @@ class ShellPicker extends StatelessWidget {
 
 class _Swatch extends StatelessWidget {
   const _Swatch({
-    required this.color,
+    required this.style,
     required this.selected,
     required this.unlocked,
     required this.onChosen,
@@ -55,7 +55,7 @@ class _Swatch extends StatelessWidget {
 
   static const _width = 96.0;
 
-  final ShellColor color;
+  final ShellStyle style;
   final bool selected;
   final bool unlocked;
   final VoidCallback onChosen;
@@ -64,8 +64,8 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final name = l10n.shellName(color);
-    final condition = l10n.shellCondition(color);
+    final name = l10n.shellName(style);
+    final condition = l10n.shellCondition(style);
     final label = !unlocked && condition != null
         ? l10n.shellSwatchLocked(name, condition)
         : selected
@@ -101,17 +101,29 @@ class _Swatch extends StatelessWidget {
                     width: AppSize.touchMin,
                     height: AppSize.touchMin,
                     alignment: Alignment.center,
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: color.base.withValues(alpha: color.opacity),
+                      color: style.base.withValues(alpha: style.opacity),
+                    ),
+                    foregroundDecoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       border: Border.all(
-                        color: color.rim,
+                        color: style.rim,
                         width: AppBorder.selected,
                       ),
                     ),
-                    child: unlocked
-                        ? null
-                        : const ArtIcon(Art.lock, size: AppSize.iconArtSmall),
+                    child: CustomPaint(
+                      painter: _PatternPainter(style),
+                      child: unlocked
+                          ? const SizedBox.expand()
+                          : const Center(
+                              child: ArtIcon(
+                                Art.lock,
+                                size: AppSize.iconArtSmall,
+                              ),
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -132,4 +144,21 @@ class _Swatch extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PatternPainter extends CustomPainter {
+  _PatternPainter(this.style);
+
+  final ShellStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintShellPattern(
+    canvas,
+    style,
+    Offset.zero & size,
+    cell: size.width / 4,
+  );
+
+  @override
+  bool shouldRepaint(_PatternPainter oldDelegate) => oldDelegate.style != style;
 }

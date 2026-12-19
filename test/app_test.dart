@@ -17,7 +17,7 @@ import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/progress/settings.dart';
 import 'package:tile_toy/l10n/app_localizations.dart';
 import 'package:tile_toy/features/board/board_view.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 import 'package:tile_toy/features/shell/shell_picker.dart';
 import 'package:tile_toy/features/shell/toy_shell.dart';
 import 'package:tile_toy/features/game/game_controller.dart';
@@ -347,14 +347,14 @@ void main() {
   }
 
   testWidgets('the Toy Box shows how much of each album is solved, and the '
-      'shell colors', (tester) async {
+      'shells', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester, files: await toyBoxFiles(), now: () => toyBoxDay);
     await openToyBox(tester);
     expect(find.bySemanticsLabel('Animals, 1 of 8 solved'), findsOneWidget);
     expect(find.text('1 / 8'), findsOneWidget);
     expect(find.bySemanticsLabel('Food, 0 of 8 solved'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Shell color'), 300);
+    await tester.scrollUntilVisible(find.text('Shell'), 300);
     expect(find.bySemanticsLabel('Daily, 1 of 30 solved'), findsOneWidget);
     expect(
       find.byWidgetPredicate((w) => w is ArtIcon && w.art == Art.lock),
@@ -999,43 +999,43 @@ void main() {
     expect(audio.calls.last, 'snap');
   });
 
-  testWidgets('the chosen shell color is used on Home, Game and Results', (
+  testWidgets('the chosen shell is used on Home, Game and Results', (
     tester,
   ) async {
     final files = FakeFileStore();
     final save = await FileSaveService.load(files);
-    await save.unlockShell(ShellColor.pink);
+    await save.unlockShell(ShellStyle.dots);
     await save.saveSettings(
-      save.settings.copyWith(shellColor: ShellColor.pink),
+      save.settings.copyWith(shellStyle: ShellStyle.dots),
     );
     await pumpApp(tester, files: files, picture: await testPicture(tester));
-    ShellColor shown() => tester.widget<ToyShell>(find.byType(ToyShell)).color;
-    expect(shown(), ShellColor.pink);
+    ShellStyle shown() => tester.widget<ToyShell>(find.byType(ToyShell)).style;
+    expect(shown(), ShellStyle.dots);
 
     await openJourney(tester);
     await openLevel(tester, 1);
-    expect(shown(), ShellColor.pink);
+    expect(shown(), ShellStyle.dots);
     await solve(tester);
     expect(find.text('Solved!'), findsOneWidget);
-    expect(shown(), ShellColor.pink);
+    expect(shown(), ShellStyle.dots);
   });
 
-  testWidgets('choosing a color in Settings changes the toy on Home', (
+  testWidgets('choosing a shell in Settings changes the toy on Home', (
     tester,
   ) async {
     final files = FakeFileStore();
     final save = await FileSaveService.load(files);
-    await save.unlockShell(ShellColor.blue);
+    await save.unlockShell(ShellStyle.stripes);
     await pumpApp(tester, files: files);
     await openSettings(tester);
 
-    await tester.tap(find.text('Blue'));
+    await tester.tap(find.text('Stripes'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<ToyShell>(find.byType(ToyShell)).color,
-      ShellColor.blue,
+      tester.widget<ToyShell>(find.byType(ToyShell)).style,
+      ShellStyle.stripes,
     );
   });
 
@@ -2118,18 +2118,18 @@ void main() {
       });
     }
 
-    testWidgets('choosing a shell color in Settings logs shell_change', (
+    testWidgets('choosing a shell in Settings logs shell_change', (
       tester,
     ) async {
       final files = FakeFileStore();
       final seed = await FileSaveService.load(files);
-      await seed.unlockShell(ShellColor.pink);
+      await seed.unlockShell(ShellStyle.dots);
       await pumpApp(tester, files: files, analytics: analytics);
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp('Pink')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Polka dots')));
       await tester.pumpAndSettle();
-      expect(analytics.last('shell_change').params, {'color': 'pink'});
+      expect(analytics.last('shell_change').params, {'style': 'dots'});
     });
   });
 }

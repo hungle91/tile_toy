@@ -36,7 +36,7 @@ abstract final class AppColors {
 }
 
 /// Tile and preview tokens (`toy.tile`, `toy.preview`, `toy.shellRule`).
-/// Shell colors live in features/shell/shell_color.dart.
+/// Shells live in features/shell/shell_style.dart.
 abstract final class ToyTokens {
   static const tileFace = Color(0xFFFFFDF6);
   static const tileEdgeLight = Color(0xB3FFFFFF);
@@ -60,6 +60,7 @@ abstract final class ToyTokens {
   static const shellRimDarken = 0.18;
   static const shellWellDarken = 0.32;
   static const shellHighlightLighten = 0.45;
+  static const shellPatternLighten = 0.25;
   static const shellCornerRadiusRatio = 0.1;
   static const shellScratchOpacity = 0.35;
 }

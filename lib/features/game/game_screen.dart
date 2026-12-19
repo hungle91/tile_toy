@@ -458,7 +458,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       maxWidth: AppLayout.contentMaxWidth,
                     ),
                     child: ToyShell(
-                      color: settings.shellColor,
+                      style: settings.shellStyle,
                       size: _controller.game.size,
                       scratches: settings.scratches,
                       preview: CompositedTransformTarget(

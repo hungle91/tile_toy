@@ -6,7 +6,7 @@ import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/progress/settings.dart';
 import 'package:tile_toy/features/settings/language.dart';
-import 'package:tile_toy/features/shell/shell_color.dart';
+import 'package:tile_toy/features/shell/shell_style.dart';
 
 import 'fake_file_store.dart';
 
@@ -476,7 +476,7 @@ void main() {
         time: const Duration(seconds: 40),
       );
       await save.recordDaily('2026-12-13', moves: 80, time: Duration.zero);
-      await save.unlockShell(ShellColor.pink);
+      await save.unlockShell(ShellStyle.dots);
       await save.saveGame(Mode.quickPlay, playedGame(seed: 1));
       await save.saveGame(
         Mode.journey,
@@ -505,7 +505,7 @@ void main() {
       expect(restored.levelRecord('journey_1_01')!.stars, 3);
       expect(restored.solvedDates, {'2026-12-13'});
       expect(restored.streak, 1);
-      expect(restored.unlockedShells, {ShellColor.yellow, ShellColor.pink});
+      expect(restored.unlockedShells, {ShellStyle.yellow, ShellStyle.dots});
     });
 
     test('is left out when its entry is not even a Game', () async {
@@ -615,57 +615,57 @@ void main() {
     expect(save.photoGameId, 'b');
   });
 
-  group('shell colors', () {
+  group('shells', () {
     test('Yellow is always unlocked and never announced', () async {
       final save = await FileSaveService.load(FakeFileStore());
-      expect(save.unlockedShells, {ShellColor.yellow});
+      expect(save.unlockedShells, {ShellStyle.yellow});
       expect(save.unannouncedShells, isEmpty);
-      expect(save.settings.shellColor, ShellColor.yellow);
+      expect(save.settings.shellStyle, ShellStyle.yellow);
     });
 
     test('an unlock is saved, announced once and never taken back', () async {
       final files = FakeFileStore();
       var save = await FileSaveService.load(files);
-      await save.unlockShell(ShellColor.pink);
-      expect(save.unlockedShells, {ShellColor.yellow, ShellColor.pink});
-      expect(save.unannouncedShells, {ShellColor.pink});
+      await save.unlockShell(ShellStyle.dots);
+      expect(save.unlockedShells, {ShellStyle.yellow, ShellStyle.dots});
+      expect(save.unannouncedShells, {ShellStyle.dots});
 
       save = await FileSaveService.load(files);
-      expect(save.unlockedShells, contains(ShellColor.pink));
-      expect(save.unannouncedShells, {ShellColor.pink});
+      expect(save.unlockedShells, contains(ShellStyle.dots));
+      expect(save.unannouncedShells, {ShellStyle.dots});
 
-      await save.markShellAnnounced(ShellColor.pink);
-      await save.unlockShell(ShellColor.pink);
+      await save.markShellAnnounced(ShellStyle.dots);
+      await save.unlockShell(ShellStyle.dots);
       expect(save.unannouncedShells, isEmpty);
       save = await FileSaveService.load(files);
       expect(save.unannouncedShells, isEmpty);
-      expect(save.unlockedShells, contains(ShellColor.pink));
+      expect(save.unlockedShells, contains(ShellStyle.dots));
     });
 
-    test('a locked color cannot be chosen; an unlocked one can', () async {
+    test('a locked shell cannot be chosen; an unlocked one can', () async {
       final files = FakeFileStore();
       final save = await FileSaveService.load(files);
       await save.saveSettings(
-        const Settings(shellColor: ShellColor.blue, sound: false),
+        const Settings(shellStyle: ShellStyle.stripes, sound: false),
       );
-      expect(save.settings.shellColor, ShellColor.yellow);
+      expect(save.settings.shellStyle, ShellStyle.yellow);
       expect(save.settings.sound, isFalse);
 
-      await save.unlockShell(ShellColor.blue);
+      await save.unlockShell(ShellStyle.stripes);
       await save.saveSettings(
-        save.settings.copyWith(shellColor: ShellColor.blue),
+        save.settings.copyWith(shellStyle: ShellStyle.stripes),
       );
-      expect(save.settings.shellColor, ShellColor.blue);
+      expect(save.settings.shellStyle, ShellStyle.stripes);
       final again = await FileSaveService.load(files);
-      expect(again.settings.shellColor, ShellColor.blue);
+      expect(again.settings.shellStyle, ShellStyle.stripes);
     });
 
-    test('a saved color that is not unlocked falls back to Yellow', () async {
+    test('a saved shell that is not unlocked falls back to Yellow', () async {
       final files = FakeFileStore();
       final save = await FileSaveService.load(files);
-      await save.unlockShell(ShellColor.green);
+      await save.unlockShell(ShellStyle.checks);
       await save.saveSettings(
-        save.settings.copyWith(shellColor: ShellColor.green),
+        save.settings.copyWith(shellStyle: ShellStyle.checks),
       );
       final data = jsonDecode(
         jsonDecode(files.files['save.json']!)['data'] as String,
@@ -678,20 +678,38 @@ void main() {
         'data': text,
       });
       expect(
-        (await FileSaveService.load(files)).settings.shellColor,
-        ShellColor.yellow,
+        (await FileSaveService.load(files)).settings.shellStyle,
+        ShellStyle.yellow,
+      );
+    });
+
+    test('a stored shell name the app no longer has falls back to Yellow', () {
+      expect(
+        Settings.fromJson({'shellStyle': 'waves'}).shellStyle,
+        ShellStyle.waves,
+      );
+      for (final stored in ['pink', 'blue', 'green', 'orange', 7, null]) {
+        expect(
+          Settings.fromJson({'shellStyle': stored}).shellStyle,
+          ShellStyle.yellow,
+          reason: '$stored',
+        );
+      }
+      expect(
+        Settings.fromJson({'shellColor': 'transparent'}).shellStyle,
+        ShellStyle.yellow,
       );
     });
 
     test('a damaged shell list keeps the rest of the save', () async {
       final files = FakeFileStore();
       final save = await FileSaveService.load(files);
-      await save.unlockShell(ShellColor.pink);
+      await save.unlockShell(ShellStyle.dots);
       final data = jsonDecode(
         jsonDecode(files.files['save.json']!)['data'] as String,
       ) as Map<String, dynamic>;
       data['shells'] = {
-        'unlocked': ['pink', 7, 'nope'],
+        'unlocked': ['dots', 'pink', 7, 'nope'],
         'unannounced': 'oops',
       };
       final text = jsonEncode(data);
@@ -701,7 +719,7 @@ void main() {
         'data': text,
       });
       final loaded = await FileSaveService.load(files);
-      expect(loaded.unlockedShells, {ShellColor.yellow, ShellColor.pink});
+      expect(loaded.unlockedShells, {ShellStyle.yellow, ShellStyle.dots});
       expect(loaded.unannouncedShells, isEmpty);
     });
 
@@ -895,15 +913,15 @@ void main() {
       await save.grantFullVersion();
       expect(notified, 1);
       expect(save.fullVersion, isTrue);
-      expect(save.unlockedShells, contains(ShellColor.transparent));
-      expect(save.unannouncedShells, {ShellColor.transparent});
+      expect(save.unlockedShells, contains(ShellStyle.transparent));
+      expect(save.unannouncedShells, {ShellStyle.transparent});
 
       await save.grantFullVersion();
       expect(notified, 1);
 
       save = await FileSaveService.load(files);
       expect(save.fullVersion, isTrue);
-      expect(save.unlockedShells, contains(ShellColor.transparent));
+      expect(save.unlockedShells, contains(ShellStyle.transparent));
     });
 
     test('a save written before the Full Version existed loads without '

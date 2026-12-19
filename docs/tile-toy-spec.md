@@ -118,18 +118,20 @@ The plastic shell is the app's main differentiator, so every board sits inside t
 - Light scratches on the shell are optional, on by default.
 - The shell is drawn with CustomPainter (or a PNG with centerSlice) so it scales correctly on every screen ratio and tablet. A fragment shader for the plastic sheen is deferred to 1.1.
 
-**Shell colors**
+**Shell styles**
 
-| Color | How to get it |
-| --- | --- |
-| Yellow | Default |
-| Pink | Earn 30 stars in Journey |
-| Blue | Keep a 7-day Daily Puzzle streak |
-| Green | Finish the 3x3 stage |
-| Orange | Solve 5 different photos of your own at least once each; deleting a photo later keeps the shell |
-| Transparent | Finish the 4x4 stage, or buy the Full Version |
+| Shell style | Look | How to get it |
+| --- | --- | --- |
+| Yellow | Plain yellow | Default |
+| Polka dots | Dots on pink | Earn 30 stars in Journey |
+| Stripes | Diagonal stripes on blue | Keep a 7-day Daily Puzzle streak |
+| Checks | Checks on green | Finish the 3x3 stage |
+| Waves | Waves on orange | Solve 5 different photos of your own at least once each; deleting a photo later keeps the shell |
+| Transparent | Clear plastic | Finish the 4x4 stage, or buy the Full Version |
 
-The Full Version unlocks only the Transparent shell; every other color is earned by playing. Players change the shell color in Settings or right before playing one of their own photos.
+Patterns are painted in code, not from texture images. A pattern covers the shell face around the board; the rim stays a solid darker line and the label plate stays plain.
+
+The Full Version unlocks only the Transparent shell; every other shell is earned by playing. Players change the shell in Settings or right before playing one of their own photos.
 
 **Sound**
 
@@ -179,7 +181,7 @@ Levels are grouped into stages by board size. Within each stage, difficulty rise
 - Stars are based on moves versus the level's par: 1 star for solving, and 2 or 3 stars for staying under a multiple of par. The multipliers are set per board size in a config file and tuned after playtesting, because par is optimal on 3x3 but not on larger boards. Starting values for 3x3: 3 stars at ≤ 2.0 × par, 2 stars at ≤ 3.0 × par.
 - Par is precomputed by a Dart command-line tool in tool/ and stored in the level JSON file. 3x3 uses the optimal solution (A\*); 4x4 uses IDA\* run offline without the 300 ms hint limit; 5x5 uses min(row-by-row/column solver result, `shuffleMoves`), because undoing the shuffle is always a valid solution.
 - Each level stores: id, imageId, size, seed, shuffleMoves, par.
-- Levels unlock in order within a stage: solving level n with at least 1 star opens level n + 1. A stage is finished when every level in it has at least 1 star. Star conditions (stage unlocks, the Pink shell) count Journey stars only.
+- Levels unlock in order within a stage: solving level n with at least 1 star opens level n + 1. A stage is finished when every level in it has at least 1 star. Star conditions (stage unlocks, the Polka dots shell) count Journey stars only.
 - Players can replay old levels for more stars; best moves and best time are kept.
 
 ### My Photos
@@ -188,7 +190,7 @@ Players turn their own photos into puzzles. Photos are processed and stored on t
 
 1. Pick a photo from the gallery or take a new one. Uses Android 13+ Photo Picker and iOS PHPicker, so no full-library permission is needed.
 2. Crop to a square with drag and pinch.
-3. Choose the size (3x3 to 5x5 in 1.0) and the shell color.
+3. Choose the size (3x3 to 5x5 in 1.0) and the shell.
 4. Play. The photo is saved to My Collection with its own records per size.
 
 - Photos are scaled down to 1024 px on the long side and stored in the app's private folder; removing one from the collection deletes the file. Photos are excluded from OS backups.
@@ -282,18 +284,18 @@ Challenge mode has five play styles that are harder than Journey: two timed styl
 
 - Achievements: reach 10 puzzles in Marathon; 3 stars on all 30 Beat the Clock levels; solve a Hard 4x4 Memory puzzle without peeking.
 - The Marathon record appears on Home and in the shareable result image.
-- Completing each Challenge style unlocks a shell color or a dedicated image album.
+- Completing each Challenge style unlocks a shell style or a dedicated image album.
 
 ## Engagement and retention features
 
-The app keeps players through three loops: daily, they return for the daily puzzle and streak; weekly, for albums and shell colors about to unlock; long term, for their own photos and personal records.
+The app keeps players through three loops: daily, they return for the daily puzzle and streak; weekly, for albums and shells about to unlock; long term, for their own photos and personal records.
 
 | Feature | Description | Why it retains | Version |
 | --- | --- | --- | --- |
 | Guided first game | A 3x3 game shuffled 6 moves, with a hand pointing at the tile to tap; no intro screens, no sign-in | A win within the first 30 seconds | 1.0 |
 | Toy Box | Every completed image goes into themed albums; unsolved images show as silhouettes, with an album completion rate | The urge to complete the collection | 1.0 |
 | Streak and streak freeze | See Daily Puzzle | A daily return habit; missing one day isn't discouraging | 1.0 |
-| Shell color unlocks | See Shell colors | Visible rewards that fit the toy theme | 1.0 |
+| Shell unlocks | See Shell styles | Visible rewards that fit the toy theme | 1.0 |
 | Achievements | 12 achievements, for example: solve 3x3 under 10 seconds; solve 3x3 exactly at par; solve 4x4 without the preview; 30-day streak | Side goals for skilled players | 1.1 |
 | Variants | Move Limit, No Preview, Classic Numbers (numbers 1–15 instead of a picture); unlocked with progress | A change of pace once the main mode feels familiar | 1.1 |
 | Shareable result image | After a win, generate an image with the plastic shell, the solved picture, time, moves and the Tile Toy logo; share via the OS share sheet | Organic promotion without a backend | 1.0 |
@@ -356,11 +358,11 @@ From Results, Next depends on the mode: Journey opens the next level, or the lev
 | Home | The toy resting on an illustrated wooden study desk, showing the unfinished game as it was left (a solved 4x4 toy when there is none); Shop and Settings icons on top; a Continue card for an unfinished game; a Daily card with the streak and countdown; a Journey progress card; the tab bar |
 | Level map | Stages by size; each level shows a thumbnail and its stars; locked levels show a padlock |
 | Daily Puzzle | Monthly calendar, current streak, streak freezes left, Play today's puzzle button |
-| My Photos | Collection grid, Add photo button, square crop screen, size and shell color selection |
+| My Photos | Collection grid, Add photo button, square crop screen, size and shell selection |
 | Challenge (1.1) | Five cards: Beat the Clock, Marathon, Memory, Rotate, Two Blanks; locked cards show their unlock condition; each style has its own level list or records |
 | Game screen | The plastic shell fills most of the screen; top: moves, time, pause; bottom: Undo, Hint; the tab bar is hidden |
 | Results | Completed picture, stars, moves, time, new records; Next (per mode), Retry, Share, Home buttons |
-| Toy Box | Themed albums, completion rates, unlocked shell colors |
+| Toy Box | Themed albums, completion rates, unlocked shells |
 | Achievements (1.1) | List of achievements with progress for each |
 | Shop | Full Version, Restore Purchases |
 | Settings | Sound, haptics, tile numbers, shell scratches, language, ad consent; music and notifications are added in 1.1 |
@@ -382,7 +384,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 | core/monetization | AdsService, Store, FullVersion, ad frequency rules | google\_mobile\_ads, in\_app\_purchase |
 | core/analytics | Analytics and Crashlytics wrapper | firebase\_analytics, firebase\_crashlytics |
 | features/board | BoardWidget, TileWidget; cutting the image into tiles with drawImageRect; tap/swipe/drag gestures; animation; calling the solver in an isolate (Isolate.run) | puzzle\_core |
-| features/shell | Plastic shell with CustomPainter, shell colors, preview, win effect | features/board |
+| features/shell | Plastic shell with CustomPainter, shell styles, preview, win effect | features/board |
 | features/journey, daily, my\_photos; challenge and variants in 1.1 | Game modes; LevelRepository reads level JSON files from assets | features/board, core/progress |
 | features/photo\_import | Pick and take photos, square crop screen, compression, file storage | image\_picker, image |
 | app | Router (go\_router), theme typed by hand from `docs/design/tokens.json`, tab bar, l10n, Home, Settings, Shop | everything |
@@ -400,7 +402,7 @@ Game rules, shuffling and the solver live in a pure Dart package `puzzle_core` (
 
 **Data stored on device (SaveData)**
 
-- version, settings (sound, haptics, tile numbers, language, current shell color)
+- version, settings (sound, haptics, tile numbers, language, current shell style)
 - journey: per levelId, stars, best moves, best time
 - daily: solved dates with results, frozen dates, current streak, longest streak, streak freezes
 - myPhotos: per photo, file name and records by size
@@ -432,7 +434,7 @@ Version 1.0 runs fully offline with 3x3 to 5x5; 1.1 adds the offline retention f
 | streak\_lost | streak\_length |
 | photo\_import | size, source (gallery, camera) |
 | share\_result | mode, size |
-| shell\_change | color |
+| shell\_change | style |
 | ad\_shown | type, placement |
 | iap\_purchase | product\_id |
 | challenge\_end (1.1) | kind (beat\_the\_clock, marathon, memory, rotate, two\_blanks), level\_id, moves, puzzles\_solved, time\_left\_s, peeks\_used, result (win, timeout), extra\_time\_ad |
@@ -454,7 +456,7 @@ Version 1.0 runs fully offline with 3x3 to 5x5; 1.1 adds the offline retention f
 
 | Version | Contents |
 | --- | --- |
-| 1.0 | Core gameplay, plastic shell in 6 colors, Journey with 80 levels (3x3 to 5x5), My Photos (on-device), Daily Puzzle with streak and calendar, Toy Box, guided first game and tips, shareable result image, personal bests, ads, Full Version, bilingual |
+| 1.0 | Core gameplay, plastic shell in 6 styles, Journey with 80 levels (3x3 to 5x5), My Photos (on-device), Daily Puzzle with streak and calendar, Toy Box, guided first game and tips, shareable result image, personal bests, ads, Full Version, bilingual |
 | 1.1 | Offline and not gated by KPIs: Challenge (Beat the Clock, Marathon, Memory), achievements, variants, notifications, progress chart, background music, plastic-sheen shader |
 | 1.2 | Only if KPIs are met: backend, daily leaderboard and Weekly Marathon, Rotate and Two Blanks challenges, photo challenge links, 6x6 board and stage 4, daily images via CDN, special shell packs, seasonal events |
 | After 1.2 | Idea: rectangular boards |
@@ -484,7 +486,7 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E4-2 | Tap, swipe and finger-drag input with snapping; feedback for invalid taps | 1.0 | E4-1 |
 | E4-3 | Slide animation and win effect | 1.0 | E4-2 |
 | E4-4 | Complete game screen: top bar (moves, time), undo, hint, pause, Results screen | 1.0 | E4-3, E2-4 |
-| E5-1 | Plastic shell with CustomPainter per the design system: 6 colors with derived shades, key-ring loop, embossed label, scratches | 1.0 | E4-1 |
+| E5-1 | Plastic shell with CustomPainter per the design system: 6 styles (plain, four patterns, transparent) with derived shades, key-ring loop, embossed label, scratches | 1.0 | E4-1 |
 | E5-2 | Corner preview: press and hold to enlarge | 1.0 | E5-1 |
 | E5-3 | Low-latency AudioService (flutter\_soloud) and sound set (random variants) | 1.0 | E4-3 |
 | E5-4 | HapticService using HapticFeedback, on/off | 1.0 | E4-3 |
@@ -493,11 +495,11 @@ Epics: E1 Setup, E2 Board core, E3 Solver and hints, E4 Rendering and controls, 
 | E6-3 | Content: 40 Journey images, 30 Daily images, 80 levels, license credits | 1.0 | E6-1 |
 | E6-4 | Interface art: 1 illustrated scene, 7 room backgrounds and 12 illustrated icons, with license credits | 1.0 | — |
 | E7-1 | Pick and take photos with image\_picker | 1.0 | E1-1 |
-| E7-2 | Square crop screen, size and shell color selection; compress and save the photo | 1.0 | E7-1 |
+| E7-2 | Square crop screen, size and shell selection; compress and save the photo | 1.0 | E7-1 |
 | E7-3 | My Collection: per-photo records, deleting photos, free-version limit | 1.0 | E7-2, E10-2 |
 | E8-1 | Generate the daily puzzle from a seed, size by weekday, countdown, only the first solve counts | 1.0 | E2-3 |
 | E8-2 | Streak, streak freeze, monthly calendar | 1.0 | E8-1, E11-1 |
-| E9-1 | Toy Box (albums) and the shell color unlock system | 1.0 | E6-2, E5-1 |
+| E9-1 | Toy Box (albums) and the shell unlock system | 1.0 | E6-2, E5-1 |
 | E9-2 | 12 achievements and the Achievements screen | 1.1 | E11-1 |
 | E9-3 | Variants: Move Limit, No Preview, Classic Numbers | 1.1 | E4-4 |
 | E9-4 | Shareable result image and share sheet | 1.0 | E4-4 |
