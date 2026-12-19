@@ -42,9 +42,9 @@ Release builds are signed with the keystore named in `android/key.properties` (`
 
 Where the keys are kept:
 
-- Keystore (`.jks`): `<path>`
-- Passwords: `<password manager entry>`
-- Backup copy: `<location>`
+- Keystore (`.jks`): `C:/Users/hunglv/tile_toy-keystore.jks` on the Windows machine
+- Passwords: Bitwarden (keystore and key passwords)
+- Backup copy: Google Drive
 
 ## Test
 
