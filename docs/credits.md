@@ -178,6 +178,22 @@ Style: "soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay 
 | `daily_29.webp` | A school classroom with wooden desks, a blackboard with no writing and colorful chalk drawings, a globe, shelves of books, art on the walls, a teacher's desk with an apple, a window with a tree and backpacks |
 | `daily_30.webp` | A fishing harbor at dawn with colorful fishing boats, nets, stacked crates, a small fish market, a lighthouse, wooden docks, seagulls, rope coils, barrels and a pink and orange sky over calm water |
 
+## Store image props (`docs/store/graphics/props/`)
+
+Generated on 2026-12-19 with Nano Banana 3 (Google AI Studio API) with transparency on, 1:1 at 1K, driven through Asset House, with the star icon as the style reference. 3 candidates each; the picked one is named below. Prompts are original and written for Tile Toy; no third-party artwork was used as input. License: see "Illustrated art". Trimmed and resized to 640 px. They only appear in the store images, not in the app.
+
+Every prompt is "A single cute 3D-style decorative prop for a mobile puzzle game's store images." + the subject + "Warm cozy casual style, soft material like plastic toy, honey yellow (#F6C445) with darker golden-amber (#D99E1B) edges, cream (#FFF6E0) and cocoa brown (#4A3626) accents, soft light from the top-left, gentle highlight on the upper left. Same art style, lighting and level of detail as the reference image. No outline stroke, no shadow on the ground, centered, fully transparent background."
+
+| File | Picked | Subject |
+|---|---|---|
+| `tiles.png` | 1st | Three loose chunky square sliding-puzzle tiles tumbling in the air at different angles, each a thick rounded cream plastic tile with a honey yellow rim and a big embossed cocoa numeral (1, 2 and 3), soft puffy volume. No other text or letters. |
+| `map.png` | 3rd | A small folded treasure map in soft 3D, cream paper with a dotted cocoa path winding between tiny green hills, ending at a little honey yellow flag pin stuck in the map. No text or letters on the map. |
+| `photo.png` | 3rd | An empty instant photo print in soft 3D, a thick rounded cream frame with a wider bottom border, the picture area a simple sunny scene of a green hill and a honey yellow sun, slightly tilted. No text or letters. |
+| `scissors.png` | 1st | A pair of chunky rounded toy scissors in soft 3D, honey yellow round finger loops with a darker amber edge and short rounded silver blades, slightly open, tilted. No text or letters. |
+| `trophy.png` | 1st | A small chunky trophy cup in soft 3D, honey yellow and golden-amber body with two round handles on a short cocoa brown base, a tiny star embossed on the cup. No text or letters. |
+
+The other props are the 1024 px originals of icons from the 2026-12-13 batch, resized the same way: `star`, `daily`, `streak`, `photos`, `hint`, `road` (the Journey icon) and `chest` (a candidate for the Toy Box icon that was not picked).
+
 ## Size of the pictures
 
 The 70 Journey and Daily images stay at their 1024x1024 size, with no 2x or 3x variants: a 5x5 board shows each tile from about 205 px of source, enough for a tablet. They add 14.7 MB (14.0 MiB) to the app: 8.2 MB for the 40 Journey images and 6.5 MB for the 30 Daily images.
