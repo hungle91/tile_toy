@@ -42,7 +42,7 @@ cd packages/puzzle_core && dart test
 
 Firebase Analytics and Crashlytics, behind `AnalyticsService` (`lib/core/analytics/`). Events and parameters are the spec's Analytics events table; no event carries a Photo's name, path or contents, and no user id is set.
 
-Dev and prod are two Android apps of one Firebase project. Each flavor reads its own `android/app/src/<flavor>/google-services.json`, which holds public identifiers, not secrets. The Gradle build fails without them. iOS has no flavors yet, so its `GoogleService-Info.plist` per flavor and the Crashlytics dSYM upload come with issue #39.
+Dev and prod are two Android apps of one Firebase project. Each flavor reads its own `android/app/src/<flavor>/google-services.json`, which holds public identifiers, not secrets. The Gradle build fails without them. iOS has no flavors yet, so its `GoogleService-Info.plist` per flavor and the Crashlytics dSYM upload come with issue #79.
 
 **Consent.** Nothing is collected before the player's consent allows it:
 
