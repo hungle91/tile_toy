@@ -48,6 +48,12 @@ Room backgrounds: 3:4 at 1K (864x1152), two or three candidates each. `backgroun
 
 Export: kept at 864 px wide, Gaussian blur of radius 2 px, blended 35% toward the tint of its moment, saved as WebP (quality 90). The sharp originals stay in Asset House.
 
+## Quick play picture (`assets/images/quick/quick_play.webp`)
+
+Generated on 2026-12-19 with Nano Banana 3 (Google AI Studio API), driven through Asset House, 1:1 at 1K (1024x1024), then saved as WebP (quality 88). The prompt is original and written for Tile Toy; `journey_01.webp` served as the style reference. It is the picture of Quick play and the First Game. License: see above. The picture is a patchwork of differently colored fields seen from above, with no plain sky, so that the tiles of a 5x5 board tell apart. The first of 4 candidates (canvas `quick_play` in the project `tile_toy_journey`) was picked.
+
+Prompt: "A cute red and yellow hot air balloon floating above a patchwork countryside seen from high above, the whole frame filled edge to edge with large clearly different color areas: green meadows, golden wheat fields, pink flower fields, purple lavender rows, a winding blue river across the diagonal, a turquoise lake, orange rooftops of a small village, a red barn, round trees. Few small objects, no plain empty sky anywhere, every part of the picture has its own color. Soft 3D clay toy illustration, rounded chunky shapes, smooth matte clay texture, warm honey and cream palette with colorful accents, gentle soft lighting, shallow depth of field. Same art style, lighting and level of detail as the reference image. No text, no logos, no characters from existing media."
+
 ## Journey images (`assets/images/journey/`)
 
 Generated on 2026-12-15 with Nano Banana 3 (Google AI Studio API), driven through Asset House, 1:1 at 1K (1024x1024), then saved as WebP (quality 88). Prompts are original and written for Tile Toy; no third-party artwork was used as input. Within an album, the first image is the style reference for the others. License: see above.

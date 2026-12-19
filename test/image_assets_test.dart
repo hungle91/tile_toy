@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tile_toy/core/config.dart';
 import 'package:tile_toy/core/images/puzzle_images.dart';
 import 'package:tile_toy/features/journey/level.dart';
 import 'package:tile_toy/features/toy_box/albums.dart';
@@ -17,6 +18,10 @@ void main() {
     for (final level in stages.expand((stage) => stage.levels)) {
       expect(bundled(level.imageId), isTrue, reason: level.imageId);
     }
+  });
+
+  test('the Quick play and First Game picture is bundled', () {
+    expect(bundled(AppConfig.quickPlayImageId), isTrue);
   });
 
   test('each of the 40 Journey pictures is used at two board sizes', () {

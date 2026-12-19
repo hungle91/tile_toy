@@ -97,6 +97,7 @@ flutter:
     - assets/images/
     - assets/images/journey/
     - assets/images/daily/
+    - assets/images/quick/
     - assets/images/backgrounds/
     - assets/sounds/
 

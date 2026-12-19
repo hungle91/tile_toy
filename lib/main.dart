@@ -7,6 +7,7 @@ import 'app/router.dart';
 import 'app/toast.dart';
 import 'core/analytics/analytics_service.dart';
 import 'core/analytics/firebase_analytics_service.dart';
+import 'core/config.dart';
 import 'core/feedback/game_feedback.dart';
 import 'core/feedback/platform_haptic_service.dart';
 import 'core/feedback/soloud_audio_service.dart';
@@ -18,7 +19,6 @@ import 'core/monetization/in_app_purchase_store.dart';
 import 'core/progress/file_store.dart';
 import 'core/progress/save_service.dart';
 import 'core/widgets/room_background.dart';
-import 'features/board/placeholder_image.dart';
 import 'features/journey/level.dart';
 import 'features/photo_import/collection.dart';
 import 'features/photo_import/photo_source.dart';
@@ -68,13 +68,14 @@ Future<void> main() async {
   followConsent(analytics, ads.consent);
   // Lives as long as the app.
   final room = RoomOfTheDay();
+  final images = PuzzleImages(rootBundle.load);
   runApp(
     TileToyApp(
       save: save,
       messengerKey: messengerKey,
       router: buildRouter(
-        picture: paintPlaceholderImage(),
-        images: PuzzleImages(rootBundle.load),
+        picture: images.full(AppConfig.quickPlayImageId),
+        images: images,
         feedback: GameFeedback(
           audio: SoloudAudioService(),
           haptics: PlatformHapticService(),

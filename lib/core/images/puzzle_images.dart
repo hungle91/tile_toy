@@ -1,10 +1,11 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-/// Decodes the bundled pictures of Levels and Daily Puzzles.
+/// Decodes the bundled pictures of Levels, Daily Puzzles, Quick play and the
+/// First Game.
 ///
-/// A picture's id names its file: `journey_07` is
-/// `assets/images/journey/journey_07.webp`. Decoded pictures are kept, so a
+/// A picture's id names its file, in the folder named by the id's first
+/// part: `journey_07` is `assets/images/journey/journey_07.webp`. Decoded pictures are kept, so a
 /// picture is read once per size.
 class PuzzleImages {
   PuzzleImages(this._load);

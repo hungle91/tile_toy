@@ -26,6 +26,9 @@ abstract final class AppConfig {
   static const firstGameSeed = 1;
   static const firstGameShuffleMoves = 6;
 
+  /// The picture of Quick play and the First Game.
+  static const quickPlayImageId = 'quick_play';
+
   /// Play time without more tiles at home after which a Game is stuck.
   static const stuckAfter = Duration(minutes: 3);
 
