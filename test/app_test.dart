@@ -14,6 +14,8 @@ import 'package:tile_toy/core/widgets/app_card.dart';
 import 'package:tile_toy/core/widgets/art_icon.dart';
 import 'package:tile_toy/core/widgets/raised_button.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
+import 'package:tile_toy/core/progress/settings.dart';
+import 'package:tile_toy/l10n/app_localizations.dart';
 import 'package:tile_toy/features/board/board_view.dart';
 import 'package:tile_toy/features/shell/shell_color.dart';
 import 'package:tile_toy/features/shell/shell_picker.dart';
@@ -474,24 +476,65 @@ void main() {
     expect(find.text('Quick play'), findsOneWidget);
   });
 
+  String? selectedLanguage(WidgetTester tester) => tester
+      .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+      .groupValue;
+
+  testWidgets('Settings shows one Language row with the current choice, '
+      'which opens a screen listing every supported language', (tester) async {
+    await pumpApp(tester);
+    await openSettings(tester);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.byType(RadioListTile<String>), findsNothing);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Language'),
+        matching: find.text('Device language'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Language'));
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+    final rows = tester
+        .widgetList<RadioListTile<String>>(find.byType(RadioListTile<String>))
+        .toList();
+    expect(rows.length, AppLocalizations.supportedLocales.length + 1);
+    expect(rows.first.value, Settings.deviceLanguage);
+    expect(selectedLanguage(tester), Settings.deviceLanguage);
+    expect(find.text('Device language'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Tiếng Việt'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Shell scratches'), findsOneWidget);
+  });
+
   testWidgets('the chosen language replaces the device language and is '
       'remembered', (tester) async {
     final files = FakeFileStore();
     await pumpApp(tester, files: files);
     await openSettings(tester);
-    await tester.ensureVisible(find.text('Tiếng Việt'));
+    await tester.ensureVisible(find.text('Language'));
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tiếng Việt'));
     await tester.pumpAndSettle();
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Ngôn ngữ thiết bị'), findsOneWidget);
+    expect(selectedLanguage(tester), 'vi');
 
     await pumpApp(tester, files: files);
     expect(find.text('Chơi nhanh'), findsOneWidget);
     await tester.tap(find.byTooltip('Cài đặt'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Theo thiết bị'));
-    await tester.tap(find.text('Theo thiết bị'));
+    await tester.ensureVisible(find.text('Ngôn ngữ'));
+    await tester.tap(find.text('Ngôn ngữ'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.text('Ngôn ngữ thiết bị'));
+    await tester.pumpAndSettle();
+    expect(find.text('Device language'), findsOneWidget);
   });
 
   testWidgets('tile numbers and shell scratches reach the Game', (

@@ -9,6 +9,7 @@ import '../../core/progress/settings.dart';
 import '../../core/widgets/app_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/shell_picker.dart';
+import 'language.dart';
 
 /// Opens [uri] in an in-app browser view (Custom Tabs on Android, Safari view
 /// on iOS), falling back to the browser. False when nothing could open it.
@@ -133,34 +134,20 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     AppCard(
-                      child: RadioGroup<AppLanguage>(
-                        groupValue: settings.language,
-                        onChanged: (language) =>
-                            update((s) => s.copyWith(language: language)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                      child: ListTile(
+                        title: Text(l10n.language),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: AppSpace.s1,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.s4,
-                                vertical: AppSpace.s2,
-                              ),
-                              child: Text(
-                                l10n.language,
-                                style: AppText.heading,
-                              ),
+                            Text(
+                              languageLabel(l10n, settings.language),
+                              style: AppText.label,
                             ),
-                            for (final (language, label) in [
-                              (AppLanguage.device, l10n.languageDevice),
-                              (AppLanguage.vi, l10n.languageVi),
-                              (AppLanguage.en, l10n.languageEn),
-                            ])
-                              RadioListTile<AppLanguage>(
-                                value: language,
-                                title: Text(label),
-                              ),
+                            const Icon(Icons.chevron_right_rounded),
                           ],
                         ),
+                        onTap: () => context.go('/settings/language'),
                       ),
                     ),
                     if (ads.privacyOptionsRequired.value)

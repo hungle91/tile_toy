@@ -26,6 +26,7 @@ import '../features/photo_import/photo_screen.dart';
 import '../features/photo_import/photo_source.dart';
 import '../features/photo_import/photo_store.dart';
 import '../features/photo_import/photos_screen.dart';
+import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/share/share_image.dart';
 import '../features/shop/shop_screen.dart';
@@ -154,6 +155,13 @@ GoRouter buildRouter({
                     path: 'settings',
                     builder: (context, state) =>
                         inRoom(SettingsScreen(save: save, ads: ads)),
+                    routes: [
+                      GoRoute(
+                        path: 'language',
+                        builder: (context, state) =>
+                            inRoom(LanguageScreen(save: save)),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'shop',

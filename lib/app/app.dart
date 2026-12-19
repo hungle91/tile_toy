@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/progress/save_service.dart';
-import '../core/progress/settings.dart';
+import '../features/settings/language.dart';
 import '../l10n/app_localizations.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
@@ -30,10 +30,7 @@ class TileToyApp extends StatelessWidget {
 
   Widget _build(BuildContext context, Widget? _) {
     return MaterialApp.router(
-      locale: switch (save.settings.language) {
-        AppLanguage.device => null,
-        final language => Locale(language.name),
-      },
+      locale: localeOfLanguage(save.settings.language),
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: messengerKey,
       routerConfig: router,

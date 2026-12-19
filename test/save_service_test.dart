@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:puzzle_core/puzzle_core.dart';
 import 'package:tile_toy/core/progress/save_service.dart';
 import 'package:tile_toy/core/progress/settings.dart';
+import 'package:tile_toy/features/settings/language.dart';
 import 'package:tile_toy/features/shell/shell_color.dart';
 
 import 'fake_file_store.dart';
@@ -127,7 +129,7 @@ void main() {
     final save = await FileSaveService.load(files);
     expect(save.settings, const Settings());
     expect(save.settings.scratches, isTrue);
-    expect(save.settings.language, AppLanguage.device);
+    expect(save.settings.language, Settings.deviceLanguage);
 
     var notified = 0;
     save.addListener(() => notified++);
@@ -137,7 +139,7 @@ void main() {
         haptics: false,
         tileNumbers: true,
         scratches: false,
-        language: AppLanguage.vi,
+        language: 'vi',
       ),
     );
     expect(notified, 1);
@@ -151,10 +153,24 @@ void main() {
         haptics: false,
         tileNumbers: true,
         scratches: false,
-        language: AppLanguage.vi,
+        language: 'vi',
       ),
     );
     expect(restored.unfinished(Mode.quickPlay), isNotNull);
+  });
+
+  test('the language is stored as a locale code; an unknown one follows the '
+      'device', () {
+    expect(const Settings(language: 'vi').toJson()['language'], 'vi');
+    expect(Settings.fromJson({'language': 'vi'}).language, 'vi');
+    expect(Settings.fromJson({}).language, Settings.deviceLanguage);
+    expect(
+      Settings.fromJson({'language': 3}).language,
+      Settings.deviceLanguage,
+    );
+    expect(localeOfLanguage('vi'), const Locale('vi'));
+    expect(localeOfLanguage(Settings.deviceLanguage), isNull);
+    expect(localeOfLanguage('klingon'), isNull);
   });
 
   test('a save written before settings existed keeps its Game and gets '

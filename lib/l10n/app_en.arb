@@ -277,9 +277,11 @@
   "tileNumbersHint": "Each tile shows its number in a corner.",
   "shellScratches": "Shell scratches",
   "language": "Language",
-  "languageDevice": "Follow the device",
-  "languageVi": "Tiếng Việt",
-  "languageEn": "English",
+  "languageDevice": "Device language",
+  "languageName": "English",
+  "@languageName": {
+    "description": "This language's name in itself. The language list shows it for every supported language, so a translation must keep it in its own language."
+  },
   "calendarPreviousMonth": "Previous month",
   "calendarNextMonth": "Next month",
   "calendarDay": "{date}, {state, select, solved{solved} solvedToday{today, solved} frozen{covered by a Streak freeze} missed{missed} today{today} other{not yet}}",

@@ -1,16 +1,16 @@
 import '../../features/shell/shell_color.dart';
 
-/// The language of the interface; [device] follows the device's language.
-enum AppLanguage { device, vi, en }
-
 /// The player's choices on the Settings screen.
 class Settings {
+  /// The [language] that follows the device's language.
+  static const deviceLanguage = 'device';
+
   const Settings({
     this.sound = true,
     this.haptics = true,
     this.tileNumbers = false,
     this.scratches = true,
-    this.language = AppLanguage.device,
+    this.language = deviceLanguage,
     this.shellColor = ShellColor.yellow,
   });
 
@@ -26,8 +26,10 @@ class Settings {
       haptics: flag('haptics', defaults.haptics),
       tileNumbers: flag('tileNumbers', defaults.tileNumbers),
       scratches: flag('scratches', defaults.scratches),
-      language:
-          AppLanguage.values.asNameMap()[json['language']] ?? defaults.language,
+      language: switch (json['language']) {
+        final String value => value,
+        _ => defaults.language,
+      },
       shellColor:
           ShellColor.values.asNameMap()[json['shellColor']] ??
           defaults.shellColor,
@@ -42,7 +44,10 @@ class Settings {
 
   /// Light scratches on the toy's shell.
   final bool scratches;
-  final AppLanguage language;
+
+  /// The language tag of a supported locale, or [deviceLanguage]. An unknown
+  /// tag also follows the device; see `localeOfLanguage`.
+  final String language;
 
   /// The color of the toy's shell. Only an unlocked color is kept.
   final ShellColor shellColor;
@@ -52,7 +57,7 @@ class Settings {
     bool? haptics,
     bool? tileNumbers,
     bool? scratches,
-    AppLanguage? language,
+    String? language,
     ShellColor? shellColor,
   }) => Settings(
     sound: sound ?? this.sound,
@@ -68,7 +73,7 @@ class Settings {
     'haptics': haptics,
     'tileNumbers': tileNumbers,
     'scratches': scratches,
-    'language': language.name,
+    'language': language,
     'shellColor': shellColor.name,
   };
 
