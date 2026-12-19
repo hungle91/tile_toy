@@ -14,7 +14,7 @@ This page is a preview. The source of truth is `docs/design/design-system.md` an
 
 ## Content fundamentals
 
-- Sentence case everywhere. The only all-caps text is the embossed "PUZZLE" label on the toy.
+- Sentence case everywhere. The only all-caps text is the embossed "TILE TOY" label on the toy.
 - Short and friendly. Buttons are one or two words with the verb first: "Play", "Next", "Undo".
 - Nothing punishes. A tile that cannot move bumps; no red, no error text.
 - A progress bar always carries a number, such as "2/3".

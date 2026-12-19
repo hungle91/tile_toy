@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tile_toy/core/config.dart';
@@ -6,6 +7,36 @@ import 'package:tile_toy/features/shell/toy_shell.dart';
 
 void main() {
   const boardKey = Key('board');
+
+  setUpAll(() async {
+    // Real glyph widths: the test font would hide a label that is too long.
+    final baloo = FontLoader('Baloo 2');
+    baloo.addFont(rootBundle.load('assets/fonts/Baloo2-Bold.ttf'));
+    await baloo.load();
+  });
+
+  test('the shell embosses TILE TOY on two lines', () {
+    expect(ShellGeometry.labelText, 'TILE\nTOY');
+  });
+
+  for (final width in [140.0, 300.0, 600.0]) {
+    for (final size in AppConfig.shuffleMovesBySize.keys) {
+      test('the label fits its box at width $width, ${size}x$size', () {
+        final shell = ShellGeometry(width, size);
+        final text = TextPainter(
+          text: TextSpan(
+            text: ShellGeometry.labelText,
+            style: shell.labelStyle(const Color(0xFF000000)),
+          ),
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(text.width, lessThanOrEqualTo(shell.label.width));
+        expect(text.height, lessThanOrEqualTo(shell.label.height));
+        text.dispose();
+      });
+    }
+  }
 
   for (final style in ShellStyle.values) {
     testWidgets('the ${style.name} shell paints at every board size', (

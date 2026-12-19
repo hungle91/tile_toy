@@ -133,7 +133,7 @@ Drawing rules:
 - Body: the base color, corner radius 10% of the shell width, a rim line in `rim`.
 - Pattern: painted in the pattern color over the whole face, repeating every 8.5% of the shell width, so it scales with the shell. The rim line stays solid, a plain plate in the base color sits under the label, and the highlight band and scratches paint on top.
 - One soft highlight band in `highlight` near the top-left corner. No second light source.
-- The embossed "PUZZLE" label and the key-ring loop use `rim` and `highlight` only. They sit clear of the Parking slot (section 5.4).
+- The embossed "TILE TOY" label and the key-ring loop use `rim` and `highlight` only. They sit clear of the Parking slot (section 5.4).
 - Optional scratches stay, at low opacity, as the spec describes.
 
 ### 5.2 Tiles
@@ -156,9 +156,9 @@ Tapped, it opens enlarged: the largest square that fits, `thumb` radius, in a 6 
 The Parking slot holds the Parked tile, the picture's top-right piece, like the real toy. The shell's lengths are fractions of its width. They live in the shell's own code, not in the tokens, because nothing else reads them.
 
 - The Parking slot is a recess directly above the last column. It holds one tile with the same margin the tiles have from the well's edge, so its size follows 3x3, 4x4 and 5x5. It runs straight into the well: well and slot are one shape in the `well` color, every corner rounded like the well's, including the inside corner where they meet.
-- At every board size the Parking slot overlaps neither the embossed "PUZZLE" label, nor the key-ring loop, nor the preview picture. It keeps the shell's padding from the top edge and stays clear of the half of the loop that shows through the Transparent shell. The 3x3 slot is the tallest, and it sets one shell height for every size: 1.36 times the width, loop included.
+- At every board size the Parking slot overlaps neither the embossed "TILE TOY" label, nor the key-ring loop, nor the preview picture. It keeps the shell's padding from the top edge and stays clear of the half of the loop that shows through the Transparent shell. The 3x3 slot is the tallest, and it sets one shell height for every size: 1.36 times the width, loop included.
 - The key-ring loop stays at the top right, above the slot.
-- The label is 7% of the shell width in size. It sits beside the preview, level with the preview's center, in the space the 3x3 slot leaves, so it stays in the same place at every size.
+- The label is two lines (TILE over TOY), each 7.5% of the shell width in size, with a line height of 1 and letter spacing of 1% of the width. It sits beside the preview, level with the preview's center, in the space the 3x3 slot leaves, so it stays in the same place at every size.
 - The Parked tile is drawn like any tile: plastic edges, the same offset of up to 1 px, and its corner number when Tile numbers is on. While the top-right cell is empty, a tap or drag on it slides it down into that cell (`slide`), and another slides it back up. Neither is a Move, and while it is down no other tile moves. Otherwise a tap or drag on it bumps 4 px and gives the stuck vibration, like a tile out of line.
 - The win sequence: the Parked tile slides from the slot into the top-right cell (`slide`), then the gaps close (`winClose`). With reduced motion the Parked tile is in place at once.
 - Home shows the unfinished Game on the Continue card as it was left: its board size, its tiles and its picture, with the Parked tile wherever it waits. Without one, Home shows the toy at rest: a 4x4 board with the full picture, the Parked tile home, the gaps open and the Parking slot empty. Results shows the solved picture and an empty Parking slot.
@@ -178,7 +178,7 @@ Baloo 2, bundled as an asset in weights 500, 600 and 700 (SIL Open Font License)
 
 Rules:
 
-- Sentence case everywhere. No all-caps except the embossed "PUZZLE" label on the toy.
+- Sentence case everywhere. No all-caps except the embossed "TILE TOY" label on the toy.
 - The move counter and the clock use the font's tabular figures (`tnum`), so the number does not shift while it changes.
 - Text follows the device text size up to 1.3×, then stops growing.
 
