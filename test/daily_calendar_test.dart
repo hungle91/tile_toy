@@ -14,6 +14,7 @@ import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_ad_platform.dart';
 import 'fake_store.dart';
+import 'fake_legal_loader.dart';
 
 void main() {
   // Solved on Nov 20, Dec 10 and Dec 13. The Streak reset after Nov 20, so
@@ -62,6 +63,7 @@ void main() {
           fullVersion: fakeFullVersion(save),
           ads: fakeAds(save),
           photoStore: FakePhotoStore(),
+          legal: offlineLegalLoader(),
           now: () => today,
         ),
       ),

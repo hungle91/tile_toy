@@ -10,7 +10,7 @@ Tile Toy: Sliding Puzzle ("Tile Toy") is a sliding tile puzzle game for Android 
 
 - Your photos stay on your device. They are never uploaded and are left out of your device backups.
 - There is no account and no sign-in. We run no servers of our own. Every mode plays offline.
-- Data leaves your device only through Google services: ads, usage statistics and crash reports. Purchases go through Google Play or the App Store.
+- Data leaves your device only through Google services (ads, usage statistics and crash reports) and when you open this policy or the Terms of Use, which the app fetches from our website. Purchases go through Google Play or the App Store.
 - In the European Economic Area, the United Kingdom and Switzerland, usage statistics and crash reports are sent only if you consent. You can change your ad choices in Settings › "Ad privacy choices" where it is shown, and on iOS in your device's tracking settings.
 
 ## 1. Who we are
@@ -84,6 +84,10 @@ When you tap Share after solving a Puzzle, the app makes a picture with your sol
 
 If you email us, we receive your email address and what you write. We use it only to answer you and fix problems.
 
+### 3.6 Opening this policy and the Terms of Use
+
+When you open this policy or the Terms of Use in Settings, the app asks our website, tiletoy.xocami.com, for their latest text and keeps a copy on your device to show next time. Like any visit to a website, the request carries your device's IP address. It carries no ID, account or game data. Cloudflare hosts the website and handles the request as our service provider. We do not use these requests to identify you. Offline, the app shows the copy it already has.
+
 ## 4. Legal bases (European Economic Area, United Kingdom and Switzerland)
 
 - **Consent:** usage statistics and crash reports; personalized ads and storing or reading ad data on your device, through Google's consent form. You can withdraw consent at any time, as described above.
@@ -93,11 +97,11 @@ If you email us, we receive your email address and what you write. We use it onl
 
 ## 5. Who receives data
 
-We do not sell your data for money. Data leaves your device only to Google and Apple, for the purposes in section 3: Google AdMob, Google Play and the App Store as independent controllers, and Google Firebase as our service provider. We may disclose data if the law requires it.
+We do not sell your data for money. Data leaves your device only to Google, Apple and Cloudflare, for the purposes in section 3: Google AdMob, Google Play and the App Store as independent controllers, and Google Firebase and Cloudflare as our service providers. We may disclose data if the law requires it.
 
 ## 6. International transfers
 
-Google and Apple process data on servers in the United States and other countries. Where the law requires, these transfers rely on safeguards such as standard contractual clauses. Emails you send us are processed in Vietnam.
+Google, Apple and Cloudflare process data on servers in the United States and other countries. Where the law requires, these transfers rely on safeguards such as standard contractual clauses. Emails you send us are processed in Vietnam.
 
 ## 7. How long data is kept
 
@@ -107,6 +111,7 @@ Google and Apple process data on servers in the United States and other countrie
 | Usage events (Analytics) | 2 months; summary reports without IDs may be kept longer |
 | Crash reports (Crashlytics) | 90 days |
 | Ad data (AdMob) | Under Google's policies |
+| Requests to our website (Cloudflare) | Under Cloudflare's policies |
 | Sales information | As long as accounting and tax law requires |
 | Emails | As long as needed to handle your request |
 

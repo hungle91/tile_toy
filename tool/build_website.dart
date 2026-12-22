@@ -122,6 +122,8 @@ Map<String, String> websitePages() {
       final source = File('docs/legal/$document/$language.md')
           .readAsStringSync()
           .replaceAll('\r\n', '\n');
+      // The app fetches the newest text from here (LegalLoader).
+      pages['legal/$document/$language.md'] = source;
       final title = RegExp(
         r'^# (.+)$',
         multiLine: true,

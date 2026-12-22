@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -22,6 +24,7 @@ import 'core/reminders/local_reminder_service.dart';
 import 'core/reminders/reminders.dart';
 import 'core/widgets/room_background.dart';
 import 'features/journey/level.dart';
+import 'features/legal/legal_loader.dart';
 import 'features/photo_import/collection.dart';
 import 'features/photo_import/photo_source.dart';
 import 'features/photo_import/photo_store.dart';
@@ -89,6 +92,9 @@ Future<void> main() async {
         ads: ads,
         analytics: analytics,
         photoStore: photoStore,
+        legal: LegalLoader(
+          cache: DirectoryFileStore(Directory('${support.path}/legal')),
+        ),
         stages: stages,
         photos: ImagePickerPhotoSource(),
         room: room,

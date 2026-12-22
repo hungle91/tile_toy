@@ -18,6 +18,7 @@ import 'fake_images.dart';
 import 'fake_photo_store.dart';
 import 'fake_ad_platform.dart';
 import 'fake_store.dart';
+import 'fake_legal_loader.dart';
 
 void main() {
   late final List<Stage> stages;
@@ -73,6 +74,7 @@ void main() {
           fullVersion: fakeFullVersion(save),
           ads: fakeAds(save),
           photoStore: FakePhotoStore(),
+          legal: offlineLegalLoader(),
           stages: stages,
         ),
       ),

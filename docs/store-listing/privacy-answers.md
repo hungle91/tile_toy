@@ -72,6 +72,7 @@ Theo Google, "collect" là việc gửi dữ liệu ra khỏi thiết bị, kể
 | Photos and videos | Ảnh riêng chỉ được cắt, thu nhỏ và lưu trong thư mục riêng của app. Ảnh không bao giờ được gửi đi và bị loại khỏi backup của hệ điều hành (`FilePhotoStore`, `res/xml/*backup*`). |
 | Ảnh kết quả được chia sẻ | Người dùng tự gửi qua màn hình chia sẻ của hệ điều hành tới app họ chọn. App không gửi ảnh cho chúng tôi. |
 | Nhắc nhở | Thông báo local do máy tự hiện (`lib/core/reminders/`). Không có máy chủ hay dịch vụ push, không token thiết bị, không sự kiện analytics nào về Nhắc nhở. |
+| Tải Chính sách quyền riêng tư và Điều khoản sử dụng | Khi người dùng mở một văn bản trong Settings, app gọi `GET https://tiletoy.xocami.com/legal/<doc>/<lang>.md` (`LegalLoader`). Request chỉ mang IP và ETag của bản đã giữ, không mã nhận dạng hay dữ liệu chơi. Cloudflare Pages phục vụ file tĩnh; log của Cloudflare (nếu có) theo chính sách của Cloudflare, nhà phát triển không dùng. Coi là xử lý tạm thời, chỉ để trả văn bản `[HYP]`. Chính sách §3.6 nêu việc này. |
 | Tiến trình chơi, cài đặt | Chỉ nằm trong `save.json` trên máy. Backup của Android hay iCloud do hệ điều hành làm, theo tài khoản của người dùng, không gửi cho nhà phát triển. |
 | Personal info, Contacts, Messages, Files and docs | App không đọc. |
 | Payment info | Google Play xử lý thanh toán, app không nhận thông tin thẻ. |
@@ -135,7 +136,7 @@ Terms of Use đặt tuổi tối thiểu 13, hoặc 16 ở EEA. Mức này khôn
 - **AdMob max ad content rating.** Đặt G (Blocking controls › Content rating). Chính sách §3.1 hứa quảng cáo phù hợp mọi đối tượng.
 - **Crashlytics.** Không đặt custom key, log hay user ID chứa tên hay đường dẫn ảnh.
 - **AdMob.** Bật thông báo UMP cho các bang Hoa Kỳ có luật quyền riêng tư (Privacy & messaging › US state regulations). Chính sách §3.1 và §8 hứa người dùng ở đó mở được "Ad privacy choices" trong Settings. Mục này chỉ hiện khi UMP báo `privacyOptionsRequired`.
-- **Chính sách công khai.** URL nộp cho cả hai store: `https://tiletoy.xocami.com/privacy/` (bản tiếng Anh, sinh từ `docs/legal/privacy-policy/en.md`; bản tiếng Việt ở `/privacy/vi/`). Terms of Use ở `https://tiletoy.xocami.com/terms/`. Trang được đăng qua Cloudflare Pages (README, mục Website). Chính sách phải mở được từ trong app (#64).
+- **Chính sách công khai.** URL nộp cho cả hai store: `https://tiletoy.xocami.com/privacy/` (bản tiếng Anh, sinh từ `docs/legal/privacy-policy/en.md`; bản tiếng Việt ở `/privacy/vi/`). Terms of Use ở `https://tiletoy.xocami.com/terms/`. Trang được đăng qua Cloudflare Pages (README, mục Website). Chính sách phải mở được từ trong app (#64). App vẽ văn bản từ markdown, tải bản mới từ `/legal/<doc>/<lang>.md`, và giữ bản đóng gói sẵn làm dự phòng; URL `/privacy/` và `/terms/` vẫn phải sống cho các bản app cũ.
 - Form Data safety phải nộp trước closed testing. Chỉ internal testing được miễn.
 
 ## Nguồn
